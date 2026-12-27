@@ -1,0 +1,9 @@
+node_modules
+/dist
+/data
+.omni
+.playwright-mcp
+.DS_Store
+*.log
+.env
+/shots

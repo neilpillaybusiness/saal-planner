@@ -1,0 +1,79 @@
+import { ArrowsClockwiseIcon, BarbellIcon, BookOpenIcon, BriefcaseIcon, CalendarBlankIcon, ChartLineUpIcon, CompassIcon, DotsThreeIcon, FlagIcon, GearSixIcon, GraphIcon, HouseSimpleIcon, NotebookIcon, NotePencilIcon, PlusIcon, SealCheckIcon, WalletIcon, type Icon } from '@phosphor-icons/react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { BRAND, YEAR } from './brand';
+import { Capture } from './features/today/Capture';
+import { clock, daysToGo, nowMin, phase, short, today } from './lib/date';
+import { go, href, useRoute } from './lib/route';
+import { useSettings, useStore } from './store/store';
+import { SyncBadge } from './store/SyncBadge';
+import { usePaint } from './theme/apply';
+import { Sheet, ToastHost } from './ui/kit';
+import './styles/shell.css';
+
+const Today = lazy(() => import('./features/today/Today'));
+const pages: Record<string, ReturnType<typeof lazy>> = {
+  today: Today,
+  calendar: lazy(() => import('./features/calendar/Calendar')), goals: lazy(() => import('./features/goals/Goals')), habits: lazy(() => import('./features/habits/Habits')),
+  maps: lazy(() => import('./features/maps/Maps')), body: lazy(() => import('./features/body/Body')), journal: lazy(() => import('./features/mind/Journal')), notes: lazy(() => import('./features/mind/Notes')),
+  library: lazy(() => import('./features/library/Library')), money: lazy(() => import('./features/money/Money')), work: lazy(() => import('./features/work/Work')),
+  plans: lazy(() => import('./features/plans/Plans')), patterns: lazy(() => import('./features/mind/Patterns')), settings: lazy(() => import('./features/settings/Settings')), welcome: lazy(() => import('./features/setup/Setup')),
+};
+export const NAV: { id: string; name: string; icon: Icon; group: number; fixed?: boolean }[] = [
+  { id: 'today', name: 'Today', icon: HouseSimpleIcon, group: 0, fixed: true }, { id: 'calendar', name: 'Calendar', icon: CalendarBlankIcon, group: 0, fixed: true },
+  { id: 'goals', name: 'Goals', icon: FlagIcon, group: 1 }, { id: 'habits', name: 'Habits', icon: SealCheckIcon, group: 1 }, { id: 'body', name: 'Body', icon: BarbellIcon, group: 2 }, { id: 'maps', name: 'Maps', icon: GraphIcon, group: 1 }, { id: 'money', name: 'Money', icon: WalletIcon, group: 2 }, { id: 'journal', name: 'Journal', icon: NotebookIcon, group: 3 },
+  { id: 'work', name: 'Work', icon: BriefcaseIcon, group: 2 }, { id: 'plans', name: 'Plan finder', icon: CompassIcon, group: 1 }, { id: 'notes', name: 'Notes', icon: NotePencilIcon, group: 3 }, { id: 'library', name: 'Library', icon: BookOpenIcon, group: 3 }, { id: 'patterns', name: 'Patterns', icon: ChartLineUpIcon, group: 3 },
+];
+const TABS = ['today', 'calendar', 'goals'];
+const PILL = 8; // links that fit in the top bar; the rest live under More
+export const usePlannerName = () => { const s = useSettings(); return s.title || (s.name ? `${s.name}’s planner` : BRAND.name); };
+
+class Catch extends Component<{ children: ReactNode; at: string }, { err?: Error; at: string }> {
+  state: { err?: Error; at: string } = { at: this.props.at };
+  static getDerivedStateFromError(err: Error) { return { err }; }
+  static getDerivedStateFromProps(p: { at: string }, s: { at: string }) { return p.at !== s.at ? { err: undefined, at: p.at } : null; }
+  render() { return this.state.err ? <div className="page"><div className="page-head"><div><h1>This page hit a snag</h1><p>Your data is safe. Reload, and if it happens again export a backup from Settings. Details: {this.state.err.message}</p></div></div><button className="btn main" onClick={() => location.reload()}><ArrowsClockwiseIcon weight="bold" />Reload</button></div> : this.props.children; }
+}
+
+export default function App() {
+  usePaint();
+  const s = useSettings(); const { ready, broken } = useStore(); const route = useRoute(); const at = pages[route[0]] ? route[0] : 'today';
+  const title = usePlannerName(); const menu = useRef<HTMLDivElement>(null); const [all, setAll] = useState(false); const [more, setMore] = useState(false); const [capture, setCapture] = useState(false);
+  useEffect(() => { if (ready && !s.onboarded && at !== 'welcome') go('welcome'); }, [ready, s.onboarded, at]);
+  useEffect(() => { window.scrollTo(0, 0); setMore(false); setAll(false); const n = NAV.find((x) => x.id === at); document.title = `${n?.name ?? 'Settings'} · ${title}`; }, [at, title]);
+  useEffect(() => { if (!more) return; const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !menu.current?.contains(e.target as Node)) setMore(false); }; window.addEventListener('pointerdown', off); window.addEventListener('keydown', off); return () => { window.removeEventListener('pointerdown', off); window.removeEventListener('keydown', off); }; }, [more]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement; if (e.metaKey || e.ctrlKey || e.altKey ? !(e.key === 'k' && (e.metaKey || e.ctrlKey)) : /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || document.querySelector('dialog[open]')) return;
+      if (e.key === 'n' || e.key === 'k') { e.preventDefault(); setCapture(true); } else if (e.key === 't') go('today'); else if (e.key === 'y') go('calendar', 'year'); else if (e.key === 'm') go('calendar', 'month'); else if (e.key === 'w') go('calendar', 'week');
+    };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, []);
+  if (!ready) return null;
+  const Page = pages[at]; const nav = NAV.filter((n) => n.fixed || !s.off.includes(n.id)); const rest = [...nav.slice(PILL), { id: 'settings', name: 'Look and settings', icon: GearSixIcon, group: 4 }]; const under = rest.find((n) => n.id === at);
+  const link = (n: { id: string; name: string; icon: Icon }, i = 0) => <a key={n.id} className={`n${i}`} href={href(n.id)} aria-current={at === n.id ? 'page' : undefined}><n.icon size={19} weight={at === n.id ? 'fill' : 'bold'} aria-hidden /><span>{n.name}</span></a>;
+  if (at === 'welcome') return <><Suspense fallback={null}><Catch at={at}><Page /></Catch></Suspense><ToastHost /></>;
+  return (
+    <div className="shell">
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to the page</a>
+      <header className="shell-top">
+        <a className="brand" href={href('today')}><Mark /><span className="head">{title}</span></a>
+        <nav className="pill" aria-label="Main">{nav.slice(0, PILL).map(link)}<div className="pill-more" ref={menu}><button type="button" aria-expanded={more} aria-current={under ? 'page' : undefined} onClick={() => setMore(!more)}>{under ? <under.icon size={19} weight="fill" aria-hidden /> : <DotsThreeIcon size={19} weight="bold" aria-hidden />}<span>{under?.name ?? 'More'}</span></button>{more && <div className="pill-menu">{nav.slice(PILL - 3, PILL).map((n, i) => link(n, 90 + i))}{rest.map((n) => link(n))}</div>}</div></nav>
+        <div className="top-end"><Clock h24={s.h24} /><button type="button" className="btn main nav-add" onClick={() => setCapture(true)} title="Add or find (N)"><PlusIcon weight="bold" size={18} aria-hidden />Add</button></div>
+      </header>
+      {broken && <p className="shell-warn" role="alert">{broken}</p>}
+      <main id="main" tabIndex={-1}><Catch at={route.join('/')}><Suspense fallback={<div className="page" aria-busy="true" />}><Page /></Suspense></Catch></main>
+      <nav className="tabbar" aria-label="Main">
+        {nav.filter((n) => TABS.includes(n.id)).slice(0, 2).map((n) => link(n))}
+        <button type="button" className="tab-add" aria-label="Add something" onClick={() => setCapture(true)}><PlusIcon size={24} weight="bold" /></button>
+        {nav.filter((n) => n.id === 'goals').map((n) => link(n))}
+        <button type="button" onClick={() => setAll(true)} aria-expanded={all}><DotsThreeIcon size={20} weight="bold" aria-hidden /><span>More</span></button>
+      </nav>
+      {all && <Sheet title="Everything" onClose={() => setAll(false)}><div className="more-grid">{nav.filter((n) => !TABS.includes(n.id)).map((n) => link(n))}{link({ id: 'settings', name: 'Look and settings', icon: GearSixIcon })}</div><SyncBadge /></Sheet>}
+      {capture && <Capture onClose={() => setCapture(false)} />}
+      <ToastHost />
+    </div>
+  );
+}
+/** Twelve months around a lit day. */
+export const Mark = () => <svg className="mark" viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="11" fill="var(--fill)" /><circle cx="20" cy="20" r="11" fill="none" stroke="var(--on-fill)" strokeWidth="3.4" strokeDasharray="3.6 2.16" transform="rotate(-99 20 20)" /><circle cx="20" cy="20" r="4.2" fill="var(--on-fill)" /></svg>;
+function Clock({ h24 }: { h24: boolean }) { const [m, setM] = useState(nowMin); useEffect(() => { const i = setInterval(() => setM(nowMin()), 10_000); return () => clearInterval(i); }, []); const p = phase(); return <p className="clock">{p === 'before' ? <><b>{daysToGo()} {daysToGo() === 1 ? 'day' : 'days'}</b><span>until {YEAR}</span></> : p === 'after' ? <><b>{YEAR}</b><span>is complete</span></> : <><b>{clock(m, h24)}</b><span>{short(today())}</span></>}</p>; }

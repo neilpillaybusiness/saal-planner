@@ -1,0 +1,434 @@
+[
+  {
+    "goal": "reach",
+    "kind": "video",
+    "title": "Show one small change that improved [your daily routine]",
+    "how": "Film a before and after clip, then explain the change in three short sentences."
+  },
+  {
+    "goal": "reach",
+    "kind": "carousel",
+    "title": "Five [common mistakes] and how to fix each one",
+    "how": "Use one slide per mistake, with a plain fix on the next slide."
+  },
+  {
+    "goal": "reach",
+    "kind": "post",
+    "title": "Ask your audience one question about [their biggest challenge]",
+    "how": "Write the question in plain words and reply to every answer you get."
+  },
+  {
+    "goal": "reach",
+    "kind": "story",
+    "title": "Behind the scenes of [a normal working day]",
+    "how": "Post four short clips showing your desk, tools and the small tasks between."
+  },
+  {
+    "goal": "reach",
+    "kind": "newsletter",
+    "title": "Three things I learned from [a recent project]",
+    "how": "Share one lesson per paragraph, with a real example from the work."
+  },
+  {
+    "goal": "reach",
+    "kind": "video",
+    "title": "Answer the question people always ask about [your service]",
+    "how": "Speak to camera for one minute, using the exact words customers use."
+  },
+  {
+    "goal": "reach",
+    "kind": "carousel",
+    "title": "A simple checklist for [first time buyers]",
+    "how": "Turn each step into one slide, keeping the wording short and clear."
+  },
+  {
+    "goal": "reach",
+    "kind": "post",
+    "title": "Share a photo of [your workspace] and explain why it works",
+    "how": "Post one clear photo, then add three lines about the habit behind it."
+  },
+  {
+    "goal": "reach",
+    "kind": "video",
+    "title": "Try [a customer's tip] for one week and report back",
+    "how": "Record a short clip each day, then join them into one honest summary."
+  },
+  {
+    "goal": "reach",
+    "kind": "story",
+    "title": "Show how you pack [orders] step by step",
+    "how": "Film three quick clips of packing, labelling and the final check."
+  },
+  {
+    "goal": "reach",
+    "kind": "newsletter",
+    "title": "A short guide to [choosing the right option]",
+    "how": "List three choices, one plain benefit for each, and a simple recommendation."
+  },
+  {
+    "goal": "reach",
+    "kind": "post",
+    "title": "Tell the story behind [one product] in five lines",
+    "how": "Write five short lines about why you made it and who it helps."
+  },
+  {
+    "goal": "reach",
+    "kind": "video",
+    "title": "Compare [two options] side by side in under a minute",
+    "how": "Show both on screen and name one clear difference for each use case."
+  },
+  {
+    "goal": "reach",
+    "kind": "carousel",
+    "title": "Questions to ask before you buy [a service]",
+    "how": "Give one question per slide and explain what a good answer sounds like."
+  },
+  {
+    "goal": "reach",
+    "kind": "story",
+    "title": "Take followers along to [an event or market]",
+    "how": "Post a few clips from arrival to pack up, keeping each one short."
+  },
+  {
+    "goal": "reach",
+    "kind": "post",
+    "title": "Share one number from [your work] and what it means",
+    "how": "Post the number, then explain how you counted it and why it matters."
+  },
+  {
+    "goal": "reach",
+    "kind": "video",
+    "title": "Show the most common mistake in [a task] and the fix",
+    "how": "Demonstrate the mistake briefly, then repeat the step the correct way."
+  },
+  {
+    "goal": "reach",
+    "kind": "newsletter",
+    "title": "What changed in [your field] this month",
+    "how": "Pick two updates, explain each in plain words, and add one practical takeaway."
+  },
+  {
+    "goal": "reach",
+    "kind": "carousel",
+    "title": "A day in the life of [your role] in eight slides",
+    "how": "Use one photo per hour and a short caption for each."
+  },
+  {
+    "goal": "reach",
+    "kind": "post",
+    "title": "Thank [a group of people] and share what they taught you",
+    "how": "Write a short note naming the lesson, then invite others to share theirs."
+  },
+  {
+    "goal": "reach",
+    "kind": "video",
+    "title": "Answer [a common myth] with a quick demonstration",
+    "how": "State the myth, then show what actually happens in a single clear shot."
+  },
+  {
+    "goal": "reach",
+    "kind": "story",
+    "title": "Poll your audience on [a real decision you face]",
+    "how": "Use the poll sticker, then share the result and the choice you made."
+  },
+  {
+    "goal": "reach",
+    "kind": "post",
+    "title": "Share three tools you use for [a task]",
+    "how": "Name each tool, one line on what it does, and what it costs."
+  },
+  {
+    "goal": "reach",
+    "kind": "newsletter",
+    "title": "A reader question about [a topic] answered properly",
+    "how": "Quote the question briefly, then answer it in three plain paragraphs."
+  },
+  {
+    "goal": "sell",
+    "kind": "video",
+    "title": "How I price [service] and what it covers",
+    "how": "Walk through your pricing simply and explain what clients actually get."
+  },
+  {
+    "goal": "sell",
+    "kind": "carousel",
+    "title": "5 signs [ideal client] needs [product] now",
+    "how": "List gentle signals, then show how your offer solves each one."
+  },
+  {
+    "goal": "sell",
+    "kind": "post",
+    "title": "The question every [ideal client] asks before buying [product]",
+    "how": "Answer it honestly in plain words and invite replies."
+  },
+  {
+    "goal": "sell",
+    "kind": "newsletter",
+    "title": "What I learnt making [product] this month",
+    "how": "Share one lesson, one fix, and a soft link to buy."
+  },
+  {
+    "goal": "sell",
+    "kind": "story",
+    "title": "Behind the scenes of [task] today",
+    "how": "Film short clips and ask viewers if they want it."
+  },
+  {
+    "goal": "sell",
+    "kind": "video",
+    "title": "Watch me turn [raw material] into [finished product]",
+    "how": "Film the process quietly and add a simple voiceover after."
+  },
+  {
+    "goal": "sell",
+    "kind": "carousel",
+    "title": "[number] mistakes people make with [common task]",
+    "how": "Explain each mistake kindly and end with your helpful fix."
+  },
+  {
+    "goal": "sell",
+    "kind": "post",
+    "title": "Why I almost gave up on [business challenge]",
+    "how": "Tell the true story and how you found a way."
+  },
+  {
+    "goal": "sell",
+    "kind": "newsletter",
+    "title": "A gentle nudge if you have been putting off [decision]",
+    "how": "Acknowledge the hesitation, remove one worry, and share the link."
+  },
+  {
+    "goal": "sell",
+    "kind": "story",
+    "title": "Poll: [option A] or [option B], which do you prefer?",
+    "how": "Run the poll, then reveal your pick and why."
+  },
+  {
+    "goal": "sell",
+    "kind": "video",
+    "title": "Answering your top [number] questions about [product]",
+    "how": "Collect real questions from comments and answer each in a minute."
+  },
+  {
+    "goal": "sell",
+    "kind": "carousel",
+    "title": "Before and after: [client or project result]",
+    "how": "Show both sides and describe the steps you took."
+  },
+  {
+    "goal": "sell",
+    "kind": "post",
+    "title": "Who [product] is not for",
+    "how": "Be honest about fit, and readers will trust the yes."
+  },
+  {
+    "goal": "sell",
+    "kind": "newsletter",
+    "title": "Three ways to use [product] this [season]",
+    "how": "Give practical examples and link each one to the product."
+  },
+  {
+    "goal": "sell",
+    "kind": "story",
+    "title": "Countdown to [launch or restock] begins",
+    "how": "Post daily updates and answer questions in replies."
+  },
+  {
+    "goal": "sell",
+    "kind": "video",
+    "title": "A day in my [type of business]",
+    "how": "Show real work, small wins, and one honest struggle."
+  },
+  {
+    "goal": "sell",
+    "kind": "carousel",
+    "title": "How to get ready for [event or season] with [product]",
+    "how": "Give a simple checklist and position your product as one step."
+  },
+  {
+    "goal": "sell",
+    "kind": "post",
+    "title": "What [price of product] actually buys you",
+    "how": "Break down the value plainly without comparing to others."
+  },
+  {
+    "goal": "sell",
+    "kind": "newsletter",
+    "title": "A customer story: how [customer type] uses [product]",
+    "how": "Ask a real buyer to share their honest experience."
+  },
+  {
+    "goal": "sell",
+    "kind": "story",
+    "title": "This or that: [product colour or variant]",
+    "how": "Post two options and let votes guide your next batch."
+  },
+  {
+    "goal": "sell",
+    "kind": "video",
+    "title": "Packing your [product] order, start to finish",
+    "how": "Film a real order being packed with care."
+  },
+  {
+    "goal": "sell",
+    "kind": "carousel",
+    "title": "[number] small habits that make [desired outcome] easier",
+    "how": "Share useful tips and mention how your offer supports one."
+  },
+  {
+    "goal": "sell",
+    "kind": "post",
+    "title": "If you are deciding about [product], read this",
+    "how": "Address one common worry and answer it with proof."
+  },
+  {
+    "goal": "sell",
+    "kind": "newsletter",
+    "title": "Everything new this month: [update summary]",
+    "how": "List updates briefly and invite readers to reply with questions."
+  },
+  {
+    "goal": "trust",
+    "kind": "post",
+    "title": "What [product] actually costs, and what you get",
+    "how": "Break the price into parts so people see where their money goes."
+  },
+  {
+    "goal": "trust",
+    "kind": "video",
+    "title": "A real day of [task] in our studio",
+    "how": "Film the ordinary steps, including the boring parts, in one take."
+  },
+  {
+    "goal": "trust",
+    "kind": "carousel",
+    "title": "Five things we got wrong with [project]",
+    "how": "List each mistake and the fix you now use, one per slide."
+  },
+  {
+    "goal": "trust",
+    "kind": "newsletter",
+    "title": "How we chose [supplier] and what we asked",
+    "how": "Share the questions that mattered and the answers you got."
+  },
+  {
+    "goal": "trust",
+    "kind": "story",
+    "title": "Behind the scenes before [event] opens",
+    "how": "Post three short clips through the day, then one honest note at the end."
+  },
+  {
+    "goal": "trust",
+    "kind": "post",
+    "title": "Ask me anything about [topic] and I will answer",
+    "how": "Invite questions, then reply publicly so everyone can read the answers."
+  },
+  {
+    "goal": "trust",
+    "kind": "video",
+    "title": "How [product] is made, from start to finish",
+    "how": "Show the full process with real timings, including the waiting parts."
+  },
+  {
+    "goal": "trust",
+    "kind": "carousel",
+    "title": "Who is behind [business name], and why",
+    "how": "Introduce the people who do the work, with names and what they handle."
+  },
+  {
+    "goal": "trust",
+    "kind": "post",
+    "title": "A mistake we made with [client] and the fix",
+    "how": "Describe what went wrong, what it cost, and what changed after."
+  },
+  {
+    "goal": "trust",
+    "kind": "newsletter",
+    "title": "What we learned from [number] customers this month",
+    "how": "Pick three real lessons and say plainly what you will do differently."
+  },
+  {
+    "goal": "trust",
+    "kind": "video",
+    "title": "Reading a [review] we did not enjoy",
+    "how": "Read it aloud, sit with it, then explain what you plan to change."
+  },
+  {
+    "goal": "trust",
+    "kind": "story",
+    "title": "One [item] from our shelf, with its story",
+    "how": "Show the item, say where it came from, and why you keep it."
+  },
+  {
+    "goal": "trust",
+    "kind": "carousel",
+    "title": "Our [policy] explained in plain words",
+    "how": "One line per slide, no jargon, plus what to do if something goes wrong."
+  },
+  {
+    "goal": "trust",
+    "kind": "post",
+    "title": "What [service] includes, and what it does not",
+    "how": "List both sides clearly so people know before they ask."
+  },
+  {
+    "goal": "trust",
+    "kind": "video",
+    "title": "A customer talks about [result] in their own words",
+    "how": "Record a short unscripted chat and keep their words as spoken."
+  },
+  {
+    "goal": "trust",
+    "kind": "newsletter",
+    "title": "Behind [decision]: why we changed how we work",
+    "how": "Explain the reason, who it affects, and when it starts."
+  },
+  {
+    "goal": "trust",
+    "kind": "story",
+    "title": "A quick look at our [workspace] today",
+    "how": "Share one photo or clip with a short note on what is happening."
+  },
+  {
+    "goal": "trust",
+    "kind": "post",
+    "title": "Terms we use, explained: [term]",
+    "how": "Define it simply, then give one example from your own work."
+  },
+  {
+    "goal": "trust",
+    "kind": "video",
+    "title": "What happens after you order [product]",
+    "how": "Walk through each step from order to delivery, with real timing."
+  },
+  {
+    "goal": "trust",
+    "kind": "carousel",
+    "title": "Things we check before [service] starts",
+    "how": "Show your checklist slide by slide so people see the care."
+  },
+  {
+    "goal": "trust",
+    "kind": "newsletter",
+    "title": "Answers to the questions you asked about [topic]",
+    "how": "Group the questions, answer each in short paragraphs, and invite more."
+  },
+  {
+    "goal": "trust",
+    "kind": "story",
+    "title": "A small update on [project], in three frames",
+    "how": "Use three frames: what changed, what is next, what you need."
+  },
+  {
+    "goal": "trust",
+    "kind": "post",
+    "title": "The [tool] we use, and why we picked it",
+    "how": "Name one other option you rejected and give your plain reason."
+  },
+  {
+    "goal": "trust",
+    "kind": "video",
+    "title": "What we would do differently with [project] now",
+    "how": "Speak directly to camera, name one real lesson, and stop."
+  }
+]

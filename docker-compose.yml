@@ -1,0 +1,12 @@
+services:
+  saal:
+    build: .
+    ports: ["8080:8080"]
+    volumes: ["saal-data:/data"]
+    environment:
+      SIGNUP: first # only the first person can make an account
+      # Set to 1 when a proxy (Caddy, nginx, Cloudflare Tunnel) sits in front:
+      # TRUST_PROXY: "1"
+    restart: unless-stopped
+volumes:
+  saal-data:

@@ -1,0 +1,56 @@
+{
+  "name": "saal-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --dir tests",
+    "start": "node server/server.mjs",
+    "test:e2e": "npm run build && node tests/e2e-sync.mjs && node tests/e2e-accounts.mjs && node tests/e2e-setup.mjs",
+    "test:a11y": "node tests/a11y.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/big-shoulders": "^6.0.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource-variable/lexend": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.1",
+    "@fontsource-variable/nunito": "^6.0.1",
+    "@fontsource-variable/rokkitt": "^6.0.1",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/courgette": "^6.0.0",
+    "@fontsource/kalam": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
+    "@fontsource/rozha-one": "^6.0.0",
+    "@fontsource/sorts-mill-goudy": "^6.0.0",
+    "@fontsource/young-serif": "^6.0.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^4.1.12"
+  }
+}

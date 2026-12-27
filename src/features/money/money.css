@@ -1,0 +1,102 @@
+.money-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--g3); margin-bottom: var(--g4); }
+.money-month-nav { flex-wrap: nowrap; } .money-month { min-width: 0; width: min(8.5em, 100vw - 150px); white-space: nowrap; text-align: center; font-size: var(--h2); text-transform: var(--head-case); }
+.money-big { font-size: var(--h3); } .money-huge { font-size: var(--h4); line-height: 0.95; }
+.money-figure { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--g3); } .money-figure > span:last-child { font-weight: 600; font-size: var(--f1); }
+.money-note { margin-top: var(--g2); } .money-pad { padding-top: var(--g3); } .money-pad-top { margin-top: var(--g4); }
+.money-figure + p { margin-top: var(--g2); } .money-figure + .lines { margin-top: var(--g3); }
+.money-err { color: var(--accent); font-weight: 600; } .money-late { color: var(--accent); font-weight: 650; }
+.money-warn { border: 1px solid var(--accent); background: color-mix(in oklab, var(--fill) 12%, var(--card)); border-radius: var(--r); padding: var(--g3) var(--g4); margin-bottom: var(--g4); }
+.money-left { text-align: left; }
+
+/* The month at a glance */
+.money-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'say' 'use' 'panels'; gap: var(--g5) var(--g6); align-items: center; }
+.money-say { grid-area: say; display: grid; gap: var(--g2); align-content: center; } .money-mega { font-size: calc(clamp(4rem, 9cqw, 7rem) * var(--head-adj, 1)); line-height: 0.92; }
+.money-use { grid-area: use; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--g3) var(--g5); }
+.money-rings { display: grid; place-items: center; } .money-rings > .ring { grid-area: 1 / 1; }
+.money-pc { font-size: calc(2.6rem * var(--head-adj, 1)); line-height: 0.95; } .money-pc small { font-size: 0.45em; color: var(--quiet); margin-left: 2px; }
+.money-key { display: grid; gap: var(--g2); color: var(--quiet); } .money-key li { display: flex; align-items: center; gap: var(--g2); } .money-key-gone { --c: var(--fill-3); }
+.money-panels { grid-area: panels; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g3); } .money-panels > :last-child { grid-column: 1 / -1; }
+@container page (min-width: 560px) { .money-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); } .money-panels > :last-child { grid-column: auto; } }
+.money-panels > div { background: var(--inner); border: 1px solid var(--edge); border-radius: var(--r); padding: var(--g3) var(--g4); min-width: 0; }
+.money-panels dt { font: 500 var(--f0)/1.6 var(--body); color: var(--quiet); } .money-panels dd { font-size: var(--h2); line-height: 1.1; }
+@container page (min-width: 800px) { .money-hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'say use' 'panels use'; } .money-use { flex-direction: column; min-width: 240px; } }
+
+/* Ledger: one card, days flowing into as many columns as fit */
+.money-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--g2); margin-bottom: var(--g3); max-width: 560px; }
+.money-days { columns: 320px; column-gap: var(--g6); column-rule: 1px solid var(--rule); }
+.money-day { break-inside: avoid; padding-bottom: var(--g3); }
+.money-day h3 { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--g2); padding: var(--g2) var(--g3); margin-bottom: 2px; background: var(--inner); border: 1px solid var(--edge); border-radius: var(--pill); font: 550 var(--f0)/1.5 var(--body); }
+.money-day h3 .num { color: var(--quiet); font-weight: 450; }
+.money-day li + li { border-top: 1px solid var(--rule); }
+.money-row { display: flex; align-items: center; gap: var(--g3); width: 100%; min-height: var(--tap); padding: var(--g2); flex: 1; min-width: 0; text-align: left; border-radius: calc(var(--r) * 0.7); }
+.money-row:hover { background: var(--wash); }
+.money-row > .num { font-size: var(--f1); white-space: nowrap; text-align: right; }
+.money-row-what { display: grid; min-width: 0; flex: 1; font-weight: 600; font-size: var(--f1); line-height: 1.35; } .money-row-what > span { font-weight: 450; }
+.money-row-what > .strike { font-weight: 600; } .money-row-what > .money-late { font-weight: 650; }
+.money-in { color: var(--accent); font-weight: 650; }
+
+/* Where it went */
+.money-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: var(--g4) var(--g6); }
+.money-cats li > p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--g3); font-size: var(--f1); font-weight: 600; margin-bottom: var(--g2); }
+.money-cats li > p:first-child > span:first-child { display: inline-flex; align-items: center; gap: var(--g2); }
+.money-track { position: relative; height: 12px; border-radius: var(--pill); background: var(--track); }
+.money-track i { display: block; height: 100%; border-radius: inherit; background: var(--fill); transition: width 0.5s var(--out); }
+.money-track i:not([style*='width: 0%']) { min-width: 12px; }
+.money-track[data-plain] i { background: var(--rule-strong); }
+.money-track b { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: var(--pill); background: var(--ink); box-shadow: 0 0 0 2px var(--stock); }
+.money-compare { margin-top: var(--g4); font-weight: 600; }
+
+/* Widget on Today */
+.money-safe { margin-bottom: var(--g4); display: grid; gap: var(--g2); }
+.money-quick { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--g3); }
+.money-field { position: relative; } .money-field .input { min-height: 56px; padding-right: 60px; border-radius: var(--pill); padding-left: 20px; }
+.money-field .btn.icon { position: absolute; right: 6px; top: 6px; min-height: 44px; width: 44px; }
+.money-chips { display: flex; gap: var(--g2); padding: 4px; margin: -4px; mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent); scroll-padding-inline: 32px; }
+.money-chips > * { flex: none; } .money-chips > :last-child { margin-right: var(--g5); }
+.money-due { margin-top: var(--g4); border-top: 1px solid var(--rule); font-size: var(--f1); } .money-due .grow { font-weight: 600; } .money-due .grow span { font-weight: 450; }
+
+.money-paste { font-size: 16px; min-height: 110px; white-space: pre; }
+.money-map { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g3); }
+.money-table { width: 100%; border-collapse: collapse; font-size: var(--f1); margin-top: var(--g3); }
+.money-table th, .money-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); } .money-table :is(th, td):last-child { text-align: right; padding-right: 0; }
+
+/* The month strip: a tile a day. A week to a row on a phone, one run on a wide screen. */
+.money-line { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.money-line > div { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 62px; min-width: 0; padding: 7px 1px 5px; background: var(--inner); border: 1px solid var(--edge); border-radius: var(--r); }
+.money-line > div > span { font-size: var(--f0); line-height: 1; } .money-line > div.past > span { color: var(--quiet); }
+.money-line > div.now { border-color: var(--fill); background: color-mix(in oklab, var(--fill) 30%, var(--card)); box-shadow: var(--glow); } .money-line > div.now > span { font-weight: 700; }
+.money-due-pill { display: block; max-width: 100%; padding: 3px 4px; border-radius: var(--pill); border: 1px solid var(--fill); background: var(--fill); color: var(--on-fill); font-style: normal; font-weight: 600; font-size: 0.6875rem; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+.money-due-pill.paid { background: transparent; border-color: var(--rule-strong); color: var(--quiet); }
+@container page (min-width: 560px) { .money-line { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
+@container page (min-width: 1100px) { .money-line { grid-template-columns: repeat(31, minmax(0, 1fr)); } .money-line > div { min-height: 96px; border-radius: calc(var(--r) * 0.85); } }
+
+/* Pots */
+.money-pots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
+.money-pot { container-type: inline-size; display: flex; flex-direction: column; gap: var(--g4); margin: 0; }
+.block > header.money-pot-head { margin: 0; } .money-pot-head h2 { display: flex; align-items: center; gap: var(--g3); min-width: 0; font-size: var(--f3); }
+.money-pot-top { display: flex; align-items: center; gap: var(--g4); } .money-pot-top p { display: grid; gap: 2px; min-width: 0; }
+.money-pot-top .money-big { font-size: clamp(1.625rem, 10cqw, 2.75rem); line-height: 1; white-space: nowrap; }
+.money-work { display: grid; gap: var(--g2); align-content: start; flex: 1; }
+.money-move { display: flex; flex-wrap: wrap; gap: var(--g2); } .money-move label { flex: 1 1 100%; }
+.money-move .btn { flex: 1; }
+.money-swatch { width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--c); border: 3px solid var(--stock); }
+.money-swatch[aria-pressed='true'] { outline: 3px solid var(--ink); }
+
+/* Debts */
+.money-slide { display: grid; gap: var(--g2); margin: var(--g4) 0; font-size: var(--f1); font-weight: 600; }
+.money-slide input { appearance: none; width: 100%; height: var(--tap); margin: 0; background: none; cursor: pointer; }
+.money-slide input::-webkit-slider-runnable-track { height: 12px; border-radius: var(--pill); background: linear-gradient(90deg, var(--fill) var(--at), var(--track) var(--at)); }
+.money-slide input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 7px solid var(--fill); box-shadow: var(--glow); }
+.money-slide input::-moz-range-track { height: 12px; border-radius: var(--pill); background: var(--track); } .money-slide input::-moz-range-progress { height: 12px; border-radius: var(--pill); background: var(--fill); }
+.money-slide input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 7px solid var(--fill); box-shadow: var(--glow); }
+.money-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: var(--g3); }
+.money-ways > div { display: grid; gap: var(--g1); align-content: start; background: var(--inner); border: 1px solid var(--edge); border-radius: var(--r); padding: var(--g4); }
+.money-ways > div.best { border-color: var(--fill); background: var(--inner); }
+.money-ways h3 { font-size: var(--f1); } .money-tag { color: var(--accent); font-weight: 600; }
+.money-ways .money-big { line-height: 1.05; margin-top: var(--g2); }
+.money-ways ol { margin-top: var(--g3); } .money-ways ol li { align-items: baseline; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--g2); padding: 6px 0; border-top: 1px solid var(--rule); }
+.money-fall svg { display: block; width: 100%; height: 150px; border-bottom: 1px solid var(--rule-strong); overflow: visible; }
+.money-fall-high, .money-fall-small { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .money-fall-high { stroke: var(--fill); } .money-fall-small { stroke: var(--fill-2); stroke-dasharray: 6 5; }
+.money-fall figcaption { display: flex; flex-wrap: wrap; gap: var(--g4); margin-top: var(--g3); } .money-fall figcaption span { display: inline-flex; align-items: center; gap: 6px; }
+.money-fall figcaption i { width: 16px; border-top: 3px solid var(--fill); } .money-fall figcaption i.small-first { border-top: 3px dashed var(--fill-2); }
+@media (pointer: coarse) { .block > header .aside > .link, .money-pot-head .link { min-height: var(--tap); } }

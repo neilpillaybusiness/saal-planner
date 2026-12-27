@@ -1,0 +1,29 @@
+.pat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: var(--g3); margin-bottom: var(--g4); }
+.pat-list > li { display: grid; gap: var(--g3); align-content: space-between; grid-template-rows: auto 1fr auto auto; padding: var(--g4); background: var(--inner); border: 1px solid var(--edge); border-radius: var(--r); min-width: 0; }
+.pat-list h3 { font: 450 var(--f0)/1.4 var(--body); }
+.pat-say { font-weight: 600; }
+.pat-plot { display: grid; gap: 4px; container-type: inline-size; }
+.pat-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) 30px; align-items: center; gap: var(--g2); }
+.pat-row > span { font-weight: 600; line-height: 1.2; }
+.pat-row > span .dot { margin-right: 6px; }
+.pat-row svg { width: 100%; height: auto; display: block; overflow: visible; }
+.pat-row > b { text-align: right; }
+.pat-axis > div { display: flex; justify-content: space-between; }
+/* Narrow: the group name sits above its dots so the plot keeps its width. */
+@container (max-width: 319px) { .pat-row { grid-template-columns: minmax(0, 1fr) auto; } .pat-row > span { grid-column: 1; grid-row: 1; } .pat-row > b { grid-column: 2; grid-row: 1; } .pat-row svg, .pat-axis > div { grid-column: 1 / -1; } .pat-axis > span { display: none; } }
+.pat-note { margin-top: var(--g3); max-width: 70ch; }
+.pat-year { display: grid; gap: 3px; margin-top: var(--g4); }
+.pat-month { display: grid; grid-template-columns: 2.8em repeat(31, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.pat-month i { aspect-ratio: 1; border-radius: 28%; background: var(--track); }
+.pat-month i.pat-none { background: none; }
+i[data-l='1'] { --lv: 24%; } i[data-l='2'] { --lv: 42%; } i[data-l='3'] { --lv: 60%; } i[data-l='4'] { --lv: 80%; } i[data-l='5'] { --lv: 100%; }
+.pat-year i[data-l], .pat-key i[data-l] { background: color-mix(in oklab, var(--fill) var(--lv), var(--track)); }
+.pat-key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g1) var(--g2); margin-top: var(--g4); }
+.pat-key i { width: 16px; height: 16px; border-radius: 28%; }
+.pat-table { border-collapse: collapse; width: 100%; font-size: var(--f1); }
+.pat-table th, .pat-table td { text-align: right; padding: var(--g3) var(--g2); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.pat-table td { font-family: var(--body); }
+.pat-table thead th { font: 450 var(--f0)/1.4 var(--body); color: var(--quiet); border-bottom-color: var(--rule-strong); }
+.pat-table th:first-child { text-align: left; padding-left: 0; }
+.pat-table tbody tr:last-child > * { border-bottom: 0; }
+@media (max-width: 420px) { .pat-table { font-size: var(--f0); } .pat-table th, .pat-table td { padding-inline: 3px; } .pat-month { gap: 1px; } }

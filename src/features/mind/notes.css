@@ -1,0 +1,29 @@
+.notes { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
+.notes > * { min-width: 0; }
+.notes-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--g3); }
+.notes-list ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.notes-list li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); border: 0; padding: 0; }
+.notes-list a { display: grid; grid-template-columns: minmax(0, 1fr); text-decoration: none; padding: var(--g3) var(--g4); min-height: var(--row); align-content: center; border: 1px solid transparent; border-radius: var(--r); }
+.notes-list a b { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.notes-list a > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notes-list a time { margin-right: var(--g2); font-size: var(--f0); }
+.notes-list a:hover { background: var(--wash); }
+.notes-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-items: start; container-type: inline-size; }
+.notes-write { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--g3); }
+.notes-title { font-size: var(--h2); font-weight: 700; }
+textarea.input.notes-body { min-height: 52dvh; line-height: 1.75; padding: var(--g4) var(--g5); font-size: max(16px, var(--f2)); }
+.notes-found { display: grid; gap: var(--g3); align-content: start; padding: var(--g4); background: var(--inner); border: 1px solid var(--edge); border-radius: var(--r); }
+.notes-step { display: flex; align-items: center; gap: var(--g3); width: 100%; min-height: var(--tap); }
+.notes-step input { width: 20px; height: 20px; flex: none; }
+.notes-add { justify-self: start; }
+@container (min-width: 760px) { .notes-editor[data-steps] { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+@container page (min-width: 760px) {
+  .notes { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+  .notes-list a[aria-current] { background: color-mix(in oklab, var(--fill) 20%, var(--card)); border-color: var(--fill); }
+  .notes-back { display: none; }
+}
+/* Narrow: the list and the editor are separate screens. */
+@container page (max-width: 759px) {
+  .notes-open .notes-list, .notes:not(.notes-open) .notes-editor, .notes-head.notes-open { display: none; }
+  .notes-back { justify-self: start; }
+}

@@ -1,0 +1,4 @@
+.qa { display: grid; gap: var(--g2); min-width: 0; margin-bottom: var(--g2); } .qa-line { position: relative; } .qa-line .input { padding-right: 60px; min-height: 54px; }
+.qa-line .btn { position: absolute; right: 6px; top: 6px; width: 42px; height: 42px; min-height: 0; padding: 0; } .qa-line .btn.idle { background: var(--wash); color: var(--quiet); box-shadow: none; }
+.qa-big .qa-line .input { font-size: var(--f3); min-height: 62px; } .qa-big .qa-line .btn { top: 10px; right: 10px; }
+.qa-read { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g2) var(--g3); min-height: 28px; } .qa-bits { display: flex; flex-wrap: wrap; gap: 6px; } .qa-bits li { background: color-mix(in oklab, var(--fill) 20%, var(--card)); border-radius: var(--pill); padding: 4px 12px; font: 500 var(--f0)/1.4 var(--body); } .qa-problem { font-size: var(--f1); font-weight: 600; color: var(--accent); }
