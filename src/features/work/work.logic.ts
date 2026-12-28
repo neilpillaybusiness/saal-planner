@@ -1,5 +1,5 @@
 /** Sums and rules for content, clients and business numbers. Pure. */
-import { add, diff, startOfWeek, type ISO } from '@/lib/date';
+import { add, diff, LAST, weekIn, startOfWeek, type ISO } from '@/lib/date';
 import type { BizWeek, Content, Deal } from '@/store/schema';
 
 export type Stage = Content['stage'];
@@ -18,7 +18,8 @@ export const limitFor = (channel: string) => Object.entries(CHANNELS).find(([k])
 export const chars = (s: string) => [...s].length;
 
 // ---- the next four weeks --------------------------------------------------
-export function strip(items: Content[], from: ISO, n = 28) {
+export function strip(items: Content[], from: ISO, most = 28) {
+  const n = Math.min(most, diff(LAST, from) + 1);
   const days = Array.from({ length: n }, (_, i) => { const date = add(from, i); return { date, items: items.filter((c) => c.date === date) }; });
   let gap = { days: 0, from, to: from }; let run = 0;
   days.forEach((d, i) => {
@@ -99,8 +100,10 @@ export const QUIET_DAYS = 7;
 export const suggested = (stage: keyof typeof WEIGHT, quietDays: number) => TEMPLATES.find((t) => t.stage === stage && t.quiet === quietDays >= QUIET_DAYS)!;
 
 // ---- weekly numbers -------------------------------------------------------
-/** Monday dates, oldest first, ending with this week. */
-export const weeks = (date: ISO, n = 12) => Array.from({ length: n }, (_, i) => add(startOfWeek(date, 1), (i - n + 1) * 7));
+/** The saved week that falls in the week starting `w`, even if it was saved when weeks began on another day. */
+export const rowFor = (all: BizWeek[], w: ISO, weekStart: number) => all.find((r) => r.week === w) ?? all.find((r) => startOfWeek(add(r.week, 3), weekStart) === w);
+/** First days of the weeks, oldest first, ending with this week. */
+export const weeks = (date: ISO, weekStart = 1, n = 12) => Array.from({ length: n }, (_, i) => add(startOfWeek(date, weekStart), (i - n + 1) * 7)).filter((w) => weekIn(w).length > 0);
 export const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : null);
 export function summary(rows: (BizWeek | undefined)[], won: number) {
   const sum = (k: 'revenue' | 'costs' | 'leads' | 'calls') => rows.reduce((s, r) => s + (r?.[k] ?? 0), 0);

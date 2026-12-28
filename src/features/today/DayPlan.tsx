@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { clock, duration, nowMin, short, today, type ISO } from '@/lib/date';
+import { clock, duration, nowMin, phase, short, today, type ISO } from '@/lib/date';
 import type { Occ } from '@/lib/recur';
 import { href } from '@/lib/route';
 import type { Event } from '@/store/schema';
@@ -12,7 +12,7 @@ const tasksLeft = (o: DayPlan) => (o.left.length ? 'No room for more today.' : '
 
 /** The day from top to bottom: fixed plans as tape, tasks with a time as stickers, free stretches named. */
 export function PlanWidget({ date, occ, ask = 0, onEvent }: { date: ISO; occ: Occ[]; /** goes up each time “Plan my day” is pressed */ ask?: number; onEvent: (e: Partial<Event>, d: ISO) => void }) {
-  const s = useSettings(); const tasks = useAll('tasks'); const cats = useAll('cats'); const slot = useMemo(() => new Map(cats.map((c) => [c.id, c.slot])), [cats]); const isToday = date === today(); const now = isToday ? nowMin() : null; const t = (m: number) => clock(m, s.h24);
+  const s = useSettings(); const tasks = useAll('tasks'); const cats = useAll('cats'); const slot = useMemo(() => new Map(cats.map((c) => [c.id, c.slot])), [cats]); const isToday = date === today() && phase() !== 'before'; const now = isToday ? nowMin() : null; const t = (m: number) => clock(m, s.h24);
   const [offer, setOffer] = useState<DayPlan | null>(null);
   const mine = tasks.filter((x) => x.date === date || (!x.done && isToday && x.date && x.date < date)); const wake = s.targets.wake ?? 420; const bed = s.targets.bed ?? 1350;
   const allDay = occ.filter((o) => o.ev.start === undefined || o.end > o.date); const timed = occ.filter((o) => o.ev.start !== undefined && o.end === o.date); const slotted = mine.filter((x) => x.at !== undefined);
@@ -28,7 +28,7 @@ export function PlanWidget({ date, occ, ask = 0, onEvent }: { date: ISO; occ: Oc
   const open = mine.filter((x) => !x.done && x.at === undefined).length;
   useEffect(() => { if (ask) make(); }, [ask]); // eslint-disable-line
   let nowDone = now === null; let part = '';
-  return <Block title="Today’s plan" aside={<a href={href('calendar', 'day', date)}>Open calendar</a>}>
+  return <Block title={isToday ? 'Today’s plan' : `Plan for ${short(date)}`} aside={<a href={href('calendar', 'day', date)}>Open calendar</a>}>
     {allDay.length > 0 && <ul className="dp-days">{allDay.map((o) => <li key={o.key} className={`s${slot.get(o.ev.cat) ?? 1}`}><span className="quiet">All day</span><i className="dot" /><button type="button" className="dp-ev" onClick={() => onEvent(o.ev, o.date)}>{o.ev.title}{o.end > o.date && <small>{o.end === date ? 'last day' : `until ${short(o.end)}`}</small>}</button></li>)}</ul>}
     {rows.length > 0 ? <ol className="dp">{rows.map((r) => { const line = !nowDone && r.end > now!; if (line) nowDone = true; const p = r.at < 720 ? 'Morning' : r.at < 1020 ? 'Afternoon' : 'Evening'; const label = p !== part && (part = p); return <Fragment key={r.key}>{label && <li className="dp-part">{label}</li>}<li className={`${'slot' in r ? `s${r.slot}` : ''} ${'free' in r ? 'dp-free' : ''} ${now !== null && r.end <= now ? 'dp-past' : ''} ${line ? 'dp-now' : ''}`}><time>{t(r.at)}</time><i className="dp-pin" />{r.el}</li></Fragment>; })}</ol>
       : <Blank action={<button type="button" className="btn" onClick={() => onEvent({ date, start: 600, end: 660 }, date)}>Add a plan</button>}>{allDay.length ? 'No fixed times.' : 'Nothing fixed. The whole day is yours.'}</Blank>}

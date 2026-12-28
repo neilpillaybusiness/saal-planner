@@ -32,7 +32,7 @@ export function JournalBrowse({ date }: { date: ISO }) {
     </Block>
     <Block title="On this day">
       {back.length ? <ul className="lines">{back.map((b) => <li key={b.date}><a className="mind-hit" href={href('journal', b.date)}><b>{b.label}</b><span className="quiet small mind-clamp">{preview(entries.get(b.date)!)}</span></a></li>)}</ul>
-        : <Blank>Entries from a month, six months and a year before this date will show here.</Blank>}
+        : <Blank>Entries from a month and six months before this date will show here.</Blank>}
     </Block>
   </>;
 }

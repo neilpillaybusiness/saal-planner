@@ -2,7 +2,8 @@ import { PulseIcon } from '@phosphor-icons/react';
 import { useId, useMemo, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { short, today } from '@/lib/date';
 import { href } from '@/lib/route';
-import { put, setSettings, useAll } from '@/store/store';
+import { isOn } from '@/lib/sections';
+import { put, setSettings, useAll, useSettings } from '@/store/store';
 import { AREAS, areaOf, type Area } from '@/store/schema';
 import { Block } from '@/ui/kit';
 import { clampScore, wheelNotes } from './goals.logic';
@@ -25,7 +26,7 @@ function Mini({ scores, label }: { scores: Scores; label: string }) {
 }
 
 export function Wheel() {
-  const all = useAll('wheels'); const readings = useMemo(() => [...all].sort((a, b) => (a.date < b.date ? -1 : 1)), [all]);
+  const all = useAll('wheels'); const s = useSettings(); const readings = useMemo(() => [...all].sort((a, b) => (a.date < b.date ? -1 : 1)), [all]);
   const now = today(); const glow = useId();
   const current = readings.at(-1); const scores = current?.scores ?? START;
   const prev = readings.filter((w) => w.date < (current?.date ?? now)).at(-1);
@@ -49,7 +50,8 @@ export function Wheel() {
   };
 
   const { low, change } = wheelNotes(scores, prev?.scores, AREAS.map((a) => a.id));
-  const sentence = `Life wheel. ${AREAS.map((a) => `${a.name} ${scores[a.id]}`).join(', ')}, out of 10.`;
+  const sentence = current ? `Life wheel. ${AREAS.map((a) => `${a.name} ${scores[a.id]}`).join(', ')}, out of 10.` : 'Life wheel, not scored yet.';
+  const said = (a: Area) => (current ? `${scores[a]} out of 10` : 'Not scored yet');
   const average = AREAS.reduce((n, a) => n + scores[a.id], 0) / AREAS.length;
   return (
     <div className="cols two goals-wheel" id="wheel">
@@ -63,7 +65,7 @@ export function Wheel() {
               {prev && <polygon className="goals-ghost" points={shape(prev.scores)} />}
             </g>
             {AREAS.map((a, i) => { const [x, y] = spoke(i, (scores[a.id] / 10) * R); return (
-              <g key={a.id} className="goals-handle" transform={`translate(${x},${y})`} role="slider" tabIndex={0} aria-label={`${a.name} score`} aria-valuemin={1} aria-valuemax={10} aria-valuenow={scores[a.id]} onKeyDown={(e) => keys(e, a.id)}>
+              <g key={a.id} className="goals-handle" transform={`translate(${x},${y})`} role="slider" tabIndex={0} aria-label={`${a.name} score`} aria-valuemin={1} aria-valuemax={10} aria-valuenow={scores[a.id]} aria-valuetext={said(a.id)} onKeyDown={(e) => keys(e, a.id)}>
                 <circle className="goals-hit" r={16} /><circle className="goals-dot" r={6} />
               </g>); })}
           </svg>
@@ -72,7 +74,7 @@ export function Wheel() {
         </div>
         {current ? <div className="goals-say">
           <p>Lowest right now: <strong>{areaOf(low).name}</strong>. Start there.{change && prev ? ` Biggest change since ${short(prev.date)}: ${areaOf(change.area).name}, ${change.by > 0 ? 'up' : 'down'} ${Math.abs(change.by)}.` : ''}</p>
-          <a className="btn" href={href('plans', 'goal')} onClick={() => setSettings({ focusArea: low })}>Find a goal for {areaOf(low).name}</a>
+          {isOn(s, 'plans') && <a className="btn" href={href('plans', 'goal')} onClick={() => setSettings({ focusArea: low })}>Find a goal for {areaOf(low).name}</a>}
         </div> : <p className="quiet goals-say">Score each area from 1 to 10, going on how the last few weeks have felt.</p>}
       </Block>
 
@@ -80,10 +82,10 @@ export function Wheel() {
         <p className="quiet small goals-hint">Slide, or drag a point on the wheel.{prev ? ` The dashed shape is ${short(prev.date)}.` : ''}{current ? ` Last scored ${short(current.date)}.` : ''}</p>
         <ul className="goals-sliders">{AREAS.map((a) => <li key={a.id}>
           <label>{a.name}
-            <input type="range" min={1} max={10} step={1} value={scores[a.id]} style={{ '--p': (scores[a.id] - 1) / 9 } as React.CSSProperties} onChange={(e) => set(a.id, e.target.valueAsNumber)} aria-valuetext={`${scores[a.id]} out of 10`} />
+            <input type="range" min={1} max={10} step={1} value={scores[a.id]} style={{ '--p': (scores[a.id] - 1) / 9 } as React.CSSProperties} onChange={(e) => set(a.id, e.target.valueAsNumber)} aria-valuetext={said(a.id)} />
             <b className="head num">{current ? scores[a.id] : '-'}</b></label>
         </li>)}</ul>
-        {readings.length > 1 && <ul className="goals-history" aria-label="Earlier readings">{readings.slice(-6).map((w) => <li key={w.id}><Mini scores={w.scores} label={`${short(w.date)}: ${AREAS.map((a) => `${a.name} ${w.scores[a.id]}`).join(', ')}`} /><span className="tiny fig quiet">{short(w.date).replace(/^\w+ /, '')}</span></li>)}</ul>}
+        {readings.length > 1 && <ul className="goals-history" aria-label="Earlier readings">{readings.slice(0, -1).slice(-6).map((w) => <li key={w.id}><Mini scores={w.scores} label={`${short(w.date)}: ${AREAS.map((a) => `${a.name} ${w.scores[a.id]}`).join(', ')}`} /><span className="tiny fig quiet">{short(w.date).replace(/^\w+ /, '')}</span></li>)}</ul>}
       </Block>
     </div>
   );

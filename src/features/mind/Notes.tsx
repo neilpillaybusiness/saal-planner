@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ListChecksIcon, PlusIcon, PushPinIcon, TrashIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { relative, toISO, today } from '@/lib/date';
+import { FIRST, clampDay, relative, toISO, today } from '@/lib/date';
 import { go, href, useRoute } from '@/lib/route';
 import type { Note } from '@/store/schema';
 import { act, del, getAll, getOne, patch, put, useAll } from '@/store/store';
@@ -24,16 +24,16 @@ export default function Notes() {
   const open = notes.find((n) => n.id === id); const current = open ?? sorted[0];
   return <div className="page">
     <div className={open ? 'notes-head notes-open' : 'notes-head'}>
-      <PageHead title="Notes"><button type="button" className="btn main" onClick={newNote}><PlusIcon weight="bold" aria-hidden />New note</button></PageHead>
+      <PageHead title="Notes"><button type="button" className="btn main" onClick={newNote}><PlusIcon weight="bold" aria-hidden />Add note</button></PageHead>
     </div>
-    {!notes.length ? <Block title="Your notes"><Blank action={<button type="button" className="btn" onClick={newNote}>Write a note</button>}>Meeting notes, lists, half ideas. Any note can be turned into tasks.</Blank></Block>
+    {!notes.length ? <Block title="Your notes"><Blank action={<button type="button" className="btn" onClick={newNote}>Add a note</button>}>Meeting notes, lists, half ideas. Any note can be turned into tasks.</Blank></Block>
       : <div className={open ? 'notes notes-open' : 'notes'}>
         <nav className="block notes-list" aria-label="Your notes">
           <label><span className="sr">Search notes</span><input className="input" type="search" placeholder="Search notes" value={q} onChange={(e) => setQ(e.target.value)} /></label>
           {shown.length ? <ul className="lines">{shown.map((n) => <li key={n.id}>
             <a href={href('notes', n.id)} aria-current={current?.id === n.id ? 'true' : undefined}>
               <b>{n.pinned && <PushPinIcon weight="fill" aria-label="Pinned" />}{titleOf(n)}</b>
-              <span className="quiet small"><time>{relative(toISO(new Date(n.u)), today())}</time> {n.body.trim().replace(/\s+/g, ' ').slice(0, 80)}</span>
+              <span className="quiet small"><time>{(toISO(new Date(n.u)) < FIRST ? 'Before the year' : relative(clampDay(toISO(new Date(n.u))), today()))}</time> {n.body.trim().replace(/\s+/g, ' ').slice(0, 80)}</span>
             </a></li>)}</ul> : <Blank>No note mentions “{q.trim()}”.</Blank>}
         </nav>
         {current && <Editor key={current.id} note={current} />}

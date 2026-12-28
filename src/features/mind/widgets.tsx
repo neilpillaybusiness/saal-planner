@@ -1,4 +1,4 @@
-import { day3, dow, nowMin, range, startOfWeek, type ISO } from '@/lib/date';
+import { day3, dow, nowMin, startOfWeek, weekIn, type ISO } from '@/lib/date';
 import { go, href } from '@/lib/route';
 import { useLog, useLogs, useSettings } from '@/store/store';
 import { Blank, Block } from '@/ui/kit';
@@ -7,6 +7,7 @@ import { saveFree, usePrompts } from './data';
 import { Write } from './draft';
 import { MoodPick } from './MoodPick';
 import { Questions } from './Questions';
+import { sitLength } from './sit.logic';
 import './mind.css';
 
 export { ReadWidget } from '../library/ReadWidget';
@@ -17,13 +18,14 @@ export function MoodWidget({ date }: { date: ISO }) {
 
 export function SitWidget({ date }: { date: ISO }) {
   const sits = useLogs('sit'); const { targets, weekStart } = useSettings();
-  const week = range(startOfWeek(date, weekStart), 7);
+  const week = weekIn(startOfWeek(date, weekStart));
   const total = week.reduce((n, d) => n + (sits.get(d)?.mins ?? 0), 0);
+  const length = sitLength(targets.sit);
   const top = Math.max(targets.sit, ...week.map((d) => sits.get(d)?.mins ?? 0));
   return <Block title="Sit" aside={<a className="link" href={href('journal', 'sit')}>Choose a pattern</a>}>
     <div className="row spread wrap">
       <p className="mind-total"><b className="head num">{total}</b> <span className="fig quiet small">min this week</span></p>
-      <button type="button" className="btn main" onClick={() => { unlock(); go('journal', 'sit', 'go'); }}>Start {targets.sit} minutes</button>
+      <button type="button" className="btn main" onClick={() => { unlock(); go('journal', 'sit', 'go'); }}>Start {length} minutes</button>
     </div>
     <ol className="mind-week">{week.map((d) => {
       const m = sits.get(d)?.mins ?? 0;

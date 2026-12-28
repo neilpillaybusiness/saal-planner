@@ -30,6 +30,9 @@ export const NEEDS: { id: Need; label: string; pattern: string; mins: number; wh
   { id: 'wake', label: 'Wake up', pattern: 'resonance', mins: 4, why: 'Even breaths with no holds keep you alert without rushing you.' },
 ];
 
+/** The sit timer runs from 2 to 30 minutes, whatever the daily target says. */
+export const sitLength = (mins: number) => Math.min(30, Math.max(2, mins));
+
 export const elapsed = (startedAt: number, now: number, paused = 0, pausedAt?: number) => Math.max(0, ((pausedAt ?? now) - startedAt - paused) / 1000);
 export const mmss = (secs: number) => { const s = Math.max(0, Math.ceil(secs)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 /** Minutes worth logging for a sit that ran this long. Under a minute is not logged. */

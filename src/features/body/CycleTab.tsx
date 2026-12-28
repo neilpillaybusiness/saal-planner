@@ -20,7 +20,7 @@ export function CycleTab({ date }: { date: ISO }) {
               <div className="body-dayrow"><p className="body-daynum"><span className="head num body-huge">{info.day}</span><span className="fig quiet tiny">day</span></p><p><strong className="body-block">{PHASES[info.phase].name}{info.predicted ? ' (estimate)' : ''}</strong><span className="fig quiet tiny">of about {info.length}</span></p></div>
               <PhaseBar date={date} info={info} cycles={cycles} settings={s} named />
               <p>{PHASES[info.phase].advice}</p>
-              {next && <p className="small">Next period expected between <strong>{long(next.from)}</strong> and <strong>{long(next.to)}</strong>.<span className="quiet body-block">{len.from ? `Average of your last ${len.from} logged ${len.from === 1 ? 'cycle' : 'cycles'}: ${len.length} days.` : `Using ${len.length} days for now, until two periods are logged.`}</span></p>}
+              {next && <p className="small">{next.to < today() ? <>Next period was due around <strong>{long(next.mid)}</strong>.</> : <>Next period expected between <strong>{long(next.from)}</strong> and <strong>{long(next.to)}</strong>.</>}<span className="quiet body-block">{len.from ? `Average of your last ${len.from} logged ${len.from === 1 ? 'cycle' : 'cycles'}: ${len.length} days.` : `Using ${len.length} days for now, until two periods are logged.`}</span></p>}
             </>}
             <div className="row wrap">
               <button type="button" className={`btn ${started ? '' : 'main'}`} disabled={started} onClick={() => act('Logged period start', () => { put('cycles', { start: date }); })}>Period started {date === today() ? 'today' : short(date)}</button>

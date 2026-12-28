@@ -45,7 +45,7 @@ export function parseAmount(raw: string): number | null {
   let digits = s.replace(/rs\.?|inr|cr\.?$|dr\.?$/gi, '').replace(/[^\d.,]/g, '');
   // The last separator is the decimal point when one or two digits follow it (1.200,50 and 1,200.50); otherwise it groups thousands.
   const comma = /,\d{1,2}$/.test(digits) && !/\.\d*$/.test(digits.replace(/.*,/, ''));
-  digits = comma ? digits.replace(/[.,](?=.*,)/g, '').replace(',', '.') : (digits.match(/\./g)?.length ?? 0) > 1 ? digits.replace(/[.,]/g, '') : digits.replace(/,/g, '');
+  digits = comma ? digits.replace(/[.,](?=.*,)/g, '').replace(',', '.') : (digits.match(/\./g)?.length ?? 0) > 1 ? digits.replace(/[.,]/g, '') : /^[1-9]\d{0,2}\.\d{3}$/.test(digits) ? digits.replace('.', '') : digits.replace(/,/g, '');
   const n = Number(digits);
   return digits && Number.isFinite(n) ? (neg ? -n : n) : null;
 }

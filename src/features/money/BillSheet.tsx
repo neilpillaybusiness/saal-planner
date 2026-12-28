@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { dom, today } from '@/lib/date';
+import { clampDay, dom, FIRST, LAST, today } from '@/lib/date';
 import { act, del, put } from '@/store/store';
 import type { Bill } from '@/store/schema';
 import { Field, Num, Seg, Sheet } from '@/ui/kit';
@@ -19,7 +19,7 @@ export function BillSheet({ bill, onClose }: { bill?: Bill; onClose: () => void 
     if (!name.trim()) return setErr('Give the bill a name.');
     if (!amount || amount <= 0) return setErr('Type an amount above zero.');
     if (!day || day < 1 || day > 31) return setErr('The day of the month is a number from 1 to 31.');
-    put('bills', { ...bill, name: name.trim(), amount: r2(amount), day: Math.round(day), every, from: `${/^\d{4}-\d{2}$/.test(from) ? from : ym(today())}-01`, cat: cat.trim() || 'Other' });
+    put('bills', { ...bill, name: name.trim(), amount: r2(amount), day: Math.round(day), every, from: clampDay(`${/^\d{4}-\d{2}$/.test(from) ? from : ym(today())}-01`), cat: cat.trim() || 'Other' });
     onClose();
   };
   return <Sheet title={bill ? 'Edit bill' : 'Add bill'} onClose={onClose} onSubmit={save}
@@ -28,7 +28,7 @@ export function BillSheet({ bill, onClose }: { bill?: Bill; onClose: () => void 
     <Field label="Amount"><Num value={amount} onChange={setAmount} min={0} /></Field>
     <Seg label="How often" value={every} onChange={setEvery} options={[{ v: 'month', label: 'Monthly' }, { v: 'quarter', label: 'Quarterly' }, { v: 'year', label: 'Yearly' }]} />
     <Field label="Day of the month it is due" hint="31 lands on the last day in shorter months."><Num value={day} onChange={setDay} min={1} max={31} step={1} /></Field>
-    <Field label={every === 'month' ? 'Starting from' : 'A month it falls due'}><input className="input" type="month" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+    <Field label={every === 'month' ? 'Starting from' : 'A month it falls due'}><input className="input" type="month" min={ym(FIRST)} max={ym(LAST)} value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
     <Field label="Category"><CatInput id="money-bill-cats" value={cat} onChange={setCat} options={cats} /></Field>
     {err && <p className="money-err" role="alert">{err}</p>}
   </Sheet>;

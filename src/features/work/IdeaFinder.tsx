@@ -30,7 +30,7 @@ function IdeaRow({ idea }: { idea: Idea }) {
   const [values, setValues] = useState<Record<number, string>>({});
   const save = () => {
     put('content', { title: fill(idea.title, values), channel: '', stage: 'idea', goal: idea.goal, body: idea.how });
-    say('Saved to Idea on the board');
+    say('Added to Idea on the board');
     setValues({});
   };
   return <li>
@@ -40,6 +40,6 @@ function IdeaRow({ idea }: { idea: Idea }) {
         : <span key={i}>{p}</span>))}</p>
       <p className="quiet small">{idea.how} <span className="fig tiny work-kind">{idea.kind}</span></p>
     </div>
-    <button type="button" className="btn" onClick={save}>Save as idea</button>
+    <button type="button" className="btn" onClick={save}>Add as idea</button>
   </li>;
 }

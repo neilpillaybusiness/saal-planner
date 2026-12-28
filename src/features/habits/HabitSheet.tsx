@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DAYS, day3, today } from '@/lib/date';
-import { act, del, patch, put } from '@/store/store';
+import { act, del, patch, put, useSettings } from '@/store/store';
 import { AREAS, areaOf, type Area, type Habit, type Slot } from '@/store/schema';
 import { Field, Seg, Sheet, Stepper } from '@/ui/kit';
 import { COLOUR_NAMES, STARTERS } from './starters';
@@ -9,6 +9,7 @@ type Kind = 'daily' | 'days' | 'weekly';
 const WARNED = 'saal-habits-warned';
 
 export function HabitSheet({ habit, count, onClose }: { habit?: Habit; count: number; onClose: () => void }) {
+  const { weekStart } = useSettings();
   const [name, setName] = useState(habit?.name ?? '');
   const [kind, setKind] = useState<Kind>(habit?.days.length ? 'days' : habit?.per && habit.per < 7 ? 'weekly' : 'daily');
   const [days, setDays] = useState<number[]>(habit?.days.length ? habit.days : [1, 3, 5]);
@@ -40,7 +41,7 @@ export function HabitSheet({ habit, count, onClose }: { habit?: Habit; count: nu
       {!habit && <div className="row wrap" role="group" aria-label="Ideas for this area">{STARTERS[area].map(([n, t]) => <button type="button" key={n} className="chip" aria-pressed={name === n} onClick={() => { setName(n); setTiny(t); }}>{n}</button>)}</div>}
       <div className="field"><span>How often</span>
         <Seg label="How often" value={kind} onChange={setKind} options={[{ v: 'daily', label: 'Every day' }, { v: 'days', label: 'Certain days' }, { v: 'weekly', label: 'Times a week' }]} />
-        {kind === 'days' && <div className="row wrap" role="group" aria-label="Days">{[1, 2, 3, 4, 5, 6, 0].map((d) => <button type="button" key={d} className="chip" aria-label={DAYS[d]} aria-pressed={days.includes(d)} onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}>{day3(d)}</button>)}</div>}
+        {kind === 'days' && <div className="row wrap" role="group" aria-label="Days">{Array.from({ length: 7 }, (_, i) => (weekStart + i) % 7).map((d) => <button type="button" key={d} className="chip" aria-label={DAYS[d]} aria-pressed={days.includes(d)} onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}>{day3(d)}</button>)}</div>}
         {kind === 'weekly' && <Stepper label="times a week" value={per} onChange={setPer} min={1} max={6} />}
       </div>
       <Field label="Tiny version" hint="The smallest version that still counts, for a hard day."><input className="input" value={tiny} onChange={(e) => setTiny(e.target.value)} /></Field>

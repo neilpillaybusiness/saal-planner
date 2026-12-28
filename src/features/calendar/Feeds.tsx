@@ -1,9 +1,9 @@
-import { FIRST, LAST } from '@/lib/date';
+import { clock, short, toISO, FIRST, LAST } from '@/lib/date';
 import { ArrowsClockwiseIcon, TrashIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { parseICS } from '@/lib/ics';
 import type { Feed } from '@/store/schema';
-import { act, del, getAll, getOne, patch, put, uid, useAll } from '@/store/store';
+import { useSettings, act, del, getAll, getOne, patch, put, uid, useAll } from '@/store/store';
 import { fetchFeed } from '@/store/sync';
 import { Field } from '@/ui/kit';
 import { catFor, sortCats } from './common';
@@ -24,7 +24,7 @@ async function refresh(feed: Feed) {
 
 export function Feeds() {
   const feeds = useAll('feeds'); const cats = sortCats(useAll('cats'));
-  const [name, setName] = useState(''); const [url, setUrl] = useState(''); const [cat, setCat] = useState(() => catFor(cats)?.id ?? 'me');
+  const [name, setName] = useState(''); const [url, setUrl] = useState(''); const [cat_, setCat] = useState<string>(); const cat = cats.some((c) => c.id === cat_) ? cat_! : catFor(cats)?.id ?? 'me'; const { h24 } = useSettings();
   const [busy, setBusy] = useState<string>(); const [status, setStatus] = useState<{ text: string; bad?: boolean }>();
 
   const run = async (feed: Feed) => {
@@ -47,7 +47,7 @@ export function Feeds() {
       <div className="stack">
         {feeds.length ? <ul className="lines">{feeds.map((f) => (
           <li key={f.id}>
-            <span className="grow"><b>{f.name}</b><span className="cal-sub quiet tiny">{f.synced ? `Updated ${new Date(f.synced).toLocaleString()}` : 'Not fetched yet'}</span></span>
+            <span className="grow"><b>{f.name}</b><span className="cal-sub quiet tiny">{f.synced ? `Updated ${short(toISO(new Date(f.synced)))} at ${clock(new Date(f.synced).getHours() * 60 + new Date(f.synced).getMinutes(), h24)}` : 'Not fetched yet'}</span></span>
             <button type="button" className="btn icon bare" aria-label={`Refresh ${f.name}`} disabled={busy === f.id} aria-busy={busy === f.id} onClick={() => void run(f)}><ArrowsClockwiseIcon weight="bold" /></button>
             <button type="button" className="btn icon bare" aria-label={`Remove ${f.name}`} onClick={() => remove(f)}><TrashIcon weight="bold" /></button>
           </li>

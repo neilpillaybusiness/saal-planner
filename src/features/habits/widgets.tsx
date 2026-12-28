@@ -34,7 +34,7 @@ function Line({ h, date, checks }: { h: Habit; date: ISO; checks: Checks }) {
   const hint = state === 'skip' ? 'Skipped for this day' : state === 'tiny' ? `Tiny version done${h.tiny ? `: ${h.tiny}` : ''}` : isWeekly(h) ? `${weekCount(h, checks, date)} of ${h.per} in 7 days${h.tiny ? `. Tiny: ${h.tiny}` : ''}` : h.tiny ? `Tiny: ${h.tiny}` : '';
   return (
     <li className="habits-line">
-      <Sticker on={state === 'done'} half={state === 'tiny'} size={32} label={`${h.name}, ${short(date)}${state === 'tiny' ? ', tiny version done' : ''}`} onToggle={() => !future && set(counts(state) ? undefined : 'done')} />
+      <fieldset className="habits-tick" disabled={future}><Sticker on={state === 'done'} half={state === 'tiny'} size={32} label={`${h.name}, ${short(date)}${state === 'tiny' ? ', tiny version done' : ''}`} onToggle={() => set(counts(state) ? undefined : 'done')} /></fieldset>
       <span className="habits-text"><span className="habits-name">{h.name}</span>{hint && <small className="quiet">{hint}</small>}</span>
       <span className="habits-week" role="img" aria-label={`Done on ${n} of the last 7 days`}>{week.map((d) => <i key={d} data-s={checks.get(key(h.id, d)) ?? ''} title={short(d)} />)}</span>
       <button type="button" className="btn icon bare" aria-label={`Other options for ${h.name}`} aria-expanded={open} onClick={() => setOpen(!open)} disabled={future}><DotsThreeIcon size={20} weight="bold" /></button>

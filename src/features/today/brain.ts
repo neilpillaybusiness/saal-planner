@@ -2,7 +2,7 @@
  * The planner's scripts. No AI: each one is a short set of rules that can explain itself.
  * Everything here is a pure function so it can be tested and trusted.
  */
-import { add, clock, diff, duration, type ISO } from '@/lib/date';
+import { add, clock, diff, duration, inYear, type ISO } from '@/lib/date';
 import type { Occ } from '@/lib/recur';
 import type { Task } from '@/store/schema';
 
@@ -12,7 +12,7 @@ export const minsOf = (t: Task) => t.mins ?? (t.pri === 1 ? 45 : t.pri === 2 ? 3
 /** Free stretches of at least `least` minutes between fixed plans, keeping a breather around each. */
 export function gaps(busy: Gap[], from: number, to: number, least = 15, breather = 10): Gap[] {
   const out: Gap[] = []; let at = from;
-  for (const b of [...busy].sort((a, z) => a.from - z.from)) { if (b.from - breather - at >= least) out.push({ from: at, to: b.from - breather }); at = Math.max(at, b.to + breather); }
+  for (const b of [...busy].sort((a, z) => a.from - z.from)) { const until = Math.min(b.from - breather, to); if (until - at >= least) out.push({ from: at, to: until }); at = Math.max(at, b.to + breather); }
   if (to - at >= least) out.push({ from: at, to }); return out;
 }
 export const busyOf = (occ: Occ[], tasks: Task[] = []): Gap[] => [
@@ -69,7 +69,8 @@ export interface Lighter { keep: Task[]; move: { task: Task; to: ISO }[] }
 /** A lighter day keeps one important thing and up to two small ones, then spreads the rest over the next few days, emptiest first. */
 export function lighten(tasks: Task[], day: ISO, load: (d: ISO) => number): Lighter {
   const r = rank(tasks.filter((t) => !t.done && t.date && t.date <= day), day).map((x) => x.task); const main = r[0]; const small = r.slice(1).filter((t) => minsOf(t) <= 20).slice(0, 2); const keep = [main, ...small].filter(Boolean);
-  const counts = new Map([1, 2, 3, 4].map((n) => [add(day, n), load(add(day, n))]));
+  const counts = new Map([1, 2, 3, 4].map((n) => add(day, n)).filter(inYear).map((d) => [d, load(d)] as const));
+  if (!counts.size) return { keep: r, move: [] }; // 31 December: there is no later day to move to
   const move = r.filter((t) => !keep.includes(t)).map((task) => { const to = [...counts].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1))[0][0]; counts.set(to, counts.get(to)! + 1); return { task, to }; });
   return { keep, move };
 }

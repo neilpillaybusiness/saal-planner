@@ -34,7 +34,7 @@ export function GoalItem({ g, onEdit }: { g: G; onEdit: () => void }) {
       </li>)}</ul>}
       {!g.done && <AddStep g={g} />}
       <div className="row wrap goals-acts">
-        {next && !g.done && <button type="button" className="btn" disabled={listed} onClick={() => act('Put on today’s list', () => void put('tasks', { title: next.text, date: today(), pri: 2, goalId: g.id, order: Date.now() }))}>{listed ? 'Next step is on your list' : 'Put the next step on my list'}</button>}
+        {next && !g.done && <button type="button" className="btn" disabled={listed} onClick={() => act('Put on today’s list', () => void put('tasks', { title: next.text, date: today(), pri: 2, goalId: g.id, order: Date.now() }))}>{listed ? 'Next step is on your list' : 'Put the next step on today’s list'}</button>}
         <button type="button" className="btn bare" onClick={() => act(g.done ? `Reopened ${g.title}` : `Marked ${g.title} done`, () => patch('goals', g.id, { done: g.done ? undefined : 1 }))}>{g.done ? 'Reopen' : 'Mark goal done'}</button>
       </div>
     </article>

@@ -24,7 +24,7 @@ describe('accounts', () => {
     const one = await boot(); expect((await post(`${one}/api/signup`, { name: 'aa', pass: '12345678' })).status).toBe(200); expect((await post(`${one}/api/signup`, { name: 'bb', pass: '12345678' })).status).toBe(403);
     const inv = await boot({ code: 'mango' }); expect((await post(`${inv}/api/signup`, { name: 'aa', pass: '12345678', code: 'no' })).status).toBe(403); expect((await post(`${inv}/api/signup`, { name: 'aa', pass: '12345678', code: 'mango' })).status).toBe(200);
   });
-  it('slows down password guessing', async () => { const b = await boot({ signup: 'open' }); const codes = []; for (let i = 0; i < 10; i++) codes.push((await post(`${b}/api/login`, { name: 'x1', pass: 'nope' })).status); expect(codes.at(-1)).toBe(429); });
+  it('slows down password guessing', async () => { const b = await boot({ signup: 'open' }); const codes = []; for (let i = 0; i < 10; i++) codes.push((await post(`${b}/api/login`, { name: 'x1', pass: 'nope' })).status); expect(codes.at(-1)).toBe(429); }, 20_000); // password hashing is slow on purpose
   it('changing the password ends other sessions', async () => {
     const b = await boot({ signup: 'open' }); const a = jar(await post(`${b}/api/signup`, { name: 'zed', pass: 'password1' })); const other = jar(await post(`${b}/api/login`, { name: 'zed', pass: 'password1' }));
     const c = jar(await post(`${b}/api/password`, { old: 'password1', pass: 'password2' }, a)); expect((await post(`${b}/api/sync`, { cursor: 0 }, other)).status).toBe(401); expect((await post(`${b}/api/sync`, { cursor: 0 }, c)).status).toBe(200);

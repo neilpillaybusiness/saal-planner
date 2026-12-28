@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { today, type ISO } from '@/lib/date';
+import { YEAR } from '@/brand';
+import { clampDay, inYear, phase, today, type ISO } from '@/lib/date';
 import { setFor } from '@/data/holidays';
 import * as idb from './idb';
 import { COLS, type Base, type Col, type Cols, type Log, type LogKind, type LogKinds, type Settings } from './schema';
@@ -49,13 +50,22 @@ function write(col: Col, doc: Base, local = true) {
   if (local) listeners.forEach((l) => l(col, doc));
 }
 
+/** Dates a person sets. Whatever a screen hands over, these stay inside the planner's year. Repeating events may have begun earlier. */
+const DATED: Partial<Record<Col, string[]>> = { events: ['date', 'endDate'], tasks: ['date'], goals: ['due'], pots: ['due'], content: ['date'], deals: ['nextDate'], tx: ['date'], meals: ['date'], workouts: ['date'] };
+function inside<T extends object>(col: Col, doc: T): T {
+  const keys = DATED[col]; if (!keys || (col === 'events' && (doc as { repeat?: unknown }).repeat)) return doc;
+  const d = doc as Record<string, unknown>; const bad = keys.filter((k) => typeof d[k] === 'string' && d[k] !== '' && !inYear(d[k] as string)); return bad.length ? { ...doc, ...Object.fromEntries(bad.map((k) => [k, clampDay(d[k] as string)])) } : doc;
+}
 type New<K extends Col> = Omit<Cols[K], 'id' | 'u'> & { id?: string };
+/** Things that record a day. Before 1 January there is no day to record, so these wait. Weight is allowed: setup asks for it. */
+const RECORDS = new Set<Col>(['checks', 'meals', 'workouts', 'tx']); let refused = false;
+const tooEarly = (col: Col, kind?: string) => { if (phase() !== 'before' || !(RECORDS.has(col) || (col === 'logs' && kind !== 'weight'))) return false; refused = true; if (!recording) say(`Logging opens on 1 January ${YEAR}.`); return true; };
 /** Create or replace a record. Returns its id. */
 export function put<K extends Col>(col: K, doc: New<K>): string {
-  const id = doc.id ?? uid(); write(col, { ...doc, id, u: stamp(col, id) } as unknown as Base); return id;
+  const id = doc.id ?? uid(); if (tooEarly(col, (doc as { kind?: string }).kind)) return id; write(col, { ...inside(col, doc), id, u: stamp(col, id) } as unknown as Base); return id;
 }
 export function patch<K extends Col>(col: K, id: string, p: Partial<Cols[K]>) {
-  const cur = useStore.getState().data[col][id]; if (cur) write(col, { ...cur, ...p, id, u: stamp(col, id) } as unknown as Base);
+  const cur = useStore.getState().data[col][id]; if (cur) write(col, { ...inside(col, { ...cur, ...p }), id, u: stamp(col, id) } as unknown as Base);
 }
 export function del(col: Col, id: string) {
   const cur = useStore.getState().data[col][id]; if (cur) write(col, { ...(cur as Base), u: stamp(col, id), del: 1 });
@@ -69,10 +79,13 @@ export function receive(col: Col, doc: Base, force = false) {
 /** Run several writes as one action, then show "text — Undo". Use for anything destructive or bulk. */
 export function act(text: string, fn: () => void) {
   if (recording) { fn(); return; }
-  recording = new Map();
+  recording = new Map(); refused = false;
   let log: typeof recording;
   try { fn(); } finally { log = recording; recording = null; }
-  say(text, () => { for (const { col, id, before } of log!.values()) before ? write(col, { ...before, u: stamp(col, id) }) : del(col, id); });
+  if (refused && !log!.size) return say(`Logging opens on 1 January ${YEAR}.`);
+  const after = new Map([...log!].map(([k, { col, id }]) => [k, (useStore.getState().data[col][id] as Base | undefined)?.u]));
+  // Anything changed again since, here or on another device, is left alone.
+  say(text, () => { for (const [k, { col, id, before }] of log!) if ((useStore.getState().data[col][id] as Base | undefined)?.u !== after.get(k)) continue; else before ? write(col, { ...before, u: stamp(col, id) }) : del(col, id); });
 }
 let tid = 0; let tt: ReturnType<typeof setTimeout>;
 export function say(text: string, undo?: () => void) {

@@ -24,9 +24,9 @@ export function YearGoals({ nav }: { nav: ReactNode }) {
       <PageHead title={`Goals for ${year}`}>
         {nav}
         {!!goals.length && template}
-        <button type="button" className="btn main" onClick={() => setEdit('new')}><PlusIcon weight="bold" aria-hidden />New goal</button>
+        <button type="button" className="btn main" onClick={() => setEdit('new')}><PlusIcon weight="bold" aria-hidden />Add goal</button>
       </PageHead>
-      {!goals.length ? <div className="block"><Blank action={template}>What you want to have done by the end of {year} goes here, broken into steps small enough to start. Write one with New goal, or start from a template.</Blank></div> : <>
+      {!goals.length ? <div className="block"><Blank action={template}>What you want to have done by the end of {year} goes here, broken into steps small enough to start. Write one with Add goal, or start from a template.</Blank></div> : <>
         {!!open.length && <div className="goals-list">{open.map((g) => <GoalItem key={g.id} g={g} onEdit={() => setEdit(g)} />)}</div>}
         <ol className="block goals-quarters" aria-label="Due dates by quarter">{q.map((list, i) => <li key={Q[i]} data-now={i === thisQ || undefined}>
           <h2 className="fig">{Q[i]}{i === thisQ && <span> now</span>}</h2>

@@ -1,23 +1,25 @@
+import { isOn } from '@/lib/sections';
 import { ArchiveIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
-import { add, dom, mon3, month, startOfWeek, today, type ISO } from '@/lib/date';
+import { long, phase, add, spanOf, startOfWeek, today, weekIn, type ISO } from '@/lib/date';
 import { useMoney } from '@/lib/money';
 import { act, patch, put, useAll, useOne, useSettings } from '@/store/store';
 import type { Review as Doc } from '@/store/schema';
 import { Blank, Block, Field, Seg } from '@/ui/kit';
 import { defaultWeek, moveDate, weekStats, type WeekStats } from './review.logic';
 
-const span = (start: ISO) => { const end = add(start, 6); return `${dom(start)}${month(start) === month(end) ? '' : ` ${mon3(month(start))}`} to ${dom(end)} ${mon3(month(end))}`; };
+const span = spanOf;
 const STEPS = ['What happened', 'Wins and stuck', 'Left over', 'Next week'];
 
 export function Review() {
   const s = useSettings(); const now = today(); const thisStart = startOfWeek(now, s.weekStart);
   const [start, setStart] = useState(() => defaultWeek(thisStart, now));
   const past = useAll('reviews');
+  if (phase() === 'before') return <Block title="Your first review"><Blank>It opens at the end of the first week, on {long(weekIn(thisStart).at(-1)!)}. Four short steps: what happened, what went well, what is left, what is next.</Blank></Block>;
   return (
     <div className="cols wide">
       <div>
-        <div className="row wrap goals-which"><Seg label="Which week" value={start} onChange={setStart} options={[{ v: add(thisStart, -7), label: 'Last week' }, { v: thisStart, label: 'This week' }]} /><span className="quiet num">{span(start)}</span></div>
+        <div className="row wrap goals-which"><Seg label="Which week" value={start} onChange={setStart} options={[...(weekIn(add(thisStart, -7)).length ? [{ v: add(thisStart, -7), label: 'Last week' }] : []), { v: thisStart, label: 'This week' }]} /><span className="quiet num">{span(start)}</span></div>
         <Walk key={start} start={start} />
       </div>
       <Block title="Past reviews">
@@ -78,14 +80,14 @@ function Walk({ start }: { start: ISO }) {
 }
 
 function Numbers({ stats: x }: { stats: WeekStats }) {
-  const money = useMoney();
+  const money = useMoney(); const s = useSettings(); const body = isOn(s, 'body');
   const rows: [string, string, string][] = [
     ['Events', String(x.events), 'on the calendar'],
     ['Tasks done', String(x.tasksDone), x.tasksOpen.length ? `${x.tasksOpen.length} still open` : 'nothing left open'],
-    ['Habits', x.habits.due ? `${x.habits.done} of ${x.habits.due}` : '0', x.habits.due ? 'due days ticked' : 'none were due'],
-    ['Sleep', x.sleep ? `${x.sleep.hours.toFixed(1)} h` : 'No entries', x.sleep ? `average of ${x.sleep.nights} ${x.sleep.nights === 1 ? 'night' : 'nights'}` : 'log it on the Body page'],
-    ['Workouts', String(x.workouts.n), `${x.workouts.mins} minutes`],
-    ...(x.spent !== undefined ? [['Spent', money(x.spent), 'from your expenses'] as [string, string, string]] : []),
+    ...(isOn(s, 'habits') ? [['Habits', x.habits.due ? `${x.habits.done} of ${x.habits.due}` : '0', x.habits.due ? 'due days ticked' : 'none were due'] as [string, string, string]] : []),
+    ...(body ? [['Sleep', x.sleep ? `${x.sleep.hours.toFixed(1)} h` : 'No entries', x.sleep ? `average of ${x.sleep.nights} ${x.sleep.nights === 1 ? 'night' : 'nights'}` : 'log it on the Body page'],
+    ['Workouts', String(x.workouts.n), `${x.workouts.mins} minutes`]] as [string, string, string][] : []),
+    ...(x.spent !== undefined && isOn(s, 'money') ? [['Spent', money(x.spent), 'from your expenses'] as [string, string, string]] : []),
   ];
   return <dl className="goals-numbers">{rows.map(([k, v, note]) => <div key={k}><dt>{k}</dt><dd className={`head num ${v.startsWith('No ') ? 'goals-none' : ''}`}>{v}</dd><dd className="tiny quiet">{note}</dd></div>)}</dl>;
 }

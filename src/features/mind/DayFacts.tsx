@@ -1,13 +1,14 @@
+import { isOn } from '@/lib/sections';
 import { useMemo } from 'react';
 import { duration, type ISO } from '@/lib/date';
 import { occurrences } from '@/lib/recur';
-import { useAll, useLog } from '@/store/store';
+import { useAll, useLog, useSettings } from '@/store/store';
 import { sleepHours } from './patterns.logic';
 
 export function DayFacts({ date }: { date: ISO }) {
-  const sleep = useLog(date, 'sleep'); const events = useAll('events'); const checks = useAll('checks'); const habits = useAll('habits');
+  const s = useSettings(); const night = useLog(date, 'sleep'); const sleep = isOn(s, 'body') ? night : undefined; const events = useAll('events'); const checks = useAll('checks'); const habits = useAll('habits');
   const occ = useMemo(() => occurrences(events, date, date), [events, date]);
-  const done = checks.filter((c) => c.date === date && c.state !== 'skip').map((c) => habits.find((h) => h.id === c.habitId)?.name).filter(Boolean);
+  const done = checks.filter((c) => isOn(s, 'habits') && c.date === date && c.state !== 'skip').map((c) => habits.find((h) => h.id === c.habitId)?.name).filter(Boolean);
   if (!sleep && !occ.length && !done.length) return null;
   const list = (a: string[]) => `${a.slice(0, 3).join(', ')}${a.length > 3 ? ` and ${a.length - 3} more` : ''}`;
   return <dl className="mind-facts">

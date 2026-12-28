@@ -24,6 +24,8 @@ export const NAV: { id: string; name: string; icon: Icon; group: number; fixed?:
   { id: 'work', name: 'Work', icon: BriefcaseIcon, group: 2 }, { id: 'plans', name: 'Plan finder', icon: CompassIcon, group: 1 }, { id: 'notes', name: 'Notes', icon: NotePencilIcon, group: 3 }, { id: 'library', name: 'Library', icon: BookOpenIcon, group: 3 }, { id: 'patterns', name: 'Patterns', icon: ChartLineUpIcon, group: 3 },
 ];
 const TABS = ['today', 'calendar', 'goals'];
+const LOCKED = ['body', 'journal'];
+const LOGGING = ['habits', 'body', 'journal', 'patterns', 'money'];
 const PILL = 8; // links that fit in the top bar; the rest live under More
 export const usePlannerName = () => { const s = useSettings(); return s.title || (s.name ? `${s.name}’s planner` : BRAND.name); };
 
@@ -61,7 +63,8 @@ export default function App() {
         <div className="top-end"><Clock h24={s.h24} /><button type="button" className="btn main nav-add" onClick={() => setCapture(true)} title="Add or find (N)"><PlusIcon weight="bold" size={18} aria-hidden />Add</button></div>
       </header>
       {broken && <p className="shell-warn" role="alert">{broken}</p>}
-      <main id="main" tabIndex={-1}><Catch at={route.join('/')}><Suspense fallback={<div className="page" aria-busy="true" />}><Page /></Suspense></Catch></main>
+      {phase() === 'before' && LOGGING.includes(at) && <p className="shell-note">{LOCKED.includes(at) ? 'This opens on 1 January. Until then you can look around, and nothing is recorded on the wrong day.' : 'The year has not started. Set things up now; ticking off and logging open on 1 January.'}</p>}
+      <main id="main" tabIndex={-1}><Catch at={route.join('/')}><Suspense fallback={<div className="page" aria-busy="true" />}>{phase() === 'before' && LOCKED.includes(at) ? <fieldset disabled className="shell-lock"><Page /></fieldset> : <Page />}</Suspense></Catch></main>
       <nav className="tabbar" aria-label="Main">
         {nav.filter((n) => TABS.includes(n.id)).slice(0, 2).map((n) => link(n))}
         <button type="button" className="tab-add" aria-label="Add something" onClick={() => setCapture(true)}><PlusIcon size={24} weight="bold" /></button>

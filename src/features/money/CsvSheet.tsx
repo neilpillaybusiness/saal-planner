@@ -44,7 +44,7 @@ export function CsvSheet({ onClose }: { onClose: () => void }) {
           <option value={-1}>Not in this file</option>{header.map((h, i) => <option key={i} value={i}>{h || `Column ${i + 1}`}</option>)}
         </select>
       </Field>)}</div>
-      <Field label="Dates are written"><select className="input" value={map.dayFirst ? 'd' : 'm'} onChange={(e) => setMap({ ...map, dayFirst: e.target.value === 'd' })}><option value="d">Day first (31/12/2026)</option><option value="m">Month first (12/31/2026)</option></select></Field>
+      <Field label="Dates are written"><select className="input" value={map.dayFirst ? 'd' : 'm'} onChange={(e) => setMap({ ...map, dayFirst: e.target.value === 'd' })}><option value="d">Day first (31/12/2027)</option><option value="m">Month first (12/31/2027)</option></select></Field>
       {map.credit < 0 && map.type < 0 && <Field label="A positive amount means"><select className="input" value={map.positiveIsIncome ? 'in' : 'out'} onChange={(e) => setMap({ ...map, positiveIsIncome: e.target.value === 'in' })}><option value="out">Money spent</option><option value="in">Money received (spending has a minus sign)</option></select></Field>}
     </>}
     {map && !result && <p className="money-err" role="alert">Pick which columns hold the date and the amount.</p>}

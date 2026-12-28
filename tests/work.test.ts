@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Content, Deal } from '@/store/schema';
 import ideas from '../src/data/ideas.json';
-import { balance, blanks, breakEven, chase, chars, fill, hourly, limitFor, pickIdeas, priceChange, strip, suggested, summary, weeks, weighted, type Idea } from '../src/features/work/work.logic';
+import { balance, blanks, breakEven, chase, chars, fill, hourly, limitFor, pickIdeas, priceChange, strip, suggested, summary, rowFor, weeks, weighted, type Idea } from '../src/features/work/work.logic';
 
 const post = (p: Partial<Content>): Content => ({ id: Math.random().toString(), u: 1, title: 't', channel: '', stage: 'posted', ...p });
 const deal = (p: Partial<Deal>): Deal => ({ id: Math.random().toString(), u: 1, name: 'Asha', stage: 'lead', ...p });
@@ -49,8 +49,12 @@ describe('clients', () => {
 
 describe('numbers', () => {
   it('lists twelve Mondays ending this week', () => {
-    const w = weeks('2026-12-27');
-    expect([w.length, w[0], w[11]]).toEqual([12, '2026-10-05', '2026-12-21']);
+    const w = weeks('2027-06-27');
+    expect(weeks('2027-06-27', 0).at(-1)).toBe('2027-06-27');
+    expect(weeks('2027-01-01')).toEqual(['2026-12-28']);
+    expect(rowFor([{ id: 'a', u: 1, week: '2027-06-21' }], '2027-06-20', 0)?.id).toBe('a');
+    expect(rowFor([{ id: 'a', u: 1, week: '2027-06-20' }], '2027-06-21', 1)?.id).toBe('a');
+    expect([w.length, w[0], w[11]]).toEqual([12, '2027-04-05', '2027-06-21']);
   });
   it('sums profit and conversion, with no divide by zero', () => {
     expect(summary([{ id: 'a', u: 1, week: 'a', revenue: 100, costs: 140, leads: 10, calls: 4 }, undefined], 1)).toMatchObject({ profit: -40, leadToCall: 40, callToWon: 25 });

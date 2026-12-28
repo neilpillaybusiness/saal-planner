@@ -1,4 +1,4 @@
-import { add, dom, MONTHS, month, year, type ISO } from '@/lib/date';
+import { add, LAST, short, type ISO } from '@/lib/date';
 import type { Area } from '@/store/schema';
 
 export interface ShelfBook { t: string; a: string; topic: string; p: number; level: 'easy' | 'medium' | 'deep'; why: string }
@@ -26,7 +26,8 @@ export function lowAreas(scores: Partial<Record<Area, number>> | undefined): Are
 /** Days of reading left. Today counts as the first day. */
 export const daysLeft = (pages: number, page: number, perDay: number) => Math.ceil(Math.max(0, pages - page) / perDay);
 export const finishDate = (pages: number, page: number, perDay: number, from: ISO): ISO | null => (perDay > 0 && pages > page ? add(from, daysLeft(pages, page, perDay) - 1) : null);
-export const dayMonth = (d: ISO, from: ISO) => `${dom(d)} ${MONTHS[month(d) - 1]}${year(d) !== year(from) ? ` ${year(d)}` : ''}`;
+/** "on Wed 18 Aug". The planner never prints a date past its year. */
+export const finishOn = (d: ISO) => (d > LAST ? 'after this year ends' : `on ${short(d)}`);
 export const PACE: Record<ShelfBook['level'], number> = { easy: 0.8, medium: 0.65, deep: 0.5 };
 export const pagesPerDay = (mins: number, level: ShelfBook['level']) => Math.max(1, Math.round(mins * PACE[level]));
 /** Average pages a day over the days you logged pages, else null. */
@@ -53,7 +54,7 @@ export function pickBooks(books: ShelfBook[], ask: Ask, low: Area[], owned: stri
     const perDay = pagesPerDay(ask.mins, book.level); const days = daysLeft(book.p, 0, perDay);
     score += days <= 21 ? 2 : days <= 45 ? 1 : 0;
     const finish = add(today, days - 1);
-    return { book, score, reason: why.join(' '), perDay, finish, sum: `${book.p} pages at about ${perDay} a day is ${days} days, so you finish on ${dayMonth(finish, today)}.` };
+    return { book, score, reason: why.join(' '), perDay, finish, sum: `${book.p} pages at about ${perDay} a day is ${days} days, so you finish ${finishOn(finish)}.` };
   }).sort((a, b) => b.score - a.score || a.book.p - b.book.p || a.book.t.localeCompare(b.book.t));
   const out: Pick[] = []; const authors = new Set<string>();
   for (const p of scored) { if (authors.has(p.book.a)) continue; authors.add(p.book.a); out.push(p); if (out.length === n) break; }

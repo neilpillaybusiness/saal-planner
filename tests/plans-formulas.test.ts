@@ -29,9 +29,9 @@ describe('formulas', () => {
     expect(target('food', { ...base, harm: 'yes' }, 'kcal')).toBeUndefined();
     expect(target('food', { ...base, age: 16 }, 'kcal')).toBeUndefined();
   });
-  it('water: 33 ml a kg plus exercise and heat', () => {
-    // 70 × 33 = 2310, + 700 for an hour, + 500 heat = 3510, to the nearest 100.
-    expect(target('food', { weight: 70, exercise: 60, climate: 'hot', harm: 'skip' }, 'water')).toBe(3500);
+  it('water: 30 ml a kg, the same as setup plus exercise and heat', () => {
+    // 70 × 30 = 2100, + 700 for an hour, + 500 heat = 3300.
+    expect(target('food', { weight: 70, exercise: 60, climate: 'hot', harm: 'show', age: 30 }, 'water')).toBe(3300);
   });
   it('heart rate and run build', () => {
     expect(maxHr(40)).toBe(180);

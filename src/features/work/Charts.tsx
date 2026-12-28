@@ -36,7 +36,7 @@ export function Lines({ weeks, a, b, names }: Props) {
   const money = useMoney();
   const max = nice(Math.max(1, ...a, ...b));
   const box = useWidth(); const W = box.width;
-  const x = (i: number) => L + 4 + (i * (W - L - 8)) / (weeks.length - 1);
+  const x = (i: number) => L + 4 + (i * (W - L - 8)) / Math.max(1, weeks.length - 1);
   const id = useId(); const last = weeks.length - 1;
   const path = (v: number[]) => v.map((n, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(n, max).toFixed(1)}`).join(' ');
   return <Frame box={box} weeks={weeks} max={max} names={names} fmt={(n) => money(n, true)} label={`${names[0]} ${money(sum(a))} and ${names[1].toLowerCase()} ${money(sum(b))} over ${weeks.length} weeks. Latest week ${money(a[a.length - 1])} and ${money(b[b.length - 1])}.`}>

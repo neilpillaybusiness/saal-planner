@@ -1,4 +1,4 @@
-import { add, DAYS, dow, type ISO } from '@/lib/date';
+import { inYear, add, DAYS, dow, type ISO } from '@/lib/date';
 
 export interface NextStep { text: string; due?: ISO }
 
@@ -23,7 +23,8 @@ function takeDate(text: string, today: ISO): NextStep {
     const before = text.slice(0, m.index).trim(); const after = text.slice(m.index + m[0].length).replace(/^[\s.,!?;:]+/, '');
     if (!m[1] && before && after) continue;
     const rest = `${before} ${after}`.replace(/\s+/g, ' ').replace(/^[,:\-\s]+|[,:\-\s]+$/g, '');
-    return { text: rest, due: dateFor(m[2], m[1], today) };
+    const due = dateFor(m[2], m[1], today); if (!inYear(due)) return { text }; // keep the words, drop a date in another year
+    return { text: rest, due };
   }
   return { text };
 }

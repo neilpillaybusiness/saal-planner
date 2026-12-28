@@ -1,6 +1,7 @@
+import { YEAR } from '@/brand';
 import { TrashIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { FIRST, LAST, add, clock, diff, dow, fromHHMM, hhmm, isISO, long, short, today, day3, type ISO } from '@/lib/date';
+import { clampDay, inYear, FIRST, LAST, add, clock, diff, dow, fromHHMM, hhmm, isISO, long, short, today, day3, type ISO } from '@/lib/date';
 import type { Event, Repeat } from '@/store/schema';
 import { act, del, put, uid, useAll, useSettings } from '@/store/store';
 import { Chip, Field, Num, Sheet } from '@/ui/kit';
@@ -57,14 +58,14 @@ function Editor({ initial, occDate, onClose }: Props) {
   const patternChanged = !!initial.repeat && JSON.stringify([repeat?.freq, repeat?.every, repeat?.days, repeat?.until]) !== JSON.stringify([initial.repeat.freq, initial.repeat.every, initial.repeat.days, initial.repeat.until]);
 
   const draft = (): Draft => {
-    const overnight = !allDay && endDate <= date && end <= start;
-    const last = overnight ? add(date, 1) : endDate;
-    return { title: title.trim(), date, endDate: last > date ? last : undefined, start: allDay ? undefined : start, end: allDay ? undefined : end, cat, repeat, place: place.trim() || undefined, note: note.trim() || undefined };
+    const overnight = !allDay && endDate <= date && end <= start; const cut = overnight && date === LAST; // the year ends at midnight
+    const last = clampDay(overnight ? add(date, 1) : endDate);
+    return { title: title.trim(), date, endDate: last > date ? last : undefined, start: allDay ? undefined : start, end: allDay ? undefined : cut ? 1440 : end, cat, repeat, place: place.trim() || undefined, note: note.trim() || undefined };
   };
 
   const commit = (scope: Scope) => {
     const d = draft(); const id = uid();
-    if (!editing) put('events', d);
+    if (!editing) act(`Added ${d.title}`, () => put('events', d));
     else act(`Saved ${d.title}`, () => { for (const doc of applyEdit(initial as Event, first, d, scope, id)) put('events', doc); });
     onClose();
   };
@@ -75,6 +76,7 @@ function Editor({ initial, occDate, onClose }: Props) {
   const submit = () => {
     if (!title.trim()) return setProblem('Give it a name, such as "Dentist".');
     if (!isISO(date) || !isISO(endDate)) return setProblem('Pick a start and an end date.');
+    if (!inYear(date) || !inYear(endDate)) return setProblem(`This planner only covers ${YEAR}.`);
     if (endDate < date) return setProblem('The end date is before the start date. Move one of them.');
     if (until && until < date) return setProblem('The repeat ends before it starts. Set a later end date or clear it.');
     if (repeating) setAsk('save'); else commit('every');
@@ -91,7 +93,7 @@ function Editor({ initial, occDate, onClose }: Props) {
     </div>
   ) : <>
     {editing ? <button type="button" className="btn danger" onClick={() => (repeating ? setAsk('delete') : remove('every'))}><TrashIcon weight="bold" aria-hidden />Delete</button> : <span />}
-    <button type="submit" className="btn main">{editing ? 'Save' : 'Add event'}</button>
+    <button type="submit" className="btn main">{editing ? 'Save event' : 'Add event'}</button>
   </>;
 
   return (
@@ -120,7 +122,7 @@ function Editor({ initial, occDate, onClose }: Props) {
       {(kind === 'week' || (kind === 'custom' && unit === 'week')) && <fieldset className="field"><legend>On</legend>
         <div className="row wrap cal-days">{Array.from({ length: 7 }, (_, i) => (i + weekStart) % 7).map((d) => <Chip key={d} on={days.includes(d)} onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}>{day3(d)}</Chip>)}</div>
       </fieldset>}
-      {kind !== 'none' && <Field label="Until" hint="Leave empty to keep going"><input type="date" max={LAST} className="input num" value={until} min={date} onChange={(e) => setUntil(e.target.value)} /></Field>}
+      {kind !== 'none' && <Field label="Until" hint="Leave empty to repeat to the end of the year"><input type="date" max={LAST} className="input num" value={until} min={date} onChange={(e) => setUntil(e.target.value)} /></Field>}
       <Field label="Place"><input className="input" value={place} onChange={(e) => setPlace(e.target.value)} /></Field>
       <Field label="Note"><textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
     </Sheet>

@@ -1,4 +1,4 @@
-import { add, diff, type ISO } from '@/lib/date';
+import { add, clampDay, diff, weekIn, type ISO } from '@/lib/date';
 import { occurrences } from '@/lib/recur';
 import type { Check, Event, Habit, Log, Task, Tx, Workout } from '@/store/schema';
 import { checkMap, rate } from '../habits/habits.logic';
@@ -34,11 +34,11 @@ export function weekStats(d: WeekData, start: ISO, until: ISO): WeekStats {
 
 /** Near the end of a week you review that week; otherwise the one before. */
 export function defaultWeek(thisStart: ISO, now: ISO): ISO {
-  return diff(now, thisStart) >= 5 ? thisStart : add(thisStart, -7);
+  const before = add(thisStart, -7); return diff(now, thisStart) >= 5 || !weekIn(before).length ? thisStart : before;
 }
 
 /** Unfinished tasks go to the start of the next week, or today if that has already passed. */
 export function moveDate(start: ISO, now: ISO): ISO {
   const next = add(start, 7);
-  return next > now ? next : now;
+  return clampDay(next > now ? next : now);
 }

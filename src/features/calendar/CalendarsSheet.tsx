@@ -15,7 +15,7 @@ const COLOURS = ['tomato', 'marigold', 'leaf', 'cobalt', 'aqua', 'violet', 'pink
 
 export function CalendarsSheet({ onClose }: { onClose: () => void }) {
   const cats = sortCats(useAll('cats')); const settings = useSettings();
-  const [into, setInto] = useState(() => catFor(cats)?.id ?? 'me');
+  const [into_, setInto] = useState<string>(); const into = cats.some((c) => c.id === into_) ? into_! : catFor(cats)?.id ?? 'me';
   const [open, setOpen] = useState<string>();
   const [problem, setProblem] = useState('');
 
@@ -58,7 +58,7 @@ export function CalendarsSheet({ onClose }: { onClose: () => void }) {
           <li key={c.id} className="cal-cat">
             <div className="row">
               <button type="button" className={`cal-swatch s${c.slot}`} aria-expanded={open === c.id} aria-label={`Colour of ${c.name}`} onClick={() => setOpen(open === c.id ? undefined : c.id)} />
-              <input className="input line grow" aria-label="Category name" defaultValue={c.name} key={c.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.name) patch('cats', c.id, { name: v }); else e.target.value = c.name; }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+              <input className="input line grow" aria-label={`Name of ${c.name}`} defaultValue={c.name} key={c.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.name) patch('cats', c.id, { name: v }); else e.target.value = c.name; }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
               <button type="button" className="btn icon bare" aria-label={`Delete ${c.name}`} disabled={cats.length < 2} onClick={() => removeCat(c)}><TrashIcon weight="bold" /></button>
             </div>
             {open === c.id && <div className="cal-swatches" role="radiogroup" aria-label={`Colour of ${c.name}`}>

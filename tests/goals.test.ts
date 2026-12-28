@@ -42,12 +42,12 @@ it('finds the lowest area and the biggest change', () => {
 describe('weekly review', () => {
   it('sleeps across midnight', () => expect(sleepHours(23 * 60, 7 * 60)).toBe(8));
   it('picks the week that is ending', () => {
-    expect(defaultWeek('2026-12-21', '2026-12-27')).toBe('2026-12-21');
-    expect(defaultWeek('2026-12-28', '2026-12-29')).toBe('2026-12-21');
+    expect(defaultWeek('2027-06-21', '2027-06-27')).toBe('2027-06-21');
+    expect(defaultWeek('2027-06-28', '2027-06-29')).toBe('2027-06-21');
   });
   it('moves left over tasks forward, never into the past', () => {
-    expect(moveDate('2026-12-21', '2026-12-27')).toBe('2026-12-28');
-    expect(moveDate('2026-12-14', '2026-12-27')).toBe('2026-12-27');
+    expect(moveDate('2027-06-21', '2027-06-27')).toBe('2027-06-28');
+    expect(moveDate('2027-06-14', '2027-06-27')).toBe('2027-06-27');
   });
   it('counts only that week', () => {
     const task = (date: string, done?: 1): Task => ({ id: date, u: 0, title: 't', date, done, pri: 1, order: 0 });

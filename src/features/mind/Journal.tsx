@@ -1,7 +1,7 @@
 import { FIRST } from '@/lib/date';
 import { CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, PrinterIcon, TimerIcon, WindIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { add, isISO, long, today, year, type ISO } from '@/lib/date';
+import { add, inYear, isISO, long, today, year, type ISO } from '@/lib/date';
 import { go, href, useRoute } from '@/lib/route';
 import { getAll, getLog, say, setLog, useLog } from '@/store/store';
 import { Blank, Block, PageHead } from '@/ui/kit';
@@ -21,7 +21,7 @@ export default function Journal() {
   const [, sub, extra] = useRoute();
   if (sub === 'sit') return <Sit autostart={extra === 'go'} />;
   if (sub === 'focus') return <Focus />;
-  const date = isISO(sub) ? sub : today();
+  const date = isISO(sub) && inYear(sub) ? sub : today();
   return <Day key={date} date={date} />;
 }
 

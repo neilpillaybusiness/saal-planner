@@ -1,6 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon, PlusIcon, PrinterIcon, SlidersHorizontalIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
-import { add, addMonths, clampDay, inYear, isISO, long, make, MONTHS, month, range, short, startOfWeek, today, year, type ISO } from '@/lib/date';
+import { phase, add, addMonths, clampDay, inYear, isISO, long, make, MONTHS, month, range, short, startOfWeek, today, year, type ISO } from '@/lib/date';
 import { occurrences, type Occ } from '@/lib/recur';
 import { go, useRoute } from '@/lib/route';
 import type { Event } from '@/store/schema';
@@ -51,8 +51,8 @@ export default function Calendar() {
   }, [visible, view, iso, s.weekStart]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = (v: View, d: ISO = iso) => go('calendar', v, d);
-  const next = (n: 1 | -1): ISO => (view === 'month' ? addMonths(make(year(iso), month(iso), 1), n) : view === 'list' ? add(iso, 60 * n) : view === 'week' ? add(startOfWeek(iso, s.weekStart), n > 0 ? 7 : -1) : add(iso, n * (view === 'three' ? 3 : 1)));
-  const can = (n: 1 | -1) => view !== 'year' && inYear(next(n)); const step = (n: 1 | -1) => can(n) && show(view, next(n));
+  const next = (n: 1 | -1): ISO => (view === 'month' ? addMonths(make(year(iso), month(iso), 1), n) : view === 'list' ? clampDay(add(iso, 60 * n)) : view === 'week' ? add(startOfWeek(iso, s.weekStart), n > 0 ? 7 : -1) : add(iso, n * (view === 'three' ? 3 : 1)));
+  const can = (n: 1 | -1) => view !== 'year' && inYear(next(n)) && next(n) !== iso; const step = (n: 1 | -1) => can(n) && show(view, next(n));
   const title = view === 'year' ? String(year(iso)) : view === 'month' ? MONTHS[month(iso) - 1] : view === 'day' ? long(iso) : view === 'list' ? `From ${short(iso)}` : spanTitle(days[0], days[days.length - 1]);
   const unit = { year: 'year', month: 'month', week: 'week', three: '3 days', day: 'day', list: '60 days' }[view];
   const open = (o: Occ) => setSheet({ initial: o.ev, occDate: o.date });
@@ -66,12 +66,12 @@ export default function Calendar() {
         <h1>{title}</h1>
         {view !== 'year' && <div className="cal-nav no-print">
           <button type="button" className="btn icon" aria-label={`Previous ${unit}`} disabled={!can(-1)} onClick={() => step(-1)}><CaretLeftIcon weight="bold" /></button>
-          <button type="button" className="btn" onClick={() => show(view, today())}>Today</button>
+          <button type="button" className="btn" onClick={() => show(view, today())}>{phase() === 'before' ? '1 Jan' : 'Today'}</button>
           <button type="button" className="btn icon" aria-label={`Next ${unit}`} disabled={!can(1)} onClick={() => step(1)}><CaretRightIcon weight="bold" /></button>
         </div>}
         {view === 'month' && <MonthFocus key={month(iso)} m={month(iso)} />}
         <div className="cal-views no-print"><Seg label="View" value={view} onChange={(v) => show(v)} options={VIEWS.map((x) => ({ ...x }))} /></div>
-        <button type="button" className="btn main cal-new no-print" onClick={() => create({ date: days.length && !days.includes(today()) ? days[0] : view === 'day' || view === 'list' ? iso : today() })}><PlusIcon weight="bold" aria-hidden />New event</button>
+        <button type="button" className="btn main cal-new no-print" onClick={() => create({ date: days.length && !days.includes(today()) ? days[0] : view === 'day' || view === 'list' ? iso : today() })}><PlusIcon weight="bold" aria-hidden />Add event</button>
       </div>
       <div className="cal-filters no-print">
         <div className="cal-chips scroll-x" role="group" aria-label="Show categories">
@@ -82,7 +82,7 @@ export default function Calendar() {
       </div>
 
       {view === 'year' && <Year year={year(iso)} hidden={hidden} onOpen={openDay} onEvent={(e, d) => setSheet({ initial: e, occDate: d })} onSpan={span} />}
-      {view === 'month' && <Month anchor={iso} occ={occ.filter((o) => o.end >= month_!.from)} slotOf={slotOf} onDay={openDay} onEvent={open} onSpan={span} />}
+      {view === 'month' && <Month anchor={iso} todos={tasks} occ={occ.filter((o) => o.end >= month_!.from)} slotOf={slotOf} onDay={openDay} onEvent={open} onSpan={span} />}
       {days.length > 0 && <TimeGrid days={days} occ={occ.filter((o) => o.end >= days[0])} tasks={tasks} slotOf={slotOf} onDay={openDay} onEvent={open} onNew={create} />}
       {view === 'list' && <Agenda key={iso} from={iso} events={visible} tasks={tasks} slotOf={slotOf} onDay={openDay} onEvent={open} onNew={create} />}
 

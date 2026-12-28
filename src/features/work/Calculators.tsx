@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMoney } from '@/lib/money';
+import { useSettings } from '@/store/store';
 import { Block, Field, Num } from '@/ui/kit';
 import { breakEven, hourly, priceChange } from './work.logic';
 
@@ -25,12 +26,12 @@ function Hourly() {
 }
 
 function BreakEven() {
-  const f = useMoney();
+  const f = useMoney(); const { currency } = useSettings();
   const { v, field, ready } = useInputs(['fixed', 'price', 'cost'] as const);
   const r = ready ? breakEven(v.fixed!, v.price!, v.cost!) : null;
   return <Block className="work-calc" title="Break-even">
     <div className="work-grid">{field('fixed', 'Fixed costs a month', 0)}{field('price', 'Price per unit', 0)}{field('cost', 'Cost per unit', 0)}</div>
-    <div role="status" className="work-result">{r ? <><p className="work-figure"><span className="head num work-huge">{r.units.toLocaleString('en-IN')}</span> <span>units a month</span></p><p className="quiet small">{f(v.fixed!)} ÷ ({f(v.price!)} − {f(v.cost!)}) = {f(v.fixed!)} ÷ {f(r.margin)}, rounded up</p></>
+    <div role="status" className="work-result">{r ? <><p className="work-figure"><span className="head num work-huge">{r.units.toLocaleString(currency === 'INR' ? 'en-IN' : undefined)}</span> <span>units a month</span></p><p className="quiet small">{f(v.fixed!)} ÷ ({f(v.price!)} − {f(v.cost!)}) = {f(v.fixed!)} ÷ {f(r.margin)}, rounded up</p></>
       : <p className="quiet small">{ready ? 'The price does not cover the cost of a unit, so no number of sales breaks even.' : 'Units = fixed costs ÷ (price − cost per unit). Fill all three.'}</p>}</div>
   </Block>;
 }

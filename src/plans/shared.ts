@@ -38,7 +38,7 @@ export const roundTo = (n: number, step: number) => Math.round(n / step) * step;
 /** One decimal at most, without a trailing ".0". */
 export const d1 = (n: number) => String(Math.round(n * 10) / 10);
 export const big = (n: number) => Math.round(n).toLocaleString('en-US');
-export const plural = (n: number, word: string, many_ = `${word}s`) => `${d1(n)} ${n === 1 ? word : many_}`;
+export const plural = (n: number, word: string, many_ = `${word}s`) => `${d1(n)} ${d1(n) === '1' ? word : many_}`;
 export const join = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const at = (min: number, ctx: Ctx) => clock(min, ctx.settings.h24);

@@ -1,9 +1,9 @@
 import { YEAR } from '@/brand';
 import { CaretLeftIcon, CaretRightIcon, PlusIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
-import { dom, today } from '@/lib/date';
+import { phase, dom, today } from '@/lib/date';
 import { useMoney } from '@/lib/money';
-import { useAll } from '@/store/store';
+import { useAll, useSettings } from '@/store/store';
 import type { Tx } from '@/store/schema';
 import { Block, Blank, Ring } from '@/ui/kit';
 import { Breakdown } from './Breakdown';
@@ -20,14 +20,15 @@ export function Month() {
   const [edit, setEdit] = useState<Tx | 'new' | null>(null);
   const [csv, setCsv] = useState(false);
   const rows = useMemo(() => inMonth(tx, m), [tx, m]);
-  const safe = useMemo(() => safeToSpend(tx, bills, pots, date), [tx, bills, pots, date]);
+  const usual = useSettings().income;
+  const safe = useMemo(() => safeToSpend(tx, bills, pots, date, usual), [tx, bills, pots, date, usual]);
   const running = m === ym(date);
   const income = incomeOf(rows); const spent = spentOf(rows);
   const left = r2(income - spent);
   // While the month runs, spending is measured against what is expected, not only what has landed.
   const base = running ? safe.income : income;
   const used = base > 0 ? spent / base : 0;
-  const gone = running ? dom(date) / monthDays(m) : m < ym(date) ? 1 : 0;
+  const gone = running ? (phase() === 'before' ? 0 : dom(date) / monthDays(m)) : m < ym(date) ? 1 : 0;
   const blank = !rows.length && base <= 0;
   const pct = Math.round(used * 100); const gonePct = Math.round(gone * 100);
   return <>
@@ -44,7 +45,7 @@ export function Month() {
     </div>
 
     {blank ? <section className="block lit" aria-label={`${monthName(m)} totals`}>
-      <Blank action={<button type="button" className="btn" onClick={() => setEdit('new')}>Add income or spending</button>}>{running ? "Add this month's income and you will see what is safe to spend each day." : `Nothing was recorded for ${monthName(m)}.`}</Blank>
+      <Blank action={<button type="button" className="btn" onClick={() => setEdit('new')}>Add entry</button>}>{running ? "Add this month's income and you will see what is safe to spend each day." : `Nothing was recorded for ${monthName(m)}.`}</Blank>
     </section> : <section className="block lit money-hero" aria-label={`${monthName(m)} totals`}>
       <div className="money-say">
         <p className="fig quiet small">{running ? 'Safe to spend per day' : left < 0 ? 'Overspent' : 'Left over'}</p>
@@ -73,7 +74,7 @@ export function Month() {
 
     <Breakdown m={m} date={date} tx={tx} />
     <Block title="Ledger">
-      {rows.length ? <Ledger rows={rows} onEdit={setEdit} /> : <Blank action={<button type="button" className="btn" onClick={() => setEdit('new')}>Add entry</button>}>Every rupee in and out for {monthName(m)} is listed here, day by day.</Blank>}
+      {rows.length ? <Ledger rows={rows} onEdit={setEdit} /> : <Blank action={<button type="button" className="btn" onClick={() => setEdit('new')}>Add entry</button>}>Nothing recorded for {monthName(m)}. Add an entry and it is listed here, day by day.</Blank>}
     </Block>
     {edit && <TxSheet tx={edit === 'new' ? undefined : edit} date={running ? date : `${m}-01`} onClose={() => setEdit(null)} />}
     {csv && <CsvSheet onClose={() => setCsv(false)} />}

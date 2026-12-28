@@ -1,3 +1,4 @@
+import { SLOTS } from './food';
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus';
 import { diff, long, range, short, startOfWeek, today, type ISO } from '@/lib/date';
 import { href } from '@/lib/route';
@@ -25,7 +26,7 @@ export function FoodWidget({ date }: { date: ISO }) {
   return (
     <Block title="Food" aside={more('water-food', 'Ideas and edits')}>
       <div className="stack"><AddMeal date={date} />
-        {meals.length ? <><ul className="lines">{meals.map((m) => <li key={m.id}><span className="grow body-own">{m.name}{(m.kcal !== undefined || m.p !== undefined) && <span className="body-block fig quiet tiny">{[m.kcal !== undefined && `${m.kcal} kcal`, m.p !== undefined && `${m.p} g protein`].filter(Boolean).join(', ')}</span>}</span><span className="fig quiet tiny">{m.slot}</span></li>)}</ul><FoodTotals meals={meals} /></> : <p className="quiet small">Nothing yet. Type what you ate; the name is enough.</p>}
+        {meals.length ? <><ul className="lines">{meals.map((m) => <li key={m.id}><span className="grow body-own">{m.name}{(m.kcal !== undefined || m.p !== undefined) && <span className="body-block fig quiet tiny">{[m.kcal !== undefined && `${m.kcal} kcal`, m.p !== undefined && `${m.p} g protein`].filter(Boolean).join(', ')}</span>}</span><span className="fig quiet tiny">{SLOTS.find((x) => x.v === m.slot)?.label ?? m.slot}</span></li>)}</ul><FoodTotals meals={meals} /></> : <p className="quiet small">Nothing yet. Type what you ate; the name is enough.</p>}
       </div>
     </Block>
   );

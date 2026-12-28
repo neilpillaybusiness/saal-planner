@@ -58,7 +58,7 @@ export interface BizWeek extends Base { week: ISO; revenue?: number; costs?: num
 /** Weekly review, id = week start */
 export interface Review extends Base { week: ISO; wins?: string; stuck?: string; drop?: string; next: string[]; score?: number }
 /** Saved questionnaire result, id = domain */
-export interface SavedPlan extends Base { domain: string; answers: Record<string, unknown>; pick: number; appliedAt?: number; made: number }
+export interface SavedPlan extends Base { domain: string; answers: Record<string, unknown>; pick: number; /** when each version was put into the planner, by option id */ added?: Record<string, number>; made: number }
 /** Period start dates. Never leaves the device: see LOCAL_ONLY. */
 export interface Cycle extends Base { start: ISO; end?: ISO }
 export interface Feed extends Base { name: string; url: string; cat: string; synced?: number }
@@ -70,7 +70,7 @@ export interface Settings extends Base {
   fontHead: string; fontBody: string; scale: number; corners: 'square' | 'soft' | 'round'; density: 'roomy' | 'tight';
   weekStart: 0 | 1 | 6; h24: boolean; units: 'metric' | 'imperial'; currency: string; motion: 'full' | 'calm';
   off: string[]; targets: Targets; cycle?: { on: boolean; length: number; period: number };
-  /** holiday list shown in the calendar: IN, US, GB, CA, AU or '' for none */ holidays?: string; /** one line per month, '01' to '12' */ months?: Record<string, string>;
+  /** holiday list shown in the calendar: IN, US, GB, CA, AU or '' for none */ holidays?: string; /** books to finish this year */ books?: number; /** usual income in a month, from setup or settings */ income?: number; /** one line per month, '01' to '12' */ months?: Record<string, string>;
   today: string[]; focusArea?: Area; calView?: string;
 }
 

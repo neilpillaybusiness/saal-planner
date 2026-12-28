@@ -1,11 +1,12 @@
+import { isOn } from '@/lib/sections';
 import { useState } from 'react';
-import { today } from '@/lib/date';
-import { put, say, useAll } from '@/store/store';
+import { LAST, short, today } from '@/lib/date';
+import { put, say, useAll, useSettings } from '@/store/store';
 import { Blank, Block, Chip, Seg } from '@/ui/kit';
-import { dayMonth, HELP, lowAreas, pickBooks, topicName, topicSlot, type Ask, type ShelfBook } from './picks';
+import { HELP, lowAreas, pickBooks, topicName, topicSlot, type Ask, type ShelfBook } from './picks';
 
 export function Picker() {
-  const owned = useAll('books'); const wheels = useAll('wheels');
+  const owned = useAll('books'); const wheels = useAll('wheels'); const s = useSettings();
   const [ask, setAsk] = useState<Ask>({ help: 'habits', mins: 20, level: 'easy', kind: 'either' });
   const [books, setBooks] = useState<ShelfBook[] | 'loading' | 'error'>(); const [skipped, setSkipped] = useState<string[]>([]);
   const change = (p: Partial<Ask>) => { setAsk((a) => ({ ...a, ...p })); setSkipped([]); };
@@ -13,7 +14,7 @@ export function Picker() {
     if (Array.isArray(books)) return;
     setBooks('loading'); import('@/data/books.json').then((m) => setBooks(m.default as ShelfBook[]), () => setBooks('error'));
   };
-  const low = lowAreas([...wheels].sort((a, b) => b.date.localeCompare(a.date))[0]?.scores);
+  const low = lowAreas(isOn(s, 'goals') ? [...wheels].sort((a, b) => b.date.localeCompare(a.date))[0]?.scores : undefined);
   const picks = Array.isArray(books) ? pickBooks(books, ask, low, owned.map((b) => b.title), skipped, today()) : [];
   const want = (b: ShelfBook) => { put('books', { title: b.t, author: b.a, pages: b.p, topic: b.topic, status: 'want' }); say(`${b.t} is on your Want shelf`); };
   return <Block title="What should I read next?" id="next">
@@ -36,7 +37,7 @@ export function Picker() {
           <p className="small">{p.book.why} {p.reason}</p>
           <div className="row wrap"><button type="button" className="btn" onClick={() => want(p.book)}>Add to Want</button><button type="button" className="btn bare" onClick={() => setSkipped((s) => [...s, p.book.t])}>Not this one</button></div>
         </div>
-        <div className="lib-finish"><p className="fig quiet tiny">Finish by</p><p className="head">{dayMonth(p.finish, today())}</p><p className="tiny quiet">{p.sum}</p></div>
+        <div className="lib-finish"><p className="fig quiet tiny">Finish by</p><p className="head">{p.finish > LAST ? 'Later' : short(p.finish)}</p><p className="tiny quiet">{p.sum}</p></div>
       </li>)}</ol>
       <button type="button" className="btn" onClick={() => setSkipped((s) => [...s, ...picks.map((p) => p.book.t)])}>Not these, show 3 more</button>
     </> : <Blank action={<button type="button" className="btn" onClick={() => setSkipped([])}>Start the list again</button>}>No more books match those answers. Start again, or change an answer.</Blank>)}

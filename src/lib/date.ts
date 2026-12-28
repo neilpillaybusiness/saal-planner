@@ -8,6 +8,12 @@ export const toISO = (d: Date): ISO => `${d.getFullYear()}-${pad(d.getMonth() + 
 export const FIRST: ISO = `${YEAR}-01-01`; export const LAST: ISO = `${YEAR}-12-31`;
 export const inYear = (iso: ISO) => iso >= FIRST && iso <= LAST;
 export const clampDay = (iso: ISO): ISO => (iso < FIRST ? FIRST : iso > LAST ? LAST : iso);
+/** The days of a week that belong to the planner's year: 1 January is a Friday, so its first week has three. */
+export const weekIn = (start: ISO): ISO[] => range(start, 7).filter(inYear);
+/** "16 to 22 Aug", "28 Jun to 4 Jul", "1 to 3 Jan" */
+export const spanOf = (start: ISO): string => { const w = weekIn(start); const a = w[0] ?? FIRST; const b = w.at(-1) ?? FIRST; return `${dom(a)}${month(a) === month(b) ? '' : ` ${mon3(month(a))}`} to ${dom(b)} ${mon3(month(b))}`; };
+/** A goal's own deadline: "in eight weeks" is eight weeks from its start, otherwise the end of the year. */
+export const dueOf = (title: string, start: ISO): ISO => { const m = /\bin (a|one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+) (week|month)s?\b/i.exec(title); if (!m) return LAST; const w = m[1].toLowerCase(); const n = Number(w) || { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 }[w] || 1; return clampDay(m[2].toLowerCase() === 'week' ? add(start, n * 7) : addMonths(start, n)); };
 /** The sample year is shown on a day in its middle, whatever the real date is. */
 export const SAMPLE_DAY: ISO = `${YEAR}-08-18`;
 const sampling = () => typeof window !== 'undefined' && window.localStorage.getItem('saal-sample') !== null;
@@ -47,7 +53,7 @@ export const short = (iso: ISO) => `${day3(dow(iso))} ${dom(iso)} ${mon3(month(i
 /** "Monday 4 January" */
 export const long = (iso: ISO) => `${DAYS[dow(iso)]} ${dom(iso)} ${MONTHS[month(iso) - 1]}`;
 export const relative = (iso: ISO, from = today()) => {
-  const n = diff(iso, from);
+  const n = diff(iso, from); if (from === FIRST && phase() === 'before') return short(iso); // "Tomorrow" would be wrong until the year begins
   if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday';
   if (n > 1 && n < 7) return DAYS[dow(iso)]; return short(iso) + (year(iso) !== year(from) ? ` ${year(iso)}` : '');
 };

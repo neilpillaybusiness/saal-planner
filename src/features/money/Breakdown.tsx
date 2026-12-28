@@ -52,7 +52,7 @@ function Budgets({ onClose }: { onClose: () => void }) {
     {budgets.length ? <ul className="lines">{budgets.map((b) => <li key={b.id}>
       <button type="button" className="grow link money-left" onClick={() => { setCat(b.cat); setLimit(b.limit); }}>{b.cat}</button>
       <span className="num">{f(b.limit)}</span>
-      <button type="button" className="btn bare" aria-label={`Remove budget for ${b.cat}`} onClick={() => act(`Removed ${b.cat} budget`, () => del('budgets', b.id))}>Remove</button>
+      <button type="button" className="btn bare" aria-label={`Delete budget for ${b.cat}`} onClick={() => act(`Deleted ${b.cat} budget`, () => del('budgets', b.id))}>Delete</button>
     </li>)}</ul> : <p className="quiet">No budgets yet. Set one for the category that tends to run away.</p>}
   </Sheet>;
 }

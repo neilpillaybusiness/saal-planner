@@ -79,7 +79,8 @@ async function enter(path: 'login' | 'signup', name: string, pass: string, mode:
   if (other && !clearOwner) throw new ApiError(`This device holds ${owner}’s planner. Tick the box to clear it first.`, 0);
   const { user } = await api<{ user: string }>(path, { name, pass, code });
   if (other) mode = 'replace';
-  changeOwner({ cursor: 0, user }); if (mode === 'replace') { forget(); await wipe(); }
+  // Clear first and only then change whose planner this is: if clearing fails, nobody's records end up under another name.
+  if (mode === 'replace') { changeOwner({}); await wipe(); forget(); } changeOwner({ cursor: 0, user });
   useSync.setState({ user, state: 'busy' });
   if (mode === 'merge' && owner === null) {
     // Take the account's own look and calendars first, so a brand new device never overwrites them with its defaults.

@@ -15,6 +15,7 @@ export function Debts() {
   const [edit, setEdit] = useState<Debt | 'new' | null>(null);
   const [extra, setExtra] = useState(0);
   const add = <button type="button" className="btn main" onClick={() => setEdit('new')}><PlusIcon weight="bold" aria-hidden />Add debt</button>;
+  const bills = useAll('bills'); const unbilled = debts.filter((d) => d.min > 0 && d.balance > 0 && !bills.some((b) => b.name.trim().toLowerCase() === d.name.trim().toLowerCase()));
   const mins = total(debts.map((d) => d.min));
   const owed = total(debts.map((d) => d.balance));
   const step = owed > 200000 ? 1000 : owed > 20000 ? 500 : owed > 2000 ? 50 : 5;
@@ -47,6 +48,7 @@ export function Debts() {
           <ul className="lines">{debts.map((d) => <li key={d.id}>
             <button type="button" className="money-row" onClick={() => setEdit(d)}><span className="money-row-what">{d.name}<span className="fig quiet tiny">{d.rate}% a year, minimum {f(d.min)}</span></span><span className="fig num">{f(d.balance)}</span><span className="sr">, edit</span></button>
           </li>)}</ul>
+          {unbilled.length > 0 && <div className="stack money-pad"><p className="quiet small">The minimums are not in your bills yet, so “safe to spend” does not know about them.</p><button type="button" className="btn" onClick={() => act(`Added ${unbilled.length} to your bills`, () => unbilled.forEach((d) => put('bills', { name: d.name, amount: d.min, day: 5, every: 'month', from: today(), cat: 'Other' })))}>Add the minimums to my bills</button></div>}
         </Block>
         {owed > 0 && <Block title="Balance over time"><Fall small={smallLine} high={highLine} /></Block>}
       </div>

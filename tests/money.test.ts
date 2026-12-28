@@ -62,7 +62,7 @@ describe('safe to spend', () => {
   });
   it('uses last month as the expected income until this month passes it', () => {
     const s = safeToSpend([tx('2026-11-28', 9000, 'in', 'Salary'), tx('2026-12-05', 100, 'in', 'Interest')], [], [], '2026-12-27');
-    expect(s).toMatchObject({ income: 9000, expected: true });
+    expect(s).toMatchObject({ income: 9000, expected: 'last' });
   });
   it('goes negative honestly and never offers a negative daily figure', () => expect(safeToSpend([tx('2026-12-02', 700)], [], [], '2026-12-27')).toMatchObject({ left: -700, perDay: 0 }));
   it('has one day left on the last day', () => expect(safeToSpend([tx('2026-12-01', 100, 'in')], [], [], '2026-12-31')).toMatchObject({ daysLeft: 1, perDay: 100 }));
@@ -109,4 +109,10 @@ describe('debts', () => {
     expect(sinking([debt({ rate: 0, min: 50 })])).toEqual([]);
   });
   it('spells months', () => expect([spell(1), spell(12), spell(27)]).toEqual(['1 month', '1 year', '2 years 3 months']));
+});
+
+describe('compare in January', () => {
+  it('never names a month from another year', () => {
+    expect(compare([], '2027-01', '2027-01-01', String)).not.toContain('December');
+  });
 });

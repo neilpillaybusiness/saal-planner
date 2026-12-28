@@ -1,6 +1,6 @@
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { FIRST, LAST, make, today, year as yearOf } from '@/lib/date';
+import { clampDay, FIRST, LAST, make, today } from '@/lib/date';
 import { act, del, patch, put, uid } from '@/store/store';
 import { AREAS, type Area, type Step } from '@/store/schema';
 import { Field, Num, Sheet } from '@/ui/kit';
@@ -20,18 +20,19 @@ export function GoalSheet({ goal, year, onClose }: { goal?: G; year: number; onC
   const [now, setNow] = useState<number | undefined>(goal?.metric?.now);
   const edit = (id: string, p: Partial<Step>) => setSteps(steps.map((s) => (s.id === id ? { ...s, ...p } : s)));
   const add = () => setSteps([...steps, { id: uid(), text: '' }]);
+  const noTarget = counted && (from === undefined || to === undefined || from === to);
   const save = () => {
-    if (!title.trim()) return;
-    const metric = counted && from !== undefined && to !== undefined && from !== to ? { unit: unit.trim(), from, to, now: now ?? from } : undefined;
-    const fields = { title: title.trim(), area, why: why.trim() || undefined, due: due || undefined, year: due ? yearOf(due) : goal?.year ?? year, steps: steps.filter((s) => s.text.trim()), metric };
+    if (!title.trim() || noTarget) return;
+    const metric = counted && from !== undefined && to !== undefined ? { unit: unit.trim(), from, to, now: now ?? from } : undefined;
+    const fields = { title: title.trim(), area, why: why.trim() || undefined, due: due || undefined, year, steps: steps.filter((s) => s.text.trim()).map((s) => (s.due ? { ...s, due: clampDay(s.due) } : s)), metric };
     if (goal) patch('goals', goal.id, fields);
     else put('goals', { ...fields, since: today(), order: Date.now() } as Omit<G, 'id' | 'u'>);
     onClose();
   };
   return (
-    <Sheet title={goal ? 'Edit goal' : 'New goal'} onClose={onClose} onSubmit={save} foot={<>
+    <Sheet title={goal ? 'Edit goal' : 'Add goal'} onClose={onClose} onSubmit={save} foot={<>
       {goal ? <button type="button" className="btn danger" onClick={() => { act(`Deleted ${goal.title}`, () => del('goals', goal.id)); onClose(); }}>Delete</button> : <button type="button" className="btn bare" onClick={onClose}>Cancel</button>}
-      <button type="submit" className="btn main" disabled={!title.trim()}>{goal ? 'Save goal' : 'Add goal'}</button>
+      <button type="submit" className="btn main" disabled={!title.trim() || noTarget}>{goal ? 'Save goal' : 'Add goal'}</button>
     </>}>
       <Field label="Goal"><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus={!goal} /></Field>
       <div className="goals-two">
@@ -58,6 +59,7 @@ export function GoalSheet({ goal, year, onClose }: { goal?: G; year: number; onC
         <Field label="Aiming for"><Num value={to} onChange={setTo} /></Field>
         <Field label="Now at"><Num value={now} onChange={setNow} /></Field>
       </div>}
+      {noTarget && <p className="small" role="status">To track a number, give a starting value and a different one to aim for, or untick the box.</p>}
     </Sheet>
   );
 }

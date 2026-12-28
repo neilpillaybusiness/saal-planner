@@ -12,4 +12,9 @@ void store.start().then(async () => {
   if (localStorage.getItem('saal-sample') && !localStorage.getItem('saal-sample-year')) { (await import('./data/sample')).clearSample(); store.setSettings({ onboarded: undefined }); }
   await startSync();
 });
+// Arrow keys move and choose inside any group of options, as people expect from radio buttons.
+document.addEventListener('keydown', (e) => {
+  const at = (e.target as HTMLElement).closest?.('[role=radio]'); const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; const group = at?.closest('[role=radiogroup]'); if (!at || !step || !group) return;
+  const all = [...group.querySelectorAll<HTMLElement>('[role=radio]:not(:disabled)')]; const next = all[(all.indexOf(at as HTMLElement) + step + all.length) % all.length]; e.preventDefault(); next.focus(); next.click();
+});
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

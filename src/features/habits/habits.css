@@ -71,3 +71,7 @@
 .habits-swatches button[aria-checked='true'] { outline: 2px solid var(--ink); }
 .habits-swatches button:hover { border-width: 6px; }
 [data-dark=''] .habits-board tr > [data-today] { background: color-mix(in oklab, var(--fill) 11%, var(--card)); }
+
+/* A day that has not come cannot be ticked. */
+.habits-tick { display: contents; }
+.habits-tick:disabled .sticker { opacity: 0.4; cursor: default; }

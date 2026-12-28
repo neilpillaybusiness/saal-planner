@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { add, diff, short, type ISO } from '@/lib/date';
+import { add, clampDay, diff, short, type ISO } from '@/lib/date';
 import { say, setLog, useLog, useLogs, useSettings } from '@/store/store';
 import { Blank, Block, Num } from '@/ui/kit';
 import { weightIn, weightOut, weightUnit } from './units';
@@ -16,7 +16,7 @@ export function Weight({ date }: { date: ISO }) {
   const s = useSettings(); const u = s.units; const all = useLogs('weight'); const saved = useLog(date, 'weight')?.kg;
   const [draft, setDraft] = useState<{ date: ISO; n: number | undefined }>();
   const value = draft?.date === date ? draft.n : saved === undefined ? undefined : weightOut(saved, u);
-  const from = add(date, -59);
+  const from = clampDay(add(date, -59));
   const points = [...all].filter(([d]) => d >= from && d <= date).map(([d, v]) => ({ d, kg: v.kg })).sort((a, b) => a.d.localeCompare(b.d));
   const trend = points.map((p) => ({ d: p.d, kg: trendAt(points, p.d) }));
   const ys = points.map((p) => p.kg); const lo = Math.min(...ys) - 0.5; const hi = Math.max(...ys) + 0.5;

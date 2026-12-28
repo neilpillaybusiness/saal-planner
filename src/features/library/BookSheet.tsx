@@ -1,10 +1,9 @@
-import { LAST } from '@/lib/date';
 import { useState } from 'react';
 import { today } from '@/lib/date';
 import type { Book } from '@/store/schema';
 import { act, del, patch, put, useLogs, useOne } from '@/store/store';
 import { Field, Num, Seg, Sheet, Stepper } from '@/ui/kit';
-import { dayMonth, finishDate, TOPICS, topicName, usualPages } from './picks';
+import { finishDate, finishOn, TOPICS, topicName, usualPages } from './picks';
 import { logReading } from './reading';
 
 export function BookSheet({ id, onClose }: { id?: string; onClose: () => void }) {
@@ -38,7 +37,7 @@ export function BookSheet({ id, onClose }: { id?: string; onClose: () => void })
     <Field label="Topic"><select className="input" value={f.topic ?? ''} onChange={(e) => set({ topic: e.target.value || undefined })}><option value="">No topic</option>{TOPICS.map((t) => <option key={t} value={t}>{topicName(t)}</option>)}</select></Field>
     <div className="row top"><Field label="Pages"><Num value={f.pages} min={1} max={5000} step={1} onChange={(pages) => set({ pages })} /></Field><Field label="On page"><Num value={f.page} min={0} max={f.pages} step={1} onChange={(page) => set({ page })} /></Field></div>
     {f.status !== 'done' && f.pages ? <div className="field"><span>Pages a day</span><Stepper value={pace} min={1} max={300} label="Pages a day" onChange={setPace} />
-      <p className="small">{finish ? `At ${pace} pages a day you finish ${finish > LAST ? 'after this year ends' : `on ${dayMonth(finish, today())}`}. That is ${f.pages - (f.page ?? 0)} pages left.` : 'You are on the last page.'}</p></div> : null}
+      <p className="small">{finish ? `At ${pace} pages a day you finish ${finishOn(finish)}. That is ${f.pages - (f.page ?? 0)} pages left.` : 'You are on the last page.'}</p></div> : null}
     {book && <Field label="Minutes read just now" hint="Added to today when you save."><Num value={mins} min={1} max={600} step={1} onChange={setMins} /></Field>}
     <div className="field"><span>Rating</span><Seg label="Rating out of 5" value={f.rating ?? 0} onChange={(n) => set({ rating: n || undefined })} options={[{ v: 0, label: 'None' }, ...[1, 2, 3, 4, 5].map((n) => ({ v: n, label: n }))]} /></div>
     <Field label="What you took from it"><textarea className="input" value={f.note ?? ''} onChange={(e) => set({ note: e.target.value })} /></Field>

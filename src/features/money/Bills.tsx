@@ -2,7 +2,7 @@ import { PlusIcon, ReceiptIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { inYear, dom, short, today } from '@/lib/date';
 import { useMoney } from '@/lib/money';
-import { useAll } from '@/store/store';
+import { useAll, useSettings } from '@/store/store';
 import type { Bill } from '@/store/schema';
 import { Blank, Block, Sticker } from '@/ui/kit';
 import { BillSheet } from './BillSheet';
@@ -48,7 +48,7 @@ export function Bills() {
           <p className="money-figure"><span className="head num money-huge">{f(subs.yearly)}</span> <span>a year</span></p>
           <p className="quiet">{f(subs.monthly)} a month is {f(subs.yearly)} a year, across {subs.count} {subs.count === 1 ? 'subscription' : 'subscriptions'}.</p>
         </Block>}
-        <Block title="All bills" aside={`${f(total(bills.map(yearlyCost)))} a year`}>
+        <Block title="Other bills" aside={`All bills: ${f(total(bills.map(yearlyCost)))} a year`}>
           {later.length ? <ul className="lines">{later.map(({ b, d }) => <li key={b.id}>
             <button type="button" className="money-row" onClick={() => setEdit(b)}><i className={`dot s${catSlot(b.cat)}`} aria-hidden /><span className="money-row-what">{b.name}<span className="quiet small">{EVERY[b.every]}, {d ? `next ${short(d)}` : 'not due again this year'}</span></span><span className="fig num">{f(b.amount)}</span></button>
           </li>)}</ul> : <p className="quiet">Every bill you have falls due this month.</p>}
@@ -60,13 +60,13 @@ export function Bills() {
 }
 
 function MonthLine({ m, day, dues }: { m: string; day: number; dues: Due[] }) {
-  const f = useMoney();
+  const f = useMoney(); const { currency } = useSettings();
   const days = monthDays(m);
   const said = dues.length ? dues.map((d) => `${d.bill.name} on the ${dom(d.date)}${d.paid ? ', paid' : ''}`).join('; ') : 'nothing due';
   return <div className="money-line" role="img" aria-label={`${monthName(m)}: ${said}`}>
     {Array.from({ length: days }, (_, i) => i + 1).map((n) => <div key={n} className={n === day ? 'now' : n < day ? 'past' : ''}>
       <span className="fig">{n}</span>
-      {dues.filter((d) => dom(d.date) === n).map((d) => <i key={d.bill.id} className={`money-due-pill fig ${d.paid ? 'paid' : ''}`} title={`${d.bill.name}, ${f(d.bill.amount)}${d.paid ? ', paid' : ''}`}>{d.bill.amount < 10000 ? Math.round(d.bill.amount).toLocaleString() : f(d.bill.amount, true)}</i>)}
+      {dues.filter((d) => dom(d.date) === n).map((d) => <i key={d.bill.id} className={`money-due-pill fig ${d.paid ? 'paid' : ''}`} title={`${d.bill.name}, ${f(d.bill.amount)}${d.paid ? ', paid' : ''}`}>{d.bill.amount < 10000 ? Math.round(d.bill.amount).toLocaleString(currency === 'INR' ? 'en-IN' : undefined) : f(d.bill.amount, true)}</i>)}
     </div>)}
   </div>;
 }

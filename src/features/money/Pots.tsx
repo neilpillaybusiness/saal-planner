@@ -33,7 +33,7 @@ function PotBlock({ pot, onEdit }: { pot: Pot; onEdit: () => void }) {
   return <Block bare title={pot.name} className="money-pot">
     <header className="money-pot-head"><h2><i className={`dot s${pot.slot}`} aria-hidden />{pot.name}</h2><button type="button" className="link" onClick={onEdit}>Edit<span className="sr"> {pot.name}</span></button></header>
     <div className="money-pot-top">
-      <Ring value={share} size={132} width={13} label={`${pot.name}: ${Math.floor(share * 100)}% saved`}><b className="head num money-pc">{Math.floor(share * 100)}<small>%</small></b><span className="fig quiet tiny">saved</span></Ring>
+      <Ring value={share} size={132} width={13} label={`${pot.name}: ${(share >= 1 ? 100 : Math.min(99, Math.round(share * 100)))}% saved`}><b className="head num money-pc">{(share >= 1 ? 100 : Math.min(99, Math.round(share * 100)))}<small>%</small></b><span className="fig quiet tiny">saved</span></Ring>
       <p><span className="head num money-big">{f(pot.saved)}</span><span className="fig quiet small">of {f(pot.target)}</span></p>
     </div>
     {plan.left <= 0 ? <p className="money-work">Target reached.</p> : <ul className="money-work">

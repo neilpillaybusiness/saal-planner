@@ -9,7 +9,7 @@ import type { SlotOf } from './common';
 import { columns, fitLanes, rowSegs } from './layout';
 import { PhaseStrip, usePhase } from './phase';
 import { applyEdit } from './series';
-import { TaskSheet } from './TaskSheet';
+import { TaskSheet } from '../today/Tasks';
 import { useGridDrag, type DragItem, type Ghost } from './useGridDrag';
 
 interface Props { days: ISO[]; occ: Occ[]; tasks: Task[]; slotOf: SlotOf; onDay: (d: ISO) => void; onEvent: (o: Occ) => void; onNew: (e: Partial<Event>) => void }
@@ -83,9 +83,9 @@ export function TimeGrid({ days, occ, tasks, slotOf, onDay, onEvent, onNew }: Pr
           </button>
         ))}
       </div>
-      <div className="cal-allday" role="group" aria-label="All day and tasks" style={{ gridTemplateRows: `repeat(${rows}, var(--cal-lane))` }}>
+      <div className="cal-allday" role="group" aria-label="All day and to-dos" style={{ gridTemplateRows: `repeat(${rows}, var(--cal-lane))` }}>
         <span className="cal-gutter">All day</span>
-        {days.map((d, i) => <div key={d} className={`cal-slot ${dow(d) === 0 || dow(d) === 6 ? 'end' : ''}`} style={{ gridColumn: i + 2 }} onClick={() => onNew({ date: d })} />)}
+        {days.map((d, i) => <div key={d} className={`cal-slot ${dow(d) === 0 || dow(d) === 6 ? 'end' : ''}`} style={{ gridColumn: i + 2 }} onClick={() => onNew({ date: d })} aria-hidden />)}
         {shown.map(({ item, col, span, lane: l, contL, contR }) => {
           const pos = { gridColumn: `${col + 2} / span ${span}`, gridRow: l + 1 };
           if (item.task) { const t = item.task; return (
@@ -97,7 +97,7 @@ export function TimeGrid({ days, occ, tasks, slotOf, onDay, onEvent, onNew }: Pr
           const o = item.occ!;
           return <button type="button" key={o.key} style={pos} title={o.ev.title} className={`tape cal-strip s${slotOf(o.ev)} ${contL ? 'contl' : ''} ${contR ? 'contr' : ''}`} onClick={() => onEvent(o)}><span className="cal-title">{o.ev.start !== undefined && `${clock(o.ev.start, h24)} `}{o.ev.title}</span></button>;
         })}
-        {more.map((k, i) => k > 0 && <button type="button" key={`more${i}`} className="cal-more" style={{ gridColumn: i + 2, gridRow: max }} onClick={() => onDay(days[i])}>+{k} more</button>)}
+        {more.map((k, i) => k > 0 && <button type="button" key={`more${i}`} className="cal-more" style={{ gridColumn: i + 2, gridRow: max }} onClick={() => onDay(days[i])}>+{k} more<span className="sr"> on {long(days[i])}</span></button>)}
       </div>
       <div className="cal-scroll" ref={scroller}>
         <div className="cal-body">
@@ -117,7 +117,7 @@ export function TimeGrid({ days, occ, tasks, slotOf, onDay, onEvent, onNew }: Pr
                   return (
                     <div key={b.key} className={`cal-block ${t ? 'task' : `s${b.slot}`} ${t?.done ? 'done' : ''} ${b.ghost ? 'ghost' : ''} ${ghost?.item?.key === b.key ? 'lifted' : ''} ${b.end - b.start < 45 ? 'short' : ''}`} style={style}>
                       {t && <span className="cal-blockstick" onPointerDown={(e) => e.stopPropagation()}><Sticker on={!!t.done} size={18} label={`Done: ${t.title}`} onToggle={() => tick(t)} /></span>}
-                      <button type="button" className="cal-blockin" title={`${t ? 'Task: ' : ''}${b.title}, ${long(d)}, ${when}`}
+                      <button type="button" className="cal-blockin" title={`${t ? 'To-do: ' : ''}${b.title}, ${long(d)}, ${when}`}
                         onPointerDown={(e) => (movable ? begin(e, 'move', b.item) : e.stopPropagation())}
                         onClick={() => { if (dragged.current) return; if (t) setEditing(t); else if (b.occ) onEvent(b.occ); }}>
                         <b>{b.title}</b><span className="num">{when}</span>
@@ -132,7 +132,7 @@ export function TimeGrid({ days, occ, tasks, slotOf, onDay, onEvent, onNew }: Pr
           })}
         </div>
       </div>
-      {editing && <TaskSheet task={editing} onClose={() => setEditing(undefined)} />}
+      {editing && <TaskSheet t={editing} onClose={() => setEditing(undefined)} />}
     </div>
   );
 }

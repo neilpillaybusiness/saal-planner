@@ -1,6 +1,6 @@
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
 import { useState, type FormEvent } from 'react';
-import { add, inYear, range, short, startOfWeek, today, type ISO } from '@/lib/date';
+import { add, inYear, range, short, spanOf, startOfWeek, today, weekIn, type ISO } from '@/lib/date';
 import type { Workout } from '@/store/schema';
 import { useAll, useLogs, useSettings } from '@/store/store';
 import { Blank, Block, Chip, Field, Num, Seg } from '@/ui/kit';
@@ -32,15 +32,15 @@ function LogForm({ date }: { date: ISO }) {
 
 function Week({ date }: { date: ISO }) {
   const s = useSettings(); const all = useAll('workouts');
-  const first = startOfWeek(date, s.weekStart); const week = range(first, 7);
+  const first = startOfWeek(date, s.weekStart); const week = weekIn(first);
   const count = all.filter((w) => week.includes(w.date)).length; const moved = new Set(all.map((w) => w.date));
   const grid = range(add(first, -77), 84); const days = grid.filter((d) => moved.has(d)).length;
   return (
-    <Block title="This week" aside={`from ${short(first)}`}>
+    <Block title="This week" aside={spanOf(first)}>
       <div className="stack">
         <p><span className="head num body-huge">{count}</span> <span className="fig quiet">of {s.targets.workouts} workouts</span></p>
         <ul className="body-week">{week.map((d) => <li key={d} className="tiny fig"><i className={`${moved.has(d) ? 'on' : ''} ${d === today() ? 'today' : ''}`} aria-hidden>{moved.has(d) && <CheckIcon size={15} weight="bold" />}</i><span aria-hidden>{short(d).slice(0, 1)}</span><span className="sr">{short(d)}: {moved.has(d) ? 'moved' : 'nothing logged'}</span></li>)}</ul>
-        <div className="stack body-rule"><h3>Last 12 weeks</h3><div className="body-weeks" role="img" aria-label={`Days moved in the last 12 weeks: ${days}.`}>{grid.map((d) => <i key={d} title={short(d)} className={`${moved.has(d) ? 'on' : ''} ${d > today() ? 'future' : ''} ${d === today() ? 'today' : ''}`} />)}</div><p className="quiet small">{days ? `Moved on ${days} days. One column per week.` : 'Filled dots appear for days you log.'}</p></div>
+        <div className="stack body-rule"><h3>Last 12 weeks</h3><div className="body-weeks" role="img" aria-label={`Days moved in the last 12 weeks: ${days}.`}>{grid.map((d) => !inYear(d) ? <i key={d} className="none" /> : <i key={d} title={short(d)} className={`${moved.has(d) ? 'on' : ''} ${d > today() ? 'future' : ''} ${d === today() ? 'today' : ''}`} />)}</div><p className="quiet small">{days ? `Moved on ${days} days. One column per week.` : 'Filled dots appear for days you log.'}</p></div>
       </div>
     </Block>
   );

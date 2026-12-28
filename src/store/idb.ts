@@ -17,7 +17,8 @@ export async function saveMany(rows: [string, unknown][]): Promise<void> {
   const db = await open();
   return new Promise((res, rej) => {
     const t = db.transaction(STORE, 'readwrite'); const s = t.objectStore(STORE);
-    for (const [k, v] of rows) s.put(v, k);
+    // Two tabs can save in either order, so the newer copy of a record always stays.
+    for (const [k, v] of rows) { const r = s.get(k); r.onsuccess = () => { const old = r.result as { u?: number } | undefined; if (!old || (old.u ?? 0) <= ((v as { u?: number }).u ?? 0)) s.put(v, k); }; }
     t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
   });
 }

@@ -3,7 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import { relative, today, type ISO } from '@/lib/date';
 import { href } from '@/lib/route';
 import { useMoney } from '@/lib/money';
-import { put, say, useAll } from '@/store/store';
+import { put, say, useAll, useSettings } from '@/store/store';
 import { Block, Chip, Num, Sticker } from '@/ui/kit';
 import { catSlot } from './CatPick';
 import { dueSoon, r2, safeToSpend, working, ym } from './money.logic';
@@ -18,7 +18,8 @@ export function MoneyWidget({ date }: { date: ISO }) {
   const id = useId();
   const [amount, setAmount] = useState<number>();
   const [picked, setCat] = useState<string>();
-  const safe = useMemo(() => safeToSpend(tx, bills, pots, date), [tx, bills, pots, date]);
+  const usual = useSettings().income;
+  const safe = useMemo(() => safeToSpend(tx, bills, pots, date, usual), [tx, bills, pots, date, usual]);
   const due = useMemo(() => dueSoon(bills, date, 3), [bills, date]);
   // The categories you actually use come first.
   const chips = useMemo(() => {

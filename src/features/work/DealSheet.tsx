@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FIRST, LAST, add, today } from '@/lib/date';
+import { FIRST, LAST, add, clampDay, today } from '@/lib/date';
 import { act, del, put } from '@/store/store';
 import type { Deal } from '@/store/schema';
 import { Chip, Field, Num, Seg, Sheet } from '@/ui/kit';
@@ -22,7 +22,7 @@ export function DealSheet({ deal, onClose }: { deal?: Deal; onClose: () => void 
     <Field label="Worth"><Num value={d.value} onChange={(value) => set({ value })} min={0} /></Field>
     <Field label="Next step"><input className="input" value={d.next} onChange={(e) => set({ next: e.target.value })} placeholder="Send the quote" /></Field>
     <Field label="Do it on"><input className="input" type="date" min={FIRST} max={LAST} value={d.nextDate} onChange={(e) => set({ nextDate: e.target.value })} /></Field>
-    <div className="row wrap" role="group" aria-label="Quick dates">{([['Today', 0], ['In 3 days', 3], ['Next week', 7]] as const).map(([l, n]) => <Chip key={l} on={d.nextDate === add(today(), n)} onClick={() => set({ nextDate: add(today(), n) })}>{l}</Chip>)}</div>
+    <div className="row wrap" role="group" aria-label="Quick dates">{([['Today', 0], ['In 3 days', 3], ['Next week', 7]] as const).map(([l, n]) => <Chip key={l} on={d.nextDate === clampDay(add(today(), n))} onClick={() => set({ nextDate: clampDay(add(today(), n)) })}>{l}</Chip>)}</div>
     <Field label="Notes"><textarea className="input" value={d.note} onChange={(e) => set({ note: e.target.value })} /></Field>
   </Sheet>;
 }

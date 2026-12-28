@@ -1,5 +1,5 @@
 /** All money sums. Pure: no store, no React. Amounts are rounded to paise so floats never leak into totals. */
-import { add, addMonths, daysInMonth, diff, dom, make, month, MONTHS, year, type ISO } from '@/lib/date';
+import { add, addMonths, daysInMonth, diff, dom, FIRST, make, month, MONTHS, year, type ISO } from '@/lib/date';
 import type { Bill, Budget, Pot, Tx } from '@/store/schema';
 
 export const OUT_CATS = ['Food', 'Eating out', 'Rent', 'Transport', 'Home', 'Health', 'Shopping', 'Fun', 'Family', 'Travel', 'Subscriptions', 'Learning', 'Business', 'Other'];
@@ -72,29 +72,29 @@ export function potClaim(pots: Pot[], tx: Tx[], date: ISO) {
 
 // ---- safe to spend --------------------------------------------------------
 export interface Safe {
-  income: number; expected: boolean; billsDue: number; pots: number; spent: number;
+  income: number; expected: false | 'last' | 'usual'; billsDue: number; pots: number; spent: number;
   left: number; daysLeft: number; perDay: number;
 }
 /**
  * (income so far or expected − bills still due − pot contributions − spent) ÷ days left, today included.
- * "Expected" is last month's income, used while this month has brought in less than that.
+ * "Expected" is last month's income, or the usual income from settings when there is no last month, used until this month has brought in as much.
  */
-export function safeToSpend(tx: Tx[], bills: Bill[], pots: Pot[], date: ISO): Safe {
+export function safeToSpend(tx: Tx[], bills: Bill[], pots: Pot[], date: ISO, usual = 0): Safe {
   const m = ym(date);
   const now = inMonth(tx, m);
   const soFar = incomeOf(now);
   const before = incomeOf(inMonth(tx, shiftYm(m, -1)));
-  const income = Math.max(soFar, before);
+  const income = Math.max(soFar, before || usual);
   const billsDue = total(duesIn(bills, m).filter((d) => !d.paid).map((d) => d.bill.amount));
   const claim = potClaim(pots, tx, date);
   const spent = spentOf(now);
   const left = r2(income - billsDue - claim - spent);
   const daysLeft = monthDays(m) - dom(date) + 1;
   // Rounded down, so the daily figure never promises more than there is.
-  return { income, expected: before > soFar, billsDue, pots: claim, spent, left, daysLeft, perDay: left > 0 ? Math.floor(left / daysLeft) : 0 };
+  return { income, expected: income > soFar && (before ? 'last' : 'usual'), billsDue, pots: claim, spent, left, daysLeft, perDay: left > 0 ? Math.floor(left / daysLeft) : 0 };
 }
 export function working(s: Safe, f: (n: number) => string, date: ISO) {
-  const inc = s.expected ? `${f(s.income)} expected (as in ${monthName(shiftYm(ym(date), -1))})` : `${f(s.income)} in`;
+  const inc = s.expected ? `${f(s.income)} expected (${s.expected === 'last' ? `as in ${monthName(shiftYm(ym(date), -1))}` : 'your usual month'})` : `${f(s.income)} in`;
   return `${inc} − ${f(s.billsDue)} bills due − ${f(s.pots)} to pots − ${f(s.spent)} spent = ${f(s.left)}, over ${s.daysLeft} ${s.daysLeft === 1 ? 'day' : 'days'}`;
 }
 
@@ -116,6 +116,7 @@ export function compare(tx: Tx[], m: string, date: ISO, f: (n: number) => string
   const now = inMonth(tx, m).filter((t) => dom(t.date) <= upTo);
   const then = inMonth(tx, prev).filter((t) => dom(t.date) <= upTo || (running && dom(date) === monthDays(m)));
   const a = spentOf(now); const b = spentOf(then);
+  if (!b && m === ym(FIRST)) return `${monthName(shiftYm(m, 1))} is the first month with something to compare against.`;
   if (!b) return `Nothing recorded for ${running ? 'the same days of ' : ''}${monthName(prev)}, so there is nothing to compare yet.`;
   const by = running ? ' by the same day' : '';
   const d = r2(a - b);

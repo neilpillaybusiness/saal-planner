@@ -1,28 +1,30 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { add, clock, diff, long, relative, today, year, type ISO } from '@/lib/date';
+import { short, add, clampDay, clock, diff, LAST, long, relative, today, type ISO } from '@/lib/date';
 import { byDay, occurrences, type Occ } from '@/lib/recur';
 import type { Event, Task } from '@/store/schema';
 import { patch, useSettings } from '@/store/store';
 import { Blank, Sticker } from '@/ui/kit';
 import type { SlotOf } from './common';
+import { TaskSheet } from '../today/Tasks';
 
 interface Props { from: ISO; events: Event[]; tasks: Task[]; slotOf: SlotOf; onDay: (d: ISO) => void; onEvent: (o: Occ) => void; onNew: (e: Partial<Event>) => void }
 const PAGE = 60;
 
 export function Agenda({ from, events, tasks, slotOf, onDay, onEvent, onNew }: Props) {
   const { h24 } = useSettings(); const [count, setCount] = useState(PAGE); const now = today();
-  const to = add(from, count - 1);
+  const to = clampDay(add(from, count - 1)); const [edit, setEdit] = useState<Task>();
   const map = byDay(occurrences(events, from, to), from, to);
-  const due = tasks.filter((t) => t.date && t.date >= from && t.date <= to);
-  const days = [...new Set([...map.keys(), ...due.map((t) => t.date!)])].sort();
+  // Anything unfinished from before shows under today, as it does on the Today page.
+  const due = tasks.flatMap((t) => (!t.date ? [] : t.date < now && !t.done && now >= from && now <= to ? [{ t, d: now }] : t.date >= from && t.date <= to ? [{ t, d: t.date }] : []));
+  const days = [...new Set([...map.keys(), ...due.map((x) => x.d)])].sort();
 
   return (
     <div className="cal-agenda">
       {days.map((d) => (
         <section key={d} className="block cal-agday">
           <header>
-            <h2><button type="button" onClick={() => onDay(d)}>{long(d)}{year(d) !== year(now) && ` ${year(d)}`}</button></h2>
+            <h2><button type="button" onClick={() => onDay(d)}>{long(d)}</button></h2>
             {Math.abs(diff(d, now)) <= 1 && <div className="aside">{relative(d, now)}</div>}
           </header>
           <ul className="lines">
@@ -35,17 +37,18 @@ export function Agenda({ from, events, tasks, slotOf, onDay, onEvent, onNew }: P
                 </span>
               </button></li>
             ))}
-            {due.filter((t) => t.date === d).map((t) => (
-              <li key={t.id}><span className="cal-when num">{t.at === undefined ? 'Task' : clock(t.at, h24)}</span>
+            {due.filter((x) => x.d === d).map(({ t }) => (
+              <li key={t.id}><span className="cal-when num">{t.at === undefined ? 'To-do' : clock(t.at, h24)}</span>
                 <Sticker on={!!t.done} size={22} label={`Done: ${t.title}`} onToggle={() => patch('tasks', t.id, t.done ? { done: undefined, doneAt: undefined } : { done: 1, doneAt: Date.now() })} />
-                <span className={`grow ${t.done ? 'strike' : ''}`}>{t.title}</span>
+                <button type="button" className={`grow ${t.done ? 'strike' : ''}`} onClick={() => setEdit(t)}>{t.title}{t.date! < d && <small className="quiet"> from {short(t.date!)}</small>}</button>
               </li>
             ))}
           </ul>
         </section>
       ))}
-      {!days.length && <Blank action={<button type="button" className="btn main" onClick={() => onNew({ date: from })}><PlusIcon weight="bold" aria-hidden />Add an event</button>}>Events and dated tasks are listed here by day. There is nothing between {long(from)} and {long(to)}.</Blank>}
-      <button type="button" className="btn" onClick={() => setCount(count + PAGE)}>Show {PAGE} more days</button>
+      {!days.length && <Blank action={<button type="button" className="btn main" onClick={() => onNew({ date: from })}><PlusIcon weight="bold" aria-hidden />Add event</button>}>Events and dated to-dos are listed here by day. There is nothing between {long(from)} and {long(to)}.</Blank>}
+      {to < LAST && <button type="button" className="btn" onClick={() => setCount(count + PAGE)}>Show more days</button>}
+      {edit && <TaskSheet t={edit} onClose={() => setEdit(undefined)} />}
     </div>
   );
 }

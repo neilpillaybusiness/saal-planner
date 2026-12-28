@@ -14,7 +14,7 @@ describe('setup script', () => {
   });
   it('works out sleep and water from the answers', () => {
     const r = run({ wake: 390, bed: 1350, weight: 70, active: 'some', track: ['sleep', 'water'] }); const set = Object.assign({}, ...r.items.flatMap((x) => (x.make.kind === 'target' ? [x.make.set] : [])));
-    expect(set.sleep).toBe(7.75); expect(set.water).toBe(2300); expect(r.items.find((x) => x.title.includes('water'))!.why).toBe('70 kg × 30 ml + 200 ml for moving.');
+    expect(set.sleep).toBe(7.75); expect(set.water).toBe(2300); expect(r.items.find((x) => x.title.includes('water'))!.why).toMatch(/^70 kg × 30 ml \+ 200 ml for moving\. With a heart or kidney condition/);
   });
   it('changes shape with what went wrong before', () => {
     const track = TRACK.map((t) => t.id); const g = { areas: ['body', 'mind', 'growth'] as Answers['areas'], goals: { body: pick('body'), mind: pick('mind'), growth: pick('growth') }, track };

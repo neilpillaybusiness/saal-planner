@@ -248,7 +248,7 @@ export function parseEntry(text: string, now: { today: ISO; min: number; h24?: b
 
 /** The same reading, kept inside the planner's one year: "12 feb" typed in August means this February, not next year's. */
 export function entryInYear(text: string, now: Parameters<typeof parseEntry>[1]): Parsed & { outside?: boolean } {
-  const p = parseEntry(text, now); if (!p.date || inYear(p.date)) return p.endDate && !inYear(p.endDate) ? { ...p, endDate: LAST } : p;
+  const p = parseEntry(text, now); if (!p.date || inYear(p.date)) return p.endDate && !inYear(p.endDate) ? { ...p, endDate: LAST, bits: p.bits.map((b) => (b.includes(' to ') && b.startsWith(short(p.date!)) ? `${short(p.date!)} to ${short(LAST)}` : b)) } : p;
   const named = /\d\s*(?:st|nd|rd|th)?\s*(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d|\d\s*[/.]\s*\d/i.test(text) && !/\b20\d\d\b/.test(text);
   if (named) { const again = parseEntry(text, { ...now, today: FIRST, min: 0 }); if (again.date && inYear(again.date)) return again; }
   return { ...p, outside: true };

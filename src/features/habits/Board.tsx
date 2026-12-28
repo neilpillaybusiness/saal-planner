@@ -3,7 +3,7 @@ import { day3, dom, dow, mon3, month, short, type ISO } from '@/lib/date';
 import type { Habit } from '@/store/schema';
 import { Sticker } from '@/ui/kit';
 import { mark } from './actions';
-import { isDue, key, type Checks, type State } from './habits.logic';
+import { isDue, key, stepCell, type Checks, type State } from './habits.logic';
 
 const WORD = { done: 'done', tiny: 'tiny version', skip: 'skipped' } as const;
 
@@ -18,7 +18,7 @@ export function Board({ habits, dates, checks, now, brush, onEdit }: { habits: H
     const d = ({ ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] } as Record<string, [number, number]>)[e.key];
     if (!d || !(e.target as HTMLElement).classList.contains('sticker')) return;
     e.preventDefault();
-    const r = Math.min(habits.length - 1, Math.max(0, at[0] + d[0])); const c = Math.min(dates.length - 1, Math.max(0, at[1] + d[1]));
+    const [r, c] = stepCell(at, d, habits.length, dates, now);
     setAt([r, c]); box.current?.querySelector<HTMLElement>(`[data-cell="${r}:${c}"] button`)?.focus();
   };
   const row = Math.min(at[0], habits.length - 1);

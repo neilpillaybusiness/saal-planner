@@ -8,7 +8,8 @@ import { fitLanes, rowSegs } from './layout';
 import type { SlotOf } from './common';
 import { PhaseStrip, usePhase } from './phase';
 
-interface Props { anchor: ISO; occ: Occ[]; slotOf: SlotOf; onDay: (d: ISO) => void; onEvent: (o: Occ) => void; onSpan: (from: ISO, to: ISO) => void }
+type Task = import('@/store/schema').Task;
+interface Props { anchor: ISO; todos: Task[]; occ: Occ[]; slotOf: SlotOf; onDay: (d: ISO) => void; onEvent: (o: Occ) => void; onSpan: (from: ISO, to: ISO) => void }
 const LANE = 21; const HEAD = 36;
 
 /** First and last day the month sheet shows. */
@@ -18,7 +19,7 @@ export function monthBounds(anchor: ISO, weekStart: number) {
   return { from, weeks, to: add(from, weeks * 7 - 1) };
 }
 
-export function Month({ anchor, occ, slotOf, onDay, onEvent, onSpan }: Props) {
+export function Month({ anchor, todos, occ, slotOf, onDay, onEvent, onSpan }: Props) {
   const { weekStart, h24 } = useSettings(); const now = today(); const phase = usePhase(); const { holidays: hset } = useSettings(); const hols = useMemo(() => holidays(hset), [hset]);
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 1000, h: 600 });
@@ -63,7 +64,7 @@ export function Month({ anchor, occ, slotOf, onDay, onEvent, onSpan }: Props) {
             <div className="cal-week" key={row} style={{ gridTemplateRows: small ? `46px repeat(${max}, 7px) 1fr` : `${HEAD}px repeat(${max}, ${LANE}px) 1fr` }}>
               {Array.from({ length: 7 }, (_, i) => {
                 const d = add(row, i); if (!inYear(d)) return <div key={d} className="cal-cell void" style={{ gridColumn: i + 1 }} aria-hidden />;
-                const holiday = hols.get(d); const here = days.get(d) ?? []; const out = month(d) !== month(anchor);
+                const holiday = hols.get(d); const open = small ? 0 : todos.filter((t) => t.date === d && !t.done).length; const here = days.get(d) ?? []; const out = month(d) !== month(anchor);
                 const sel = lo && d >= lo && d <= hi!;
                 return (
                   <div key={d} data-day={d} style={{ gridColumn: i + 1 }} className={`cal-cell ${dow(d) === 0 || dow(d) === 6 ? 'end' : ''} ${out ? 'out' : ''} ${sel ? 'sel' : ''} ${small && d === picked ? 'picked' : ''}`}
@@ -71,7 +72,7 @@ export function Month({ anchor, occ, slotOf, onDay, onEvent, onSpan }: Props) {
                     <PhaseStrip p={phase(d)} />
                     <button type="button" data-num={d} className={`cal-num head num ${d === now ? 'today' : ''}`} aria-label={`${long(d)}, ${holiday ? `${holiday}, ` : ''}${here.length === 1 ? '1 event' : `${here.length} events`}`} aria-current={d === now ? 'date' : undefined}
                       aria-pressed={small ? d === picked : undefined} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); if (small) setPicked(d); else onDay(d); }}>{dom(d)}</button>
-                    {holiday && (small ? <i className="cal-hol-dot" /> : <span className="cal-hol" title={holiday}>{holiday}</span>)}
+                    {holiday && (small ? <i className="cal-hol-dot" /> : <span className="cal-hol" title={holiday}>{holiday}</span>)}{open > 0 && <span className="cal-todo">{open} to do</span>}
                     {small && <span className="cal-dots" aria-hidden>{here.filter((o) => o.end === o.date).slice(0, 3).map((o) => <i key={o.key} className={`dot s${slotOf(o.ev)}`} />)}</span>}
                   </div>
                 );
@@ -102,7 +103,7 @@ export function Month({ anchor, occ, slotOf, onDay, onEvent, onSpan }: Props) {
               <i className={`dot s${slotOf(o.ev)}`} /><span className="grow">{o.ev.title}</span><span className="quiet small num">{o.ev.start === undefined ? 'All day' : clock(o.ev.start, h24)}</span>
             </button></li>
           ))}</ul> : <p className="quiet">Nothing on this day.</p>}
-          <button type="button" className="btn" onClick={() => onSpan(picked, picked)}><PlusIcon weight="bold" aria-hidden />Add an event</button>
+          <button type="button" className="btn" onClick={() => onSpan(picked, picked)}><PlusIcon weight="bold" aria-hidden />Add event</button>
         </section>
       )}
     </div>

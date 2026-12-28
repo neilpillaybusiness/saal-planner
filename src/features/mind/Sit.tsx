@@ -1,30 +1,30 @@
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { add, today } from '@/lib/date';
+import { startOfWeek, today, weekIn } from '@/lib/date';
 import { go, href } from '@/lib/route';
 import { useLogs, useSettings } from '@/store/store';
 import { Block, Chip, PageHead, Seg, Stepper } from '@/ui/kit';
 import { loadBell, ring, saveBell, unlock } from './bell';
-import { NEEDS, patternOf, PATTERNS, type Need } from './sit.logic';
+import { NEEDS, patternOf, PATTERNS, sitLength, type Need } from './sit.logic';
 import { SitRun } from './SitRun';
 import './sit.css';
 
 function loadLast(): { pattern?: string; every?: number } { try { return JSON.parse(localStorage.getItem('saal.sit') ?? '{}'); } catch { return {}; } }
 
 export default function Sit({ autostart }: { autostart?: boolean }) {
-  const { targets } = useSettings(); const sits = useLogs('sit');
+  const { targets, weekStart } = useSettings(); const sits = useLogs('sit');
   const [pattern, setPattern] = useState(() => patternOf(loadLast().pattern ?? 'box').id);
-  const [mins, setMins] = useState(() => Math.min(30, Math.max(2, targets.sit)));
+  const [mins, setMins] = useState(() => sitLength(targets.sit));
   const [every, setEvery] = useState(() => loadLast().every ?? 5);
   const [bell, setBell] = useState(loadBell); const [need, setNeed] = useState<Need>();
   const [running, setRunning] = useState(!!autostart);
   useEffect(() => saveBell(bell), [bell]);
   useEffect(() => { try { localStorage.setItem('saal.sit', JSON.stringify({ pattern, every })); } catch { /* private window */ } }, [pattern, every]);
   const why = NEEDS.find((n) => n.id === need);
-  const week = Array.from({ length: 7 }, (_, i) => add(today(), -i)).reduce((n, d) => n + (sits.get(d)?.mins ?? 0), 0);
+  const week = weekIn(startOfWeek(today(), weekStart)).reduce((n, d) => n + (sits.get(d)?.mins ?? 0), 0);
   const start = () => { unlock(); setRunning(true); };
   return <div className="page">
-    <PageHead title="Sit" sub={`${week} minutes in the last 7 days.`}><a className="btn" href={href('journal')}><ArrowLeftIcon weight="bold" aria-hidden />Journal</a><a className="btn" href={href('journal', 'focus')}>Focus timer</a></PageHead>
+    <PageHead title="Sit" sub={`${week} minutes this week.`}><a className="btn" href={href('journal')}><ArrowLeftIcon weight="bold" aria-hidden />Journal</a><a className="btn" href={href('journal', 'focus')}>Focus</a></PageHead>
     <div className="cols two">
       <div>
         <Block title="What do you need?">

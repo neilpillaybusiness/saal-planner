@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import books from '../src/data/books.json';
 import shows from '../src/data/podcasts.json';
-import { dayMonth, finishDate, lowAreas, pickBooks, pickShows, safeUrl, usualPages, type Ask, type ShelfBook, type Show } from '../src/features/library/picks';
+import { finishDate, finishOn, lowAreas, pickBooks, pickShows, safeUrl, usualPages, type Ask, type ShelfBook, type Show } from '../src/features/library/picks';
 
 const all = books as ShelfBook[];
 const ask: Ask = { help: 'habits', mins: 20, level: 'easy', kind: 'either' };
@@ -11,7 +11,8 @@ describe('pace', () => {
     expect(finishDate(100, 10, 18, '2027-01-01')).toBe('2027-01-05');
     expect(finishDate(100, 100, 18, '2027-01-01')).toBeNull();
     expect(finishDate(100, 0, 0, '2027-01-01')).toBeNull();
-    expect(dayMonth('2027-03-03', '2027-01-01')).toBe('3 March');
+    expect(finishOn('2027-03-03')).toBe('on Wed 3 Mar');
+    expect(finishOn('2028-02-02')).toBe('after this year ends');
     expect(usualPages([{ pages: 10 }, {}, { pages: 20 }])).toBe(15);
   });
 });
@@ -20,7 +21,7 @@ describe('book picks', () => {
   it('gives 3 on topic with a reason and a finish date', () => {
     const p = pickBooks(all, ask, [], [], [], '2027-01-01');
     expect(p).toHaveLength(3);
-    for (const x of p) { expect(x.book.topic).toBe('habits'); expect(x.reason).toContain('habits'); expect(x.sum).toMatch(/you finish on \d+ \w+/); }
+    for (const x of p) { expect(x.book.topic).toBe('habits'); expect(x.reason).toContain('habits'); expect(x.sum).toMatch(/you finish on \w{3} \d+ \w{3}/); }
   });
   it('leaves out owned and skipped books', () => {
     const first = pickBooks(all, ask, [], [], [], '2027-01-01');

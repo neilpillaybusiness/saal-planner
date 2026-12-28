@@ -81,6 +81,12 @@ export function weekCount(h: Habit, checks: Checks, date: ISO): number {
 
 export const sortHabits = (list: Habit[]) => [...list].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 
+/** Where an arrow key lands on the board. Days after `now` hold nothing to focus, so it stops at the newest one. */
+export function stepCell(at: [number, number], by: [number, number], rows: number, dates: ISO[], now: ISO): [number, number] {
+  const past = dates.filter((d) => d <= now).length;
+  return [Math.min(rows - 1, Math.max(0, at[0] + by[0])), Math.max(0, Math.min(past - 1, at[1] + by[1]))];
+}
+
 /** New order values after moving one item up or down. */
 export function moved<T extends { id: string }>(list: T[], id: string, by: number): T[] {
   const i = list.findIndex((x) => x.id === id); const j = i + by;

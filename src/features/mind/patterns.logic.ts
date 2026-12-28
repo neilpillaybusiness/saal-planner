@@ -1,8 +1,8 @@
-import { add, dow, type ISO } from '@/lib/date';
+import { add, clock, dow, type ISO } from '@/lib/date';
 import type { Check, Habit, Log, LogKinds, Workout } from '@/store/schema';
 
 export interface Day { date: ISO; mood?: number; energy?: number; tags: string[]; sleep?: number; steps?: number; water?: number; read: number; sat: number; screen?: number; lateCaffeine?: boolean; workedOut: boolean; done: Set<string> }
-export interface Input { logs: Log[]; checks: Check[]; workouts: Workout[]; habits: Habit[]; today: ISO; stepTarget: number; screenLimit: number }
+export interface Input { logs: Log[]; checks: Check[]; workouts: Workout[]; habits: Habit[]; today: ISO; stepTarget: number; screenLimit: number; h24?: boolean }
 
 export const sleepHours = (s: { bed: number; wake: number }) => (((s.wake - s.bed) % 1440) + 1440) % 1440 / 60;
 
@@ -34,13 +34,14 @@ export const OUTCOMES: Record<Outcome, { name: string; unit: string; min: number
 export interface Factor { id: string; name: string; yes: string; no: string; /** short row labels */ a: string; b: string; of: (d: Day) => boolean | undefined; skipHabit?: string }
 
 export function factors(input: Input, all: Map<ISO, Day>): Factor[] {
+  const late = clock(14 * 60, input.h24);
   const f: Factor[] = [
     { id: 'sleep', name: 'Sleep of 7 hours or more', yes: 'after 7+ hours of sleep', no: 'after shorter nights', a: '7h+', b: 'Under 7h', of: (d) => (d.sleep === undefined ? undefined : d.sleep >= 7) },
     { id: 'moved', name: 'Moving', yes: 'when you moved', no: 'without a workout or your step target', a: 'Moved', b: 'Did not', of: (d) => d.workedOut || (d.steps ?? 0) >= input.stepTarget },
     { id: 'read', name: 'Reading', yes: 'when you read', no: 'without reading', a: 'Read', b: 'Did not', of: (d) => d.read > 0 },
     { id: 'sat', name: 'Sitting', yes: 'when you sat', no: 'without a sit', a: 'Sat', b: 'Did not', of: (d) => d.sat > 0 },
     { id: 'screen', name: 'Screen time', yes: 'with more screen time than your limit', no: 'within your screen limit', a: 'Over limit', b: 'Within', of: (d) => (d.screen === undefined ? undefined : d.screen > input.screenLimit) },
-    { id: 'caffeine', name: 'Caffeine after 2pm', yes: 'with caffeine after 2pm', no: 'without late caffeine', a: 'After 2pm', b: 'None late', of: (d) => d.lateCaffeine },
+    { id: 'caffeine', name: `Caffeine after ${late}`, yes: `with caffeine after ${late}`, no: 'without late caffeine', a: `After ${late}`, b: 'None late', of: (d) => d.lateCaffeine },
     { id: 'weekend', name: 'Weekends', yes: 'at the weekend', no: 'on weekdays', a: 'Weekend', b: 'Weekday', of: (d) => dow(d.date) === 0 || dow(d.date) === 6 },
   ];
   for (const h of input.habits.filter((x) => !x.archived)) f.push({
@@ -81,6 +82,7 @@ export function analyse(input: Input): { findings: Finding[]; waiting: Waiting[]
   const findings: Finding[] = []; const waiting: Waiting[] = []; let compared = 0;
   for (const factor of factors(input, all)) {
     for (const outcome of Object.keys(OUTCOMES) as Outcome[]) {
+      if (outcome === 'habits' && !input.habits.length) continue;
       const yes: number[] = []; const no: number[] = [];
       for (const d of past) {
         const g = factor.of(d); const v = g === undefined ? undefined : value(outcome, d, all, input.today, factor.skipHabit);

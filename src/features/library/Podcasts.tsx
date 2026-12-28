@@ -38,7 +38,7 @@ export function Podcasts() {
       <Field label="Topic"><select className="input" value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">Any topic</option>{TOPICS.filter((t) => Array.isArray(shows) && shows.some((s) => s.topic === t)).map((t) => <option key={t} value={t}>{topicName(t)}</option>)}</select></Field>
       {shows === 'error' ? <Blank>The show list did not load. Reload to try again.</Blank> : <ul className="lines">{suggest.map((s) => <li key={s.show} className="lib-show">
         <div className="grow"><b>{s.show}</b><p className="quiet small">{s.host}, {topicName(s.topic)}, about {s.mins} min</p><p className="small">{s.why}</p></div>
-        <button type="button" className="btn" onClick={() => queueShow(s)}>Queue<span className="sr"> {s.show}</span></button></li>)}</ul>}
+        <button type="button" className="btn" onClick={() => queueShow(s)}>Add to queue<span className="sr"> {s.show}</span></button></li>)}</ul>}
     </Block>
     {edit && <PodSheet pod={edit === 'new' ? undefined : edit} onClose={() => setEdit(undefined)} />}
   </div>;
@@ -56,7 +56,7 @@ function PodSheet({ pod, onClose }: { pod?: Pod; onClose: () => void }) {
   };
   return <Sheet title={pod ? 'Episode' : 'Add an episode'} onClose={onClose} onSubmit={save} foot={<>
     {pod ? <button type="button" className="btn danger" onClick={() => { act(`Deleted ${pod.title}`, () => del('pods', pod.id)); onClose(); }}>Delete</button> : <button type="button" className="btn" onClick={onClose}>Cancel</button>}
-    <button type="submit" className="btn main">Save</button>
+    <button type="submit" className="btn main">{pod ? 'Save' : 'Add episode'}</button>
   </>}>
     <Field label="Episode or show name" hint={tried && !f.title?.trim() ? <b role="alert">Give it a name.</b> : undefined}><input className="input" value={f.title ?? ''} autoFocus={!pod} onChange={(e) => set({ title: e.target.value })} /></Field>
     <Field label="Show"><input className="input" value={f.show ?? ''} onChange={(e) => set({ show: e.target.value })} /></Field>

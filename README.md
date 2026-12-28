@@ -2,7 +2,7 @@
 
 A free planner for 2027, and only 2027, that you run yourself. It works in the browser on a phone or a computer, works offline, and has no AI, ads or tracking.
 
-It starts by asking you a few questions: your name, what the year is about, your goals, your day, what you want to track. A script then sets up the whole planner from your answers: goals with steps, habits, time in your calendar, daily targets with their sums, budgets, a mind map, and only the pages you need. You see the full list first and can untick anything.
+Before 1 January you can set it up and plan; logging opens with the year. It starts by asking you a few questions: your name, what the year is about, your goals, your day, what you want to track. A script then sets up the whole planner from your answers: goals with steps, habits, time in your calendar, daily targets with their sums, budgets, a mind map, and only the pages you need. You see the full list first and can untick anything.
 
 ## Start it
 

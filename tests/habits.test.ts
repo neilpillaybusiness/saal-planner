@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkMap, isDue, lastDue, moved, rate, recentRun } from '../src/features/habits/habits.logic';
+import { checkMap, isDue, lastDue, moved, rate, recentRun, stepCell } from '../src/features/habits/habits.logic';
 import type { Check, Habit } from '../src/store/schema';
 
 const h = (p: Partial<Habit> = {}): Habit => ({ id: 'a', u: 0, name: 'Walk', days: [], area: 'body', slot: 1, order: 0, since: '2027-01-01', ...p });
@@ -54,5 +54,13 @@ describe('moved', () => {
     expect(moved(l, 'b', -1).map((x) => x.id)).toEqual(['b', 'a']);
     expect(moved(l, 'a', -1)).toBe(l);
     expect(l[0].id).toBe('a');
+  });
+});
+
+describe('stepCell', () => {
+  it('stops at the newest day that can hold a sticker', () => {
+    const dates = ['2027-01-01', '2027-01-02', '2027-01-03'];
+    expect(stepCell([0, 0], [0, 1], 2, dates, '2027-01-01')).toEqual([0, 0]);
+    expect(stepCell([0, 0], [1, 1], 2, dates, '2027-01-02')).toEqual([1, 1]);
   });
 });

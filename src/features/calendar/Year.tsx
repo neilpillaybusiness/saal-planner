@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { add, DAYS, daysInMonth, diff, dom, dow, isISO, long, make, mon3, MONTHS, month, short, today, year as yearOf, type ISO } from '@/lib/date';
+import { addMonths, phase, add, DAYS, daysInMonth, diff, dom, dow, isISO, long, make, mon3, MONTHS, month, short, today, year as yearOf, type ISO } from '@/lib/date';
 import { holidays } from '@/data/holidays';
 import { useMoney } from '@/lib/money';
 import { href } from '@/lib/route';
+import { isOn } from '@/lib/sections';
 import { byDay, occurrences } from '@/lib/recur';
 import type { Event } from '@/store/schema';
 import { useAll, useSettings } from '@/store/store';
@@ -12,6 +13,7 @@ import './year.css';
 
 interface Props { year: number; hidden: Set<string>; onOpen: (iso: ISO) => void; onEvent: (e: Event, date: ISO) => void; onSpan: (from: ISO, to: ISO) => void }
 const MAX_LANES = 3;
+const LENS_SECTION: Record<string, string> = { mood: 'patterns', sleep: 'body', move: 'body', steps: 'body', water: 'body', read: 'library', spent: 'money', journal: 'journal' };
 
 /**
  * The linear year. Every day of the year on one sheet, weekdays lined up so weekends form bands.
@@ -28,7 +30,7 @@ export function Year({ year: y, hidden, onOpen, onEvent, onSpan }: Props) {
   const slotOf = useMemo(() => new Map(cats.map((c) => [c.id, c.slot])), [cats]);
   const occ = useMemo(() => occurrences(events.filter((e) => !hidden.has(e.cat) && e.repeat?.freq !== 'day' && e.repeat?.freq !== 'week'), make(y, 1, 1), make(y, 12, 31)), [events, hidden, y]);
   const singles = useMemo(() => byDay(occ.filter((o) => o.end === o.date), make(y, 1, 1), make(y, 12, 31)), [occ, y]);
-  const all = useMemo(() => lenses({ logs, habits, checks, workouts, tx, water: s.targets.water, sleep: s.targets.sleep, steps: s.targets.steps, money }), [logs, habits, checks, workouts, tx, s.targets, money]);
+  const all = useMemo(() => lenses({ logs, habits, checks, workouts, tx, water: s.targets.water, sleep: s.targets.sleep, steps: s.targets.steps, money }).filter((l) => isOn(s, l.id.startsWith('h:') ? 'habits' : LENS_SECTION[l.id] ?? 'calendar')), [s, logs, habits, checks, workouts, tx, s.targets, money]);
   const L = all.find((l) => l.id === lens);
   const offset = (m: number) => (align === 'week' ? (dow(make(y, m, 1)) - s.weekStart + 7) % 7 : 0); const cells = align === 'week' ? 37 : 31;
   const months = useMemo(() => Array.from({ length: 12 }, (_, i) => {
@@ -42,7 +44,7 @@ export function Year({ year: y, hidden, onOpen, onEvent, onSpan }: Props) {
   const lo = drag && (drag.a < drag.b ? drag.a : drag.b); const hi = drag && (drag.a < drag.b ? drag.b : drag.a);
   const move = (n: number) => { const d = add(focus, n); if (yearOf(d) !== y) return; setFocus(d); requestAnimationFrame(() => wrap.current?.querySelector<HTMLElement>(`[data-d='${d}']`)?.focus()); };
   const say = (d: ISO) => { const plans = (singles.get(d) ?? []).map((o) => o.ev.title).concat(months[month(d) - 1].spans.filter((x) => x.o.date <= d && x.o.end >= d).map((x) => x.o.ev.title)); return [long(d), hols.get(d), L?.day(d)?.say, ...plans].filter(Boolean).join(', '); };
-  const shown = peek ?? focus; const left = yearOf(now) === y ? diff(make(y, 12, 31), now) : null;
+  const shown = peek ?? focus; const usual = useMemo(() => occurrences(events.filter((e) => !hidden.has(e.cat) && (e.repeat?.freq === 'day' || e.repeat?.freq === 'week')), shown, shown).length, [events, hidden, shown]); const left = yearOf(now) === y ? diff(make(y, 12, 31), now) : null;
   const pos = (col: number, row: number, span = 1): CSSProperties => (tall ? { gridColumn: row, gridRow: `${col} / span ${span}` } : { gridColumn: `${col} / span ${span}`, gridRow: row });
 
   return (
@@ -52,13 +54,13 @@ export function Year({ year: y, hidden, onOpen, onEvent, onSpan }: Props) {
           <select className="input" value={lens} onChange={(e) => setLens(e.target.value)}><option value="plans">Plans</option><optgroup label="What you tracked">{all.filter((l) => !l.id.startsWith('h:')).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</optgroup>{habits.length > 0 && <optgroup label="Habits">{all.filter((l) => l.id.startsWith('h:')).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</optgroup>}</select></label>
         {!tall && <Seg label="Line up" value={align} onChange={setAlign} options={[{ v: 'week', label: 'Weekdays', title: 'Line up weekdays' }, { v: 'date', label: 'Dates', title: 'Line up dates' }]} />}
         {L && <div className={`yr-key s${L.slot}`}><span>{L.low}</span>{[0.2, 0.4, 0.6, 0.8, 1].map((t) => <i key={t} style={{ '--t': t } as CSSProperties} />)}<span>{L.high}</span></div>}
-        {left !== null && !tall && <p className="yr-left num"><b className="head">{left}</b> days left</p>}
+        {left !== null && !tall && <p className="yr-left num"><b className="head">{phase() === 'before' ? 365 : left}</b> {phase() === 'before' ? 'days ahead' : 'days left'}</p>}
       </div>
       <div className="yr-sheet" style={{ '--cells': cells } as CSSProperties} role="group" aria-label={`${y}, every day. Arrow keys move between days.`}
         onPointerDown={(e) => { if (e.pointerType === 'touch' || e.button) return; const d = at(e); if (d && !(e.target as HTMLElement).closest('.yr-tape')) setDrag({ a: d, b: d }); }}
         onPointerMove={(e) => { const d = at(e); if (e.pointerType !== 'touch') setPeek(d); if (drag && d && d !== drag.b) setDrag({ ...drag, b: d }); }}
         onPointerUp={() => { if (drag && drag.a !== drag.b) onSpan(lo!, hi!); setDrag(null); }} onPointerLeave={() => { setPeek(null); setDrag(null); }}
-        onKeyDown={(e) => { const [day, wk] = tall ? ['ArrowDown', 'ArrowRight'] : ['ArrowRight', 'ArrowDown']; const [dayB, wkB] = tall ? ['ArrowUp', 'ArrowLeft'] : ['ArrowLeft', 'ArrowUp']; const n = { [day]: 1, [dayB]: -1, [wk]: 28, [wkB]: -28 }[e.key]; if (n) { e.preventDefault(); move(n); } }}>
+        onKeyDown={(e) => { const [day, wk] = tall ? ['ArrowDown', 'ArrowRight'] : ['ArrowRight', 'ArrowDown']; const [dayB, wkB] = tall ? ['ArrowUp', 'ArrowLeft'] : ['ArrowLeft', 'ArrowUp']; const n = { [day]: 1, [dayB]: -1, [wk]: diff(addMonths(focus, 1), focus), [wkB]: diff(addMonths(focus, -1), focus) }[e.key]; if (n) { e.preventDefault(); move(n); } }}>
         <div className="yr-corner num">{y}</div>
         {Array.from({ length: cells }, (_, i) => { const d = (i + s.weekStart) % 7; return <div key={i} aria-hidden className={`yr-wd ${align === 'week' && (d === 0 || d === 6) ? 'end' : ''}`} style={pos(i + 2, 1)}>{align === 'week' ? DAYS[d][0] : i + 1}</div>; })}
         {months.map(({ m, n, a, spans }) => { const off = offset(m); const more = spans.filter((x) => x.lane >= MAX_LANES).length; return [
@@ -73,7 +75,7 @@ export function Year({ year: y, hidden, onOpen, onEvent, onSpan }: Props) {
           more > 0 && !L ? <span key={`more${m}`} className="sr">{more} more in {MONTHS[m - 1]}</span> : null,
         ]; })}
       </div>
-      <p className="yr-peek" aria-live="off">{drag && lo !== hi ? <><b>{short(lo!)} to {short(hi!)}</b>, {diff(hi!, lo!) + 1} days. Let go to add a plan.</> : <><b>{short(shown)}</b>{say(shown).split(', ').slice(1).map((t, i) => <span key={i}>{t}</span>)}{say(shown).split(', ').length === 1 && <span className="quiet">{tall ? 'Tap a day to open it.' : 'Nothing marked. Drag across days to add a trip or a deadline.'}</span>}</>}</p>
+      <p className="yr-peek" aria-live="off">{drag && lo !== hi ? <><b>{short(lo!)} to {short(hi!)}</b>, {diff(hi!, lo!) + 1} days. Let go to add a plan.</> : <><b>{short(shown)}</b>{say(shown).split(', ').slice(1).map((t, i) => <span key={i}>{t}</span>)}{usual > 0 && <span>{usual} from your usual week</span>}{say(shown).split(', ').length === 1 && !usual && <span className="quiet">{tall ? 'Tap a day to open it.' : 'Nothing marked. Drag across days to add a trip or a deadline.'}</span>}</>}</p>
     </div>
   );
 }

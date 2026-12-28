@@ -2,7 +2,7 @@ import { PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { today, year } from '@/lib/date';
 import { go, useRoute } from '@/lib/route';
-import { useAll, useLogs } from '@/store/store';
+import { setSettings, useSettings, useAll, useLogs } from '@/store/store';
 import { Blank, Block, Field, Num, PageHead, Ring, Seg } from '@/ui/kit';
 import { BookSheet } from './BookSheet';
 import { Picker } from './Picker';
@@ -11,17 +11,16 @@ import { ReadWidget } from './ReadWidget';
 import { Shelves } from './Shelf';
 import './library.css';
 
-const loadGoal = () => { try { return Number(localStorage.getItem('saal.bookGoal')) || 12; } catch { return 12; } };
 
 export default function Library() {
   const [, tab] = useRoute(); const pods = tab === 'podcasts';
   const books = useAll('books'); const reads = useLogs('read');
   const [sheet, setSheet] = useState<string>(); const [view, setView] = useState<'shelf' | 'list'>('shelf');
-  const [goal, setGoal] = useState<number | undefined>(loadGoal);
+  const goal = useSettings().books ?? (Number(localStorage.getItem('saal.bookGoal')) || 12); // the second place is where it was kept at first
   const y = year(today());
   const finished = books.filter((b) => b.status === 'done' && b.finished && year(b.finished) === y).length;
   const mins = [...reads].filter(([d]) => year(d) === y).reduce((n, [, v]) => n + (v.mins ?? 0), 0);
-  const saveGoal = (n: number | undefined) => { setGoal(n); try { if (n) localStorage.setItem('saal.bookGoal', String(n)); } catch { /* private window */ } };
+  const saveGoal = (n: number | undefined) => setSettings({ books: n });
   return <div className="page">
     <PageHead title="Library" sub={pods ? 'What is queued, and what you took from it.' : 'Your books, your pace, and what to read next.'}>
       <Seg label="Section" value={pods ? 'podcasts' : 'books'} onChange={(v) => go('library', v)} options={[{ v: 'books', label: 'Books' }, { v: 'podcasts', label: 'Podcasts' }]} />
