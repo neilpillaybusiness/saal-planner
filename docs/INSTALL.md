@@ -19,7 +19,7 @@ Then: [put it on your phone](#put-it-on-your-phone) · [change the password](#ch
 
 ## A. Vercel (recommended)
 
-🎬 **[Watch this way in 69 seconds](https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.mp4)**, then follow the steps below.
+🎬 **[Watch this way in 69 seconds](https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.webp)**, then follow the steps below.
 
 **You need:** an email address, and a password you make up for the planner.
 
