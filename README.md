@@ -58,7 +58,7 @@ These are real screens, showing the sample year that comes with the planner.
     <td width="50%" valign="top"><img src="docs/images/patterns.webp" alt="What moves together"><br><b>Patterns</b><br>What goes with a good day, from your own numbers.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/mind-maps.webp" alt="Two mind maps"><br><b>Mind maps</b><br>Turn a branch into a to-do or a goal.</td>
+    <td width="50%" valign="top"><img src="docs/images/mind-maps.webp" alt="A mind map with coloured branches, ticks and a line joining two ideas"><br><b>Mind maps</b><br>Four views, notes, links, ticks, and lines between ideas.</td>
     <td width="50%" valign="top"><img src="docs/images/journal.webp" alt="A journal page"><br><b>Journal</b><br>Morning and evening questions, mood and energy.</td>
   </tr>
   <tr>
@@ -90,7 +90,7 @@ These are real screens, showing the sample year that comes with the planner.
 - **Other calendars:** import a file, or follow a calendar by its link.
 - **Goals** with steps and pace, ready-made goals to start from, a wheel of life and a weekly review.
 - **Habits** with a tiny version for hard days, and skips that do not count against you.
-- **Mind maps** that turn into to-dos and goals.
+- **Mind maps** you can drag, type or write as a list, with notes, links and connections. Ideas become to-dos and goals, and share their ticks.
 
 **You**
 - **Sleep, water, meals, caffeine, steps, weight, workouts and sets.** Calories are optional.
@@ -112,6 +112,7 @@ These are real screens, showing the sample year that comes with the planner.
 - **Updates from inside the planner:** check, press Update now, reload.
 - **Backups** in one file, by hand or every 15 days, and Undo nearly everywhere.
 - **AI only if you want it**, with your own key for Claude, Gemini, ChatGPT, or another company. It picks a good model and keeps it current. It suggests, and you press Add.
+- **An Ask AI button on every page**, once you have connected a key. Type or speak: it reads that page, answers, and offers the changes for you to apply.
 
 ## Install
 
@@ -165,6 +166,10 @@ This is done with rules on your own device, with no AI. If you connected one, a 
 
 ## The assistant, if you want one
 
+<img src="docs/images/ask-ai.webp" alt="The Ask AI panel beside the Today page, showing two changes ready to apply">
+
+<p align="center"><i>Ask AI, on any page. Nothing changes until you press Apply.</i></p>
+
 Setup asks whether you want an AI to help. Say not now and you get the whole planner without it. Or paste your own API key from [Claude](https://platform.claude.com/settings/keys), [Gemini](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys). Under **Other** there is OpenRouter, Groq, Grok, Mistral, DeepSeek, and a box for the address of any AI that is “OpenAI compatible”. A key is separate from a subscription, and the company bills you for what you use. There is a daily limit you can change, 60 requests to start with.
 
 It can suggest goals during setup, plan a month or the whole year, turn a rough idea into a goal with dated steps, and find time in your week. It works in one order: questions, preview, your choice.
@@ -175,7 +180,8 @@ It can suggest goals during setup, plan a month or the whole year, turn a rough 
 - **It does not do calories, weight, fasting, medicine or investments.**
 - **It chooses the model for you:** a current one in the middle of the range, neither the cheapest nor the dearest. It tests that the model answers before using it, looks for a better one once a day, and you can always choose your own. Prices come from the public list at openrouter.ai, which is told nothing about you.
 - **The key stays in that one browser.** It is not in backups. Your browser talks straight to the company you chose. Where that company does not allow it, and for an address you add yourself, your own server passes the request on and keeps nothing.
-- **It sees** your calendar, to-dos, goals, habits, month lines and what you said about your time. You can turn the first four off. **It never sees** your name, money, body logs, journal, notes or cycle. Events from calendars you subscribe to only show as “Busy”.
+- **Ask AI on a page sees that page and nothing else.** On pages with personal things, such as money, body, journal and notes, it asks before the first time. Your cycle log is never sent. Speech is turned into text by your browser, often with help from the company that makes it, and you read it before it is sent.
+- **The Assistant page sees** your calendar, to-dos, goals, habits, month lines and what you said about your time. You can turn the first four off. **It never sees** your name, money, body logs, journal, notes or cycle. Events from calendars you subscribe to only show as “Busy”.
 
 ## Your data
 

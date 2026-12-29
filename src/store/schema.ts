@@ -42,8 +42,9 @@ export interface Step { id: string; text: string; done?: 1; due?: ISO }
 export interface Goal extends Base { title: string; area: Area; why?: string; year: number; /** when it was set, for the pace line */ since?: ISO; due?: ISO; steps: Step[]; /** optional number to move */ metric?: { unit: string; from: number; to: number; now: number }; done?: 1; order: number }
 /** Life wheel reading, id = date */
 export interface Wheel extends Base { date: ISO; scores: Record<Area, number> }
-export interface MapNode { id: string; text: string; kids: MapNode[]; slot?: Slot; shut?: 1; done?: 1 }
-export interface MindMap extends Base { title: string; root: MapNode; layout: 'radial' | 'tree'; order: number }
+export interface MapLink { id: string; a: string; b: string; text?: string }
+export interface MapNode { id: string; text: string; kids: MapNode[]; slot?: Slot; shut?: 1; done?: 1; /** one emoji */ icon?: string; note?: string; url?: string; /** the to-do or goal it became; ticking either ticks both */ task?: string; goal?: string; /** on the centre only: lines between ideas on different branches. Kept here so undo covers them */ links?: MapLink[] }
+export interface MindMap extends Base { title: string; root: MapNode; /** both sides, one side, columns, or a plain list */ layout: 'radial' | 'tree' | 'columns' | 'list'; order: number }
 export interface Note extends Base { title: string; body: string; pinned?: 1; made: number }
 export interface Book extends Base { title: string; author?: string; status: 'want' | 'reading' | 'done' | 'left'; pages?: number; page?: number; rating?: number; note?: string; finished?: ISO; topic?: string }
 export interface Pod extends Base { title: string; show?: string; url?: string; status: 'queue' | 'done'; note?: string; mins?: number; date?: ISO }

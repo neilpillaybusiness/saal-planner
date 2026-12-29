@@ -1,6 +1,6 @@
 {
   "name": "saal-planner",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --dir tests",
     "start": "node server/server.mjs",
-    "test:e2e": "npm run build && node tests/e2e-sync.mjs && node tests/e2e-accounts.mjs && node tests/e2e-setup.mjs && node tests/e2e-year.mjs && node tests/e2e-assistant.mjs && node tests/e2e-day.mjs && node tests/e2e-owner.mjs && node tests/e2e-motion.mjs",
-    "test:a11y": "node tests/a11y.mjs"
+    "test:e2e": "npm run build && node tests/e2e-sync.mjs && node tests/e2e-accounts.mjs && node tests/e2e-setup.mjs && node tests/e2e-year.mjs && node tests/e2e-assistant.mjs && node tests/e2e-day.mjs && node tests/e2e-owner.mjs && node tests/e2e-motion.mjs && node tests/e2e-ask.mjs",
+    "test:a11y": "node tests/a11y.mjs && node tests/a11y-ask.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",

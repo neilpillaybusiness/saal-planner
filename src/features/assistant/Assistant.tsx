@@ -1,4 +1,3 @@
-import { ArrowUpIcon, StopIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { aiName, usedToday, useAi } from '@/ai/config';
 import { answer, reset, retry, send, stop, useChat, YEAR_ASK, type Message } from '@/ai/session';
@@ -6,6 +5,7 @@ import { YEAR } from '@/brand';
 import { MONTHS, month, phase, today } from '@/lib/date';
 import { href } from '@/lib/route';
 import { Block, PageHead } from '@/ui/kit';
+import { Say } from '../ask/Say';
 import { Connection } from './Connect';
 import { Preview } from './Preview';
 import './assistant.css';
@@ -25,7 +25,7 @@ export default function Assistant() {
     <div className="as-log" role="log" aria-label="Conversation">{messages.map((x) => <div key={x.id} id={`as-${x.id}`} tabIndex={-1} className={`as-m as-${x.who}`}><One m={x} busy={busy} waiting={x === last} /></div>)}
       {busy && <p className="as-doing quiet">{doing}<i /><i /><i /></p>}
       {error && <div className="as-error" role="alert"><p>{error.text}</p><div className="row wrap"><button type="button" className="btn" onClick={() => void retry()}>Try again</button>{(error.kind === 'key' || error.kind === 'model' || error.kind === 'cap' || error.kind === 'limit') && <a className="btn" href={href('settings', 'assistant')}>Open settings</a>}</div></div>}<div ref={end} /></div>
-    <form className="as-box" onSubmit={(e) => { e.preventDefault(); if (text.trim() && !busy) go(text); }}><textarea ref={box} className="input" rows={1} maxLength={4000} aria-label="Message to the assistant" placeholder={messages.length ? 'Reply, or say what to change' : 'Add a goal: read twelve books'} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />{busy ? <button type="button" className="btn icon" aria-label="Stop" onClick={stop}><StopIcon size={18} weight="fill" /></button> : <button className="btn main icon" aria-label="Send" disabled={!text.trim()}><ArrowUpIcon size={18} weight="bold" /></button>}</form>
+    <div className="as-dock"><Say box={box} label="Message to the assistant" hint={messages.length ? 'Reply, or say what to change' : 'Add a goal: read twelve books'} busy={busy} value={text} onChange={setText} onSend={go} onStop={stop} /></div>
     <p className="as-meta quiet tiny">{name.includes(aiName(config)) ? name : `${aiName(config)}, ${name}`}. {used.n} of {config.cap} requests today. It can be wrong, so read the preview. <a href={href('settings', 'assistant')}>Settings</a></p></div>;
 }
 function One({ m, busy, waiting }: { m: Message; busy: boolean; waiting: boolean }) {

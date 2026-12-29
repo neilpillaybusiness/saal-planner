@@ -15,6 +15,7 @@ import { Sheet, ToastHost } from './ui/kit';
 import { exitRef, settleCards, swap, useThumb } from './ui/motion';
 import './styles/shell.css';
 
+const Ask = lazy(() => import('./features/ask/Ask'));
 const Today = lazy(() => import('./features/today/Today'));
 const pages: Record<string, ReturnType<typeof lazy>> = {
   today: Today,
@@ -69,7 +70,7 @@ export default function App() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement; if (e.metaKey || e.ctrlKey || e.altKey ? !(e.key === 'k' && (e.metaKey || e.ctrlKey)) : /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || document.querySelector('dialog[open]')) return;
-      if (e.key === 'n' || e.key === 'k') { e.preventDefault(); setCapture(true); } else if (e.key === 't') go('today');
+      if (e.key === 'n' || e.key === 'k') { e.preventDefault(); setCapture(true); } else if (e.key === 'a') document.querySelector<HTMLButtonElement>('.ask-on')?.click(); else if (e.key === 't') go('today');
       else if (e.key === 'y' || e.key === 'm' || e.key === 'w') {
         const view = e.key === 'y' ? 'year' : e.key === 'm' ? 'month' : 'week';
         const calendar = document.querySelector('#main .cal-page');
@@ -107,6 +108,7 @@ export default function App() {
         <button type="button" onClick={() => setAll(true)} aria-expanded={all}><DotsThreeIcon size={20} weight="bold" aria-hidden /><span>More</span></button>
       </nav>
       {all && <Sheet title="Everything" onClose={() => setAll(false)}><div className="more-grid">{nav.filter((n) => !TABS.includes(n.id)).map((n) => link(n))}{link({ id: 'settings', name: 'Look and settings', icon: GearSixIcon })}</div><SyncBadge /></Sheet>}
+      {ai && <Suspense fallback={null}><Ask /></Suspense>}
       {capture && <Capture onClose={() => setCapture(false)} />}
       <ToastHost />
     </div>

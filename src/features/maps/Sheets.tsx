@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { today, year } from '@/lib/date';
-import { act, put, say, uid } from '@/store/store';
+import { put, say, uid } from '@/store/store';
 import { AREAS, type Area, type MapNode } from '@/store/schema';
 import { Field, Sheet } from '@/ui/kit';
 import { download, fileName, toPng, toSvg } from './exporting';
@@ -43,10 +43,10 @@ export function PasteSheet({ title, action, onDone, onClose }: { title: string; 
   );
 }
 
-export function GoalFromSheet({ node, onClose }: { node: MapNode; onClose: () => void }) {
+export function GoalFromSheet({ node, onAdd, onClose }: { node: MapNode; onAdd: (add: () => string) => void; onClose: () => void }) {
   const [area, setArea] = useState<Area>('growth');
   const add = () => {
-    act(`Added the goal “${node.text}”`, () => { put('goals', { title: node.text, area, year: year(today()), steps: node.kids.filter((k) => k.text).map((k) => ({ id: uid(), text: k.text, done: k.done })), order: Date.now() }); });
+    onAdd(() => put('goals', { title: node.text, area, year: year(today()), steps: node.kids.filter((k) => k.text).map((k) => ({ id: uid(), text: k.text, done: k.done })), order: Date.now() }));
     onClose();
   };
   return (

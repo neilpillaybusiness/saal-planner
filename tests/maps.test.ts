@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { neighbour } from '../src/features/maps/keys';
 import { layout, split, wrap, type Measure, type Placed } from '../src/features/maps/layout';
-import { addSibling, find, move, recolour, remove, shift } from '../src/features/maps/ops';
+import { addSibling, beside, connect, copy, find, foldTo, indent, liveLinks, move, outdent, progress, recolour, remove, reveal, setLink, shift } from '../src/features/maps/ops';
 import { fromOutline, toOutline } from '../src/features/maps/outline';
 import type { MapNode } from '../src/store/schema';
 
@@ -31,7 +31,7 @@ const overlaps = (nodes: Placed[]) => {
 };
 
 describe('layout', () => {
-  for (const mode of ['radial', 'tree'] as const) for (const n of [1, 2, 9, 64, 150]) {
+  for (const mode of ['radial', 'tree', 'columns'] as const) for (const n of [1, 2, 9, 64, 150]) {
     it(`${mode} with ${n} nodes never overlaps`, () => {
       const { nodes, bounds } = layout(big(n), mode, measure);
       expect(nodes).toHaveLength(n);
@@ -93,4 +93,16 @@ describe('outline', () => {
     expect(fromOutline('# T\n## H\n- x', id)!.kids[0].kids[0].text).toBe('x');
     expect(fromOutline('  \n', id)).toBeUndefined();
   });
+});
+
+describe('the new map', () => {
+  const T = () => node('r', 'r', [node('a', 'a', [node('a1', 'a1', [node('a11')]), node('a2')]), node('b', 'b', [node('b1')]), node('c')]);
+  const shape = (n: MapNode): string => n.id + (n.kids.length ? `(${n.kids.map(shape).join(' ')})` : '');
+  it('puts a branch before or after another, and never inside itself', () => { expect(shape(beside(T(), 'c', 'a', 'before'))).toBe('r(c a(a1(a11) a2) b(b1))'); expect(shape(beside(T(), 'a2', 'b1', 'after'))).toBe('r(a(a1(a11)) b(b1 a2) c)'); const t = T(); expect(beside(t, 'a', 'a11', 'before')).toBe(t); expect(beside(t, 'a', 'b', 'before')).toBe(t); expect(beside(t, 'r', 'a', 'after')).toBe(t); });
+  it('indents and outdents like any list', () => { expect(shape(indent(T(), 'b'))).toBe('r(a(a1(a11) a2 b(b1)) c)'); expect(shape(outdent(T(), 'a11'))).toBe('r(a(a1 a11 a2) b(b1) c)'); const t = T(); expect(indent(t, 'a')).toBe(t); expect(outdent(t, 'b')).toBe(t); });
+  it('folds to a level, and opens the way to what is searched for', () => { const f = foldTo(T(), 1); expect(layout(f, 'tree', measure).nodes.map((n) => n.id)).toEqual(['r', 'a', 'b', 'c']); expect(layout(reveal(f, 'a11'), 'tree', measure).nodes.map((n) => n.id)).toEqual(['r', 'a', 'a1', 'a11', 'a2', 'b', 'c']); });
+  it('joins two ideas once, forgets the line when an end goes, and keeps it in undo', () => { const l = connect(T(), 'a11', 'b1', 'x'); expect(liveLinks(l)).toHaveLength(1); expect(connect(l, 'b1', 'a11', 'y')).toBe(l); const t = T(); expect(connect(t, 'a', 'a1', 'z')).toBe(t); expect(connect(t, 'a', 'a', 'z')).toBe(t); expect(liveLinks(remove(l, 'b'))).toHaveLength(0); expect(liveLinks(setLink(l, 'x', { text: 'why' }))[0].text).toBe('why'); expect(liveLinks(setLink(l, 'x', null))).toHaveLength(0); });
+  it('counts what is ticked at the ends of the branches', () => { const t = T(); t.kids[0].kids[1].done = 1; expect(progress(t)).toEqual({ done: 1, all: 4 }); expect(progress(node('x'))).toBeUndefined(); });
+  it('copies with new ids and no ties to the first one', () => { const t = connect({ ...T(), kids: [{ ...node('a'), task: 'T1' }, node('b')] }, 'a', 'b', 'x'); const k = copy(t, id); expect(k.links).toBeUndefined(); expect(k.kids[0].task).toBeUndefined(); expect(k.kids[0].id).not.toBe('a'); });
+  it('moves through columns with the arrows', () => { const { nodes } = layout(T(), 'columns', measure); expect(neighbour(nodes, 'r', 'ArrowDown')).toBeTruthy(); expect(neighbour(nodes, 'a', 'ArrowDown')).toBe('a1'); expect(neighbour(nodes, 'a', 'ArrowUp')).toBe('r'); expect(neighbour(nodes, 'a', 'ArrowRight')).toBe('b'); expect(neighbour(nodes, 'b1', 'ArrowLeft')).toBe('a1'); });
 });

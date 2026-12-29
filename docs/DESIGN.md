@@ -31,9 +31,18 @@ The owner's reference is a dark planner with rounded cards, tall condensed headi
 - A guess says so in the accent and offers the other reading beside it.
 - The reader is scored on 408 sentences written by other models as twelve people (`tests/say`). The floors in `score.test.ts` only go up. New people score lower than those (the first blind tries were 68, 75 and 72 percent), so test changes on new people too: `node tests/personas-day.mjs`.
 
+## Mind maps
+
+- Three steps of importance, three shapes: the middle is lit, main branches are solid in their colour, everything further out is words on a coloured line. Do not put boxes round everything again.
+- A map opens on the whole map. The list view is the same map, and is the quickest way in on a phone.
+- Everything about one idea is in the details panel. The toolbar under the canvas holds only what is used every minute.
+- An idea that became a to-do or a goal shares its tick. Lines between branches live on the centre idea, so undo covers them.
+
 ## The assistant
 
-- It is optional. No screen, count or empty state may assume it is there, and no other page advertises it. The menu link appears only once a key is connected.
+- It is optional. No screen, count or empty state may assume it is there, and nothing advertises it. The menu link and the Ask AI button on each page appear only once a key is connected.
+- Ask AI belongs to the page it is on. `src/ai/pages.ts` says what it is shown there and `src/ai/edits.ts` lists every field it may change, with a check for each. A page with personal things asks before the first send. The cycle page has none. A new conversation starts on every page.
+- Speech goes into the box first and is sent by the person. Changes are previews, and only `apply()` in `src/ai/ask.ts` writes, as one step that Undo takes back.
 - The order never changes: questions, preview, the person presses Add. Only `confirm()` in `src/ai/session.ts` writes, and only a button calls it. Never add a tool that writes or deletes.
 - `src/ai/guard.ts` treats the model as a stranger. A new kind of item needs a check there and a test before it can be proposed.
 - A preview says "Not in your planner yet". A warning uses the accent, because it needs the person. Undo works like everywhere else.

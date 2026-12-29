@@ -17,7 +17,7 @@ export function useView(box: RefObject<HTMLDivElement | null>) {
     const el = box.current; if (!el) return;
     const r = el.getBoundingClientRect(); const W = r.width; const H = r.height - (Number(el.dataset.inset) || 0);
     if (W < 1 || H < 1) return;
-    const all = Math.min((W - 24) / b.w, (H - 24) / b.h, 1.4);
+    const all = Math.min((W - 48) / b.w, (H - 48) / b.h, 1.25);
     const k = clamp(anchor ? Math.max(all, 0.75) : all);
     const wide = b.w * k > W;
     setView({ k, x: wide && anchor ? 8 - b.x * k : (W - b.w * k) / 2 - b.x * k, y: b.h * k > H && anchor ? H / 2 : (H - b.h * k) / 2 - b.y * k });
