@@ -4,7 +4,18 @@
 
 > 📱💻 **Works on your phone, tablet and laptop, and syncs when you log in to the same account.**
 
-[**Install**](#install) · [**Watch how**](https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.webp) · [Screens](#a-look-inside) · [Features](#features) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
+[**Watch**](#watch) · [**Install**](#install) · [Screens](#a-look-inside) · [Features](#features) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
+
+## Watch
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/saal-2027.webp"><img src="docs/images/film-video.webp" alt="Watch what the planner does, 59 seconds"></a><br><b>What it does</b><br><a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/saal-2027.webp">Watch</a>, or <a href="https://github.com/neilpillaybusiness/saal-planner/raw/main/docs/saal-2027.mp4">download it with sound</a> (9.5 MB).</td>
+    <td width="50%" valign="top"><a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.webp"><img src="docs/images/install-video.webp" alt="Watch how to install the planner, 69 seconds"></a><br><b>How to install it</b><br><a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.webp">Watch</a>, or <a href="https://github.com/neilpillaybusiness/saal-planner/raw/main/docs/install.mp4">download it with sound</a> (6.4 MB).</td>
+  </tr>
+</table>
+
+<sub>Voice in the first video: elevenlabs.io</sub>
 
 <img src="docs/images/type-your-day.webp" alt="Typing a day in one sentence and seeing it sorted into calendar, money, sleep, water and to-dos">
 
@@ -103,9 +114,7 @@ These are real screens, showing the sample year that comes with the planner.
 
 ## Install
 
-<a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.webp"><img src="docs/images/install-video.webp" alt="Watch how to install the planner, 69 seconds"></a>
-
-<p align="center"><i><a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.webp">Watch how to install it</a>, from start to phone, in 69 seconds. Prefer a video file? <a href="https://github.com/neilpillaybusiness/saal-planner/raw/main/docs/install.mp4">Download it</a> (6.4 MB).</i></p>
+🎬 **[Watch how to install it](https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.webp)** in 69 seconds, from start to phone.
 
 No coding needed. Pick one way:
 
