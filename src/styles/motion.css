@@ -1,0 +1,112 @@
+:root {
+  --m-press: 120ms; --m-fast: 150ms; --m-step: 180ms; --m-move: 220ms;
+  --m-panel: 260ms; --m-special: 420ms; --m-open: 520ms;
+  --out: cubic-bezier(.2, .8, .2, 1); --m-in-out: cubic-bezier(.45, 0, .25, 1);
+  --stick: cubic-bezier(.3, 1.5, .5, 1);
+}
+
+/* Only the named surface moves. The bars and the toast are named too, or the page would be painted over them. */
+:root[data-vt] .shell-top { view-transition-name: planner-top; }
+:root[data-vt] .tabbar { view-transition-name: planner-tabs; }
+:root[data-vt] .toast:not([data-ghost]) { view-transition-name: planner-toast; }
+::view-transition-group(planner-top), ::view-transition-group(planner-tabs), ::view-transition-group(planner-toast),
+::view-transition-new(planner-top), ::view-transition-new(planner-tabs), ::view-transition-new(planner-toast) { animation: none; }
+::view-transition-old(planner-top), ::view-transition-old(planner-tabs), ::view-transition-old(planner-toast) { display: none; }
+:root[data-vt] { view-transition-name: none; }
+:root[data-vt='page'] #main { view-transition-name: planner-page; }
+:root:is([data-vt='next'], [data-vt='back'], [data-vt='fade']) [data-vt-scope] { view-transition-name: planner-local; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { pointer-events: none; }
+::view-transition-group(planner-page), ::view-transition-group(planner-local) { animation: none; }
+::view-transition-image-pair(planner-page), ::view-transition-image-pair(planner-local) { isolation: isolate; }
+::view-transition-old(planner-page), ::view-transition-new(planner-page),
+::view-transition-old(planner-local), ::view-transition-new(planner-local) {
+  object-fit: none; object-position: top left; mix-blend-mode: plus-lighter;
+}
+::view-transition-old(planner-page), ::view-transition-old(planner-local) { animation: m-fade-out 90ms var(--out) both; }
+::view-transition-new(planner-page), ::view-transition-new(planner-local) { animation: m-fade-in var(--m-step) var(--out) both; }
+:root[data-vt='next'] { --m-direction: 16px; }
+:root[data-vt='back'] { --m-direction: -16px; }
+:root:is([data-vt='next'], [data-vt='back'])::view-transition-old(planner-local) { animation: m-retreat var(--m-step) var(--out) both; }
+:root:is([data-vt='next'], [data-vt='back'])::view-transition-new(planner-local) { animation: m-advance var(--m-move) var(--out) both; }
+@keyframes m-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes m-advance { from { opacity: 0; translate: var(--m-direction) 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes m-retreat { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: calc(-1 * var(--m-direction)) 0; } }
+
+/* A visit marks the cards already present, not cards added later. */
+.block[data-settle] { animation: m-settle var(--m-step) var(--out); }
+@keyframes m-settle { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+.btn { transition: background-color var(--m-fast) var(--out), border-color var(--m-fast) var(--out), box-shadow var(--m-fast) var(--out), scale var(--m-press) var(--out); }
+.btn:not(:disabled):active { scale: .97; }
+.chip { transition: border-color var(--m-fast) var(--out), scale var(--m-press) var(--out); }
+.chip:not(:disabled):active { scale: .97; }
+
+/* The normal selected background is also the no-script and unmeasured state. */
+.seg, .pill { position: relative; }
+.seg[data-sliding] > :is(button, a),
+.pill[data-sliding] > a, .pill[data-sliding] > .pill-more > button {
+  background: transparent; color: var(--quiet); transition: none;
+}
+.seg[data-sliding] > :is(button, a):hover,
+.pill[data-sliding] > a:hover, .pill[data-sliding] > .pill-more > button:hover { color: var(--ink); }
+.seg > [data-thumb], .pill > [data-thumb] {
+  position: absolute; display: block; inset: 0 auto auto 0; z-index: 1; overflow: hidden;
+  padding: 0; margin: 0; min-height: 0; min-width: 0; border: 0; border-radius: 0;
+  background: var(--ink); color: var(--on-ink); pointer-events: none; transition: none;
+}
+[data-thumb], [data-thumb] * { pointer-events: none !important; }
+[data-thumb-face] {
+  position: absolute; align-items: center; justify-content: center; justify-items: center;
+  text-align: center; color: var(--on-ink); border: 0; background: none;
+}
+[data-motion-text] { display: contents; }
+[data-motion-text]::before { content: attr(data-motion-text); }
+.pill-menu { z-index: 2; transform-origin: top right; animation: m-pop var(--m-fast) var(--out); }
+@keyframes m-pop { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+[popover] {
+  transform-origin: var(--pop-origin, top center);
+  transition: opacity var(--m-press) var(--out), scale var(--m-press) var(--out),
+    display var(--m-press) allow-discrete, overlay var(--m-press) allow-discrete;
+}
+[popover]:not(:popover-open) { opacity: 0; scale: .96; }
+[popover]:popover-open { opacity: 1; scale: 1; transition-duration: var(--m-fast); }
+@starting-style { [popover]:popover-open { opacity: 0; scale: .96; } }
+
+dialog.sheet[open] { animation: m-drawer var(--m-panel) var(--out); }
+dialog.sheet[open]::backdrop { animation: m-fade-in var(--m-panel) var(--out); }
+@keyframes m-drawer { from { opacity: 0; translate: 32px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes m-sheet { from { opacity: 0; translate: 0 32px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 719px) { dialog.sheet[open] { animation-name: m-sheet; } }
+.motion-shade { position: fixed; inset: 0; z-index: 2147483646; background: rgb(0 0 0 / .6); }
+[data-dark=''] .motion-shade { background: rgb(30 20 14 / .36); }
+.toast { animation: m-toast var(--m-step) var(--out); }
+@keyframes m-toast { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+
+.bar > i { transform-origin: left center; transition: width var(--m-move) var(--m-in-out); }
+.ring > svg > circle:last-child { transition: stroke-dashoffset var(--m-move) var(--m-in-out); }
+
+/* A visual copy is never a second control or a source of CSS entrances. */
+[data-ghost], [data-ghost] *, [data-ghost]::before, [data-ghost]::after,
+[data-ghost] *::before, [data-ghost] *::after {
+  animation: none !important; transition: none !important; pointer-events: none !important;
+}
+[data-ghost] { user-select: none; }
+@media print { [data-ghost], [data-thumb] { display: none !important; } }
+
+:root[data-motion='calm'], :root[data-motion='calm'] *,
+:root[data-motion='calm'] *::before, :root[data-motion='calm'] *::after,
+:root[data-motion='calm'] dialog::backdrop {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+:root[data-motion='calm']::view-transition,
+:root[data-motion='calm']::view-transition-group(*),
+:root[data-motion='calm']::view-transition-image-pair(*),
+:root[data-motion='calm']::view-transition-old(*),
+:root[data-motion='calm']::view-transition-new(*) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, dialog::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  ::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*),
+  ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+}
