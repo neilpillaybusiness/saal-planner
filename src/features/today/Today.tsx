@@ -1,5 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon, LightningIcon, SlidersHorizontalIcon } from '@phosphor-icons/react';
-import { Fragment, lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react';
+import { enter, still } from '@/ui/motion';
 import { add, clampDay, day3, DAYS, daysToGo, FIRST, inYear, LAST, phase, dayOfYear, daysInYear, dom, dow, isISO, mon3, MONTHS, month, nowMin, relative, startOfWeek, today, year, type ISO } from '@/lib/date';
 import { byDay, occurrences } from '@/lib/recur';
 import { go, href, useRoute } from '@/lib/route';
@@ -32,6 +33,29 @@ const wide = window.matchMedia('(min-width: 1130px)'); const mid = window.matchM
 const useColumns = () => useSyncExternalStore((f) => { wide.addEventListener('change', f); mid.addEventListener('change', f); return () => { wide.removeEventListener('change', f); mid.removeEventListener('change', f); }; }, () => (wide.matches ? 3 : mid.matches ? 2 : 1));
 const TONES = ['fill', 'fill-2', 'fill-3'] as const;
 
+const completedDays = new Set<ISO>();
+
+/** A persisted receipt prevents an undo, reload or return visit from
+ * replaying the gesture. The in-memory guard also works without storage. */
+function claimCompletion(date: ISO) {
+  if (completedDays.has(date)) return false;
+  completedDays.add(date);
+  const key = `saal-motion-complete:${date}`;
+  try {
+    if (localStorage.getItem(key)) return false;
+    localStorage.setItem(key, '1');
+  } catch { /* The in-memory receipt still counts. */ }
+  return true;
+}
+
+type HeroValue = { id: string; v: number; of: number };
+type FinishAction = {
+  date: ISO;
+  rings: HeroValue[];
+  tasks: string[];
+  habits: string[];
+};
+
 export default function Today() {
   const route = useRoute(); const date = clampDay(route.find(isISO) ?? today()); const when = phase(); const isToday = date === today() && when !== 'before'; const s = useSettings(); const [edit, setEdit] = useState<{ e: Partial<Event>; d: ISO } | null>(null); const [arrange, setArrange] = useState(false); const [ask, setAsk] = useState(0);
   const sample = localStorage.getItem('saal-sample') !== null;
@@ -45,6 +69,61 @@ export default function Today() {
     { id: 'tasks', label: 'To do', v: doneT, of: mine.length, show: `${doneT} of ${mine.length} done` }, { id: 'habits', label: 'Habits', v: doneH, of: due.length, show: `${doneH} of ${due.length} done` },
     { id: 'water', label: 'Water', v: water?.ml ?? 0, of: s.targets.water, show: volumeOf(water?.ml ?? 0, s.targets.water, s.units) }, { id: 'move', label: 'Moved', v: moved, of: 30, show: moved ? `${moved} min` : 'not yet' },
   ].filter((c) => on.includes(c.id as BlockId) && c.of > 0).slice(0, 3); const whole = rings.length ? Math.round((rings.reduce((a, c) => a + Math.min(1, c.v / c.of), 0) / rings.length) * 100) : 0;
+  const finishMark = useRef<HTMLSpanElement>(null);
+  const action = useRef<FinishAction | null>(null);
+
+  // Only a local interaction on Today can arm the gesture. Bubble handlers
+  // run after the control's own synchronous store write, before React commits
+  // the batched render. Never keep an intent alive across an async operation.
+  const noteAction = (event: SyntheticEvent<HTMLDivElement>) => {
+    if (!isToday || date !== today() || !rings.some((r) => r.v < r.of)) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('.td-hero, .td-foot, .td-sample, [data-ghost]')) return;
+    if (event.type === 'pointermove' && !target.closest('.body-glass')) return;
+    if (event.type === 'keydown' && !target.closest('.body-glass')) return;
+    const intent: FinishAction = {
+      date,
+      rings: rings.map(({ id, v, of }) => ({ id, v, of })),
+      tasks: mine.filter((t) => !t.done).map((t) => t.id),
+      habits: due.filter((h) => ticks.get(h.id) !== 'done' && ticks.get(h.id) !== 'tiny').map((h) => h.id),
+    };
+    action.current = intent;
+    queueMicrotask(() => { if (action.current === intent) action.current = null; });
+  };
+
+  useLayoutEffect(() => {
+    const intent = action.current;
+    action.current = null;
+    if (!intent || !isToday || intent.date !== date || date !== today()) return;
+    if (!rings.length || !rings.every((r) => r.v >= r.of)) return;
+    const unfinished = intent.rings.filter((r) => r.v < r.of);
+    if (!unfinished.length) return;
+
+    // Closing a real task or habit is different from removing it, moving
+    // it, reducing a target or hiding a card. Never use the rounded percent.
+    const genuinelyFinished = unfinished.every((old) => {
+      const current = rings.find((r) => r.id === old.id);
+      if (old.id === 'tasks') {
+        return intent.tasks.length > 0 && intent.tasks.every((id) => tasks.some((t) => t.id === id && !!t.done));
+      }
+      if (old.id === 'habits') {
+        return !!current && intent.habits.length > 0 && intent.habits.every((id) => {
+          const state = ticks.get(id);
+          return state === 'done' || state === 'tiny';
+        });
+      }
+      return !!current && current.of === old.of && current.v > old.v && current.v >= old.of;
+    });
+    if (!genuinelyFinished || !finishMark.current || !claimCompletion(date) || still()) return;
+    enter(finishMark.current, [
+      { opacity: 0, scale: .9 },
+      { opacity: .8, scale: 1, offset: .48 },
+      { opacity: .8, scale: 1, offset: .72 },
+      { opacity: 0, scale: 1 },
+    ], 420);
+  });
+
   const lighter = () => {
     const load = (d: ISO) => occurrences(getAll('events'), d, d).length + getAll('tasks').filter((t) => t.date === d && !t.done).length; const r = lighten(getAll('tasks'), date, load);
     act(r.move.length ? `Kept ${r.keep.length}, moved ${r.move.length} to quieter days` : 'Today is already light. Habits now count in their tiny version', () => { r.move.forEach((m) => patch('tasks', m.task.id, { date: m.to, at: undefined })); setLog(date, 'light', { on: 1, moved: r.move.map((m) => m.task.id) }); });
@@ -59,13 +138,14 @@ export default function Today() {
   type Card = BlockId | 'sofar' | 'wait'; const most = useColumns(); const base: Card[] = rings.length > 1 && when !== 'before' ? [...rest.slice(0, 1), 'sofar', ...rest.slice(1)] : rest; const cards: Card[] = waiting.length ? [...base, 'wait'] : base; const n = Math.max(1, Math.min(most, cards.length)); const cols: Card[][] = Array.from({ length: n }, () => []); const tall = cols.map(() => 0);
   for (const c of cards) { const i = tall.indexOf(Math.min(...tall)); cols[i].push(c); tall[i] += c === 'sofar' || c === 'wait' ? 5 : HEIGHT[c]; }
   return (
-    <div className="page today">
+    <div className="page today" onClick={noteAction} onChange={noteAction} onSubmit={noteAction}
+      onKeyDown={noteAction} onPointerDown={noteAction} onPointerMove={noteAction}>
       {sample && <p className="td-sample"><span className="grow">This is a sample year. Nothing here is yours yet.</span><button type="button" className="btn main" onClick={() => go('welcome')}>Set up mine</button></p>}
       <DayBox date={date} />
       <div className={`td-grid top${top.length} ${when === 'before' ? 'early' : ''}`}>
         <section className="block lit td-hero" aria-label="Today">
           <div className="td-date"><div><p className="fig quiet">{DAYS[dow(date)]}</p><h1 className="td-big num">{mon3(month(date))} <b>{dom(date)}</b><span className="sr"> {MONTHS[month(date) - 1]} {year(date)}</span></h1></div>
-            {when === 'before' && date === FIRST ? <div className="td-togo"><b className="head num">{daysToGo()}</b><span className="quiet small">{daysToGo() === 1 ? 'day to go' : 'days to go'}</span></div> : rings.length > 0 && <Ring value={whole / 100} size={156} width={9} label={`${whole} percent of today done`}><b className="head num td-pc">{whole}<small>%</small></b><span className="quiet tiny">{isToday ? 'done today' : 'done'}</span></Ring>}</div>
+            {when === 'before' && date === FIRST ? <div className="td-togo"><b className="head num">{daysToGo()}</b><span className="quiet small">{daysToGo() === 1 ? 'day to go' : 'days to go'}</span></div> : rings.length > 0 && <Ring value={whole / 100} size={156} width={9} label={`${whole} percent of today done`}><b className="head num td-pc">{whole}<small>%</small><span className="td-finish" ref={finishMark} aria-hidden="true" /></b><span className="quiet tiny">{isToday ? 'done today' : 'done'}</span></Ring>}</div>
           <div className="td-say"><h2>{hello}</h2><p className="quiet">{when === 'before' && date === FIRST ? s.setup ? 'Setup is done. Look over your goals and first week, add the dates you know, and come back on 1 January.' : 'This is the first page. Add your goals and the dates you know now, and start ticking things off on 1 January.' : when === 'after' && isToday ? 'The year is over. Everything you wrote is here to look back on.' : isToday ? whatsNext({ occ, tasks, now: nowMin(), day: date, h24: s.h24 }).text : occ.length || mine.length ? `${occ.length} planned, ${mine.length} to do.` : 'Nothing planned.'}</p></div>
           <div className="row wrap td-help">{isToday ? <><button type="button" className="btn main" onClick={() => { setAsk(ask + 1); document.querySelector('.b-plan')?.firstElementChild?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}><LightningIcon weight="fill" aria-hidden />Plan my day</button><button type="button" className="btn" disabled={!!light} onClick={lighter}>{light ? 'A light day' : 'Make today lighter'}</button></> : when !== 'before' ? <button type="button" className="btn main" onClick={() => go('today')}>Back to today</button> : date !== FIRST ? <button type="button" className="btn" onClick={() => go('today', FIRST)}>Back to 1 January</button> : <>{isOn(s, 'goals') && <button type="button" className="btn main" onClick={() => go('goals')}>Look at my goals</button>}<button type="button" className="btn" onClick={() => go('calendar', 'year')}>See the whole year</button></>}</div>
           <MonthFocus key={month(date)} m={month(date)} label />

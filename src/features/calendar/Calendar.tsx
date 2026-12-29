@@ -1,8 +1,9 @@
 import { CaretLeftIcon, CaretRightIcon, PlusIcon, PrinterIcon, SlidersHorizontalIcon } from '@phosphor-icons/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { swap } from '@/ui/motion';
 import { phase, add, addMonths, clampDay, inYear, isISO, long, make, MONTHS, month, range, short, startOfWeek, today, year, type ISO } from '@/lib/date';
 import { occurrences, type Occ } from '@/lib/recur';
-import { go, useRoute } from '@/lib/route';
+import { go, goNow, useRoute } from '@/lib/route';
 import type { Event } from '@/store/schema';
 import { setSettings, useAll, useSettings } from '@/store/store';
 import { Seg } from '@/ui/kit';
@@ -50,9 +51,33 @@ export default function Calendar() {
     return from ? occurrences(visible, add(from, -1), to) : [];
   }, [visible, view, iso, s.weekStart]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const show = (v: View, d: ISO = iso) => go('calendar', v, d);
-  const next = (n: 1 | -1): ISO => (view === 'month' ? addMonths(make(year(iso), month(iso), 1), n) : view === 'list' ? clampDay(add(iso, 60 * n)) : view === 'week' ? add(startOfWeek(iso, s.weekStart), n > 0 ? 7 : -1) : add(iso, n * (view === 'three' ? 3 : 1)));
-  const can = (n: 1 | -1) => view !== 'year' && inYear(next(n)) && next(n) !== iso; const step = (n: 1 | -1) => can(n) && show(view, next(n));
+  // A transition's update callback may not have run when the next press
+  // arrives. Advance from the requested destination, not a stale render.
+  const cursor = useRef({ view, iso });
+  useLayoutEffect(() => { cursor.current = { view, iso }; }, [view, iso]);
+
+  const show = (v: View, d: ISO = cursor.current.iso) => {
+    const from = cursor.current;
+    const changedView = v !== from.view;
+    const kind = changedView ? 'fade' : d > from.iso ? 'next' : 'back';
+    const instant = document.documentElement.hasAttribute('data-vt') || (!changedView && d === from.iso);
+    swap(() => goNow('calendar', v, d), { kind, instant });
+    cursor.current = { view: v, iso: d };
+  };
+  const next = (n: 1 | -1, at: ISO = iso, mode: View = view): ISO => (
+    mode === 'month' ? addMonths(make(year(at), month(at), 1), n)
+      : mode === 'list' ? clampDay(add(at, 60 * n))
+      : mode === 'week' ? add(startOfWeek(at, s.weekStart), n > 0 ? 7 : -1)
+      : add(at, n * (mode === 'three' ? 3 : 1))
+  );
+  const can = (n: 1 | -1) => view !== 'year' && inYear(next(n)) && next(n) !== iso;
+  const step = (n: 1 | -1) => {
+    const current = cursor.current;
+    const destination = next(n, current.iso, current.view);
+    if (current.view !== 'year' && inYear(destination) && destination !== current.iso) {
+      show(current.view, destination);
+    }
+  };
   const title = view === 'year' ? String(year(iso)) : view === 'month' ? MONTHS[month(iso) - 1] : view === 'day' ? long(iso) : view === 'list' ? `From ${short(iso)}` : spanTitle(days[0], days[days.length - 1]);
   const unit = { year: 'year', month: 'month', week: 'week', three: '3 days', day: 'day', list: '60 days' }[view];
   const open = (o: Occ) => setSheet({ initial: o.ev, occDate: o.date });
@@ -66,7 +91,7 @@ export default function Calendar() {
         <h1>{title}</h1>
         {view !== 'year' && <div className="cal-nav no-print">
           <button type="button" className="btn icon" aria-label={`Previous ${unit}`} disabled={!can(-1)} onClick={() => step(-1)}><CaretLeftIcon weight="bold" /></button>
-          <button type="button" className="btn" onClick={() => show(view, today())}>{phase() === 'before' ? '1 Jan' : 'Today'}</button>
+          <button type="button" className="btn" onClick={() => show(cursor.current.view, today())}>{phase() === 'before' ? '1 Jan' : 'Today'}</button>
           <button type="button" className="btn icon" aria-label={`Next ${unit}`} disabled={!can(1)} onClick={() => step(1)}><CaretRightIcon weight="bold" /></button>
         </div>}
         {view === 'month' && <MonthFocus key={month(iso)} m={month(iso)} />}

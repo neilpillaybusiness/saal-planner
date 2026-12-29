@@ -6,6 +6,7 @@ import * as store from './store/store';
 import { startSync } from './store/sync';
 import './features/mind/focusStore'; // finishes a focus round that ended while the page was closed
 import './styles/motion.css';
+import './styles/motion-pages.css';
 
 if (import.meta.env.DEV) (window as unknown as { saal: typeof store }).saal = store; // for tools/shot.mjs
 void store.start().then(async () => {

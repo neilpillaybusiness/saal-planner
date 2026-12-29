@@ -1,5 +1,6 @@
 import { ArrowLeftIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { enter } from '@/ui/motion';
 import { Mark } from '@/App';
 import { YEAR } from '@/brand';
 import { hasSample, loadSample } from '@/data/sample';
@@ -59,7 +60,23 @@ export default function Setup() {
     { id: 'review', ask: a.name.trim() ? `Here is your ${y}, ${a.name.trim()}` : `Here is your ${y}`, help: `${result.items.length - result.items.filter((x) => off.has(x.id)).length} of ${result.items.length} things, worked out from your answers. Untick anything you do not want.`, body: <Review items={result.items} notes={result.notes} off={off} toggle={(id) => { const n = new Set(off); n.has(id) ? n.delete(id) : n.add(id); setOff(n); }} /> },
   ];
   const at = Math.min(i, steps.length - 1); const step = steps[at]; const last = at === steps.length - 1; const move = async (n: number) => { if (step.id === 'ai' && n > at && !(await ai.check())) return; setAskErr(''); if (step.id === 'dates') addLine(); setI(Math.max(0, Math.min(steps.length - 1, n))); window.scrollTo(0, 0); };
-  useEffect(() => { if (at) box.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }, [at]);
+  const previousQuestion = useRef({ at, id: step.id });
+  useLayoutEffect(() => {
+    const previous = previousQuestion.current;
+    previousQuestion.current = { at, id: step.id };
+    if (previous.id === step.id) return;
+    const question = box.current?.querySelector<HTMLFormElement>('.su-q');
+    if (!question) return;
+    // The new form is already the only live form. Focus never waits for
+    // motion, and the adjacent live summary is not part of the animation.
+    question.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    const forward = at > previous.at;
+    const animation = enter(question, [
+      { opacity: 0, translate: `${forward ? 16 : -16}px 0` },
+      { opacity: 1, translate: '0 0' },
+    ], forward ? 220 : 180);
+    return () => { animation?.cancel(); };
+  }, [at, step.id]);
   const finish = (withAi = false) => { const name = a.name.trim(); const full = { ...a, title: a.title.trim() || (name ? `${name}’s ${y}` : `My ${y}`) }; const r = buildSetup(full, now, (n) => fmt(n, s.currency), s.h24); applySetup(r, r.items.filter((x) => !off.has(x.id)), full); sessionStorage.removeItem(DRAFT); if (!withAi) return go('today'); reset(); void send(YEAR_ASK); go('assistant'); };
   const areas = a.areas.map((x) => areaOf(x).name);
   return (

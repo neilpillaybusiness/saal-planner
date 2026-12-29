@@ -61,3 +61,5 @@ const snapshot = () => current;
 export const useRoute = (): string[] => parts(useSyncExternalStore(subscribe, snapshot));
 export const href = (...p: (string | number)[]) => '#/' + p.map((x) => encodeURIComponent(String(x))).join('/');
 export const go = (...p: (string | number)[]) => { window.location.hash = href(...p).slice(1); };
+/** Like go, but the page has changed by the time it returns, so a transition can photograph the result. */
+export const goNow = (...p: (string | number)[]) => { if (href(...p) === window.location.hash) return; window.history.pushState(null, '', href(...p)); current = read(); for (const notify of [...listeners]) notify(); };

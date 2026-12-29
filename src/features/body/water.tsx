@@ -1,6 +1,7 @@
 import { MinusIcon } from '@phosphor-icons/react/dist/csr/Minus';
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus';
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { fillRef, still } from '@/ui/motion';
 import type { ISO } from '@/lib/date';
 import { setLog, useLog, useSettings } from '@/store/store';
 import { Num } from '@/ui/kit';
@@ -18,7 +19,9 @@ function Glass({ ml, onSet }: { ml: number; onSet: (ml: number) => void }) {
   const [held, setHeld] = useState<number | null>(null); const [wave, setWave] = useState(0); const last = useRef(ml);
   useEffect(() => {
     if (last.current === ml) return;
-    last.current = ml; setWave((n) => n + 1);
+    last.current = ml;
+    if (still()) { setWave(0); return; }
+    setWave((n) => n + 1);
     const t = setTimeout(() => setWave(0), 1800); return () => clearTimeout(t);
   }, [ml]);
   // A full glass is the target. Past it, the glass stays full and the number carries on.
@@ -37,7 +40,7 @@ function Glass({ ml, onSet }: { ml: number; onSet: (ml: number) => void }) {
     if (next !== undefined) { e.preventDefault(); e.key === 'End' ? onSet(target) : e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'PageUp' ? onSet(Math.round(next)) : clampSet(next); }
   };
   return (
-    <svg ref={svg} className={`body-glass ${wave ? 'waving' : ''}`} viewBox="0 0 112 160" role="slider" tabIndex={0} aria-label="Water level" aria-orientation="vertical"
+    <svg ref={svg} className={`body-glass ${wave ? 'waving' : ''}`} data-dragging={held !== null ? '' : undefined} viewBox="0 0 112 160" role="slider" tabIndex={0} aria-label="Water level" aria-orientation="vertical"
       aria-valuemin={0} aria-valuemax={Math.round(Math.max(target, ml))} aria-valuenow={Math.round(ml)} aria-valuetext={`${vol(ml, s.units)} of ${vol(target, s.units)}`}
       onKeyDown={keys} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setHeld(max); fromPointer(e, max); }} onPointerMove={(e) => { if (held) fromPointer(e, held); }} onPointerUp={() => setHeld(null)} onPointerCancel={() => setHeld(null)}>
       <defs>
@@ -46,7 +49,7 @@ function Glass({ ml, onSet }: { ml: number; onSet: (ml: number) => void }) {
       </defs>
       <path d={GLASS} className="body-glass-in" />
       <g clipPath={`url(#c${id})`}>
-        <g className="body-level" style={{ transform: `translateY(${ml > 0 ? y : 172}px)` }}>
+        <g ref={fillRef} className="body-level" style={{ '--water-y': `${ml > 0 ? y : 172}px` } as CSSProperties}>
           <g key={wave} className="body-wave"><path d={WAVE} fill={`url(#g${id})`} /></g>
         </g>
       </g>

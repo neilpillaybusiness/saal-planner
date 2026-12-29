@@ -58,6 +58,14 @@ export function enter(el: Element, keyframes: Frames, ms: number, easing = '--ou
   return play(el, keyframes, ms, easing);
 }
 
+/** Let the initial CSS transition acquire its duration before switching
+ * subsequent targets to the shorter movement transition. No frame delay. */
+export function fillRef(el: SVGElement | null) {
+  if (!el || el.hasAttribute('data-retarget')) return;
+  if (!still()) el.getBoundingClientRect();
+  el.dataset.retarget = '';
+}
+
 function preferenceChanged() {
   if (!still()) return;
   active?.skip();
@@ -96,10 +104,13 @@ function visual(el: HTMLElement) {
   return el;
 }
 
-function copyAt(el: HTMLElement, box: Box, frames: Frames, ms: number) {
+function copyAt(el: HTMLElement, box: Box, frames: Frames, ms: number, easing = '--out') {
   if (still() || !el.animate || !box.width || !box.height) return;
   const sheet = el instanceof HTMLDialogElement;
-  const copy = ghost(sheet ? document.createElement('div') : el.cloneNode(true) as HTMLElement);
+  // A list item keeps its looks only inside its own kind of list.
+  const list = !sheet && el.parentElement?.matches('ul, ol') ? el.parentElement.cloneNode(false) as HTMLElement : null;
+  if (list) { list.append(el.cloneNode(true)); list.style.padding = '0'; list.style.display = 'block'; }
+  const copy = ghost(list ?? (sheet ? document.createElement('div') : el.cloneNode(true) as HTMLElement));
   if (sheet) {
     // Never put another open dialog in the document, even for one frame.
     copy.className = el.className;
@@ -123,7 +134,7 @@ function copyAt(el: HTMLElement, box: Box, frames: Frames, ms: number) {
   const dialog = !sheet && el.closest('dialog[open]');
   (dialog || document.body).append(copy);
   copy.scrollTop = el.scrollTop; copy.scrollLeft = el.scrollLeft;
-  return play(copy, frames, ms, '--out', () => copy.remove());
+  return play(copy, frames, ms, easing, () => copy.remove());
 }
 
 export function exitCopy(el: HTMLElement, keyframes: Frames, ms: number) {
@@ -141,8 +152,28 @@ export function exitRef<T extends HTMLElement>(frames: Frames, ms: number) {
   };
 }
 
-type Row = Box & { el: HTMLElement; animation?: Animation };
-type List = { el: HTMLElement; rows: Map<string, Row> };
+type Row = Box & { el: HTMLElement; animation?: Animation; understood?: boolean };
+type List = {
+  el: HTMLElement;
+  rows: Map<string, Row>;
+  left: number;
+  top: number;
+  scope?: string;
+};
+type FlipOptions = {
+  /** Interpretations fade without the normal item entrance translation. */
+  interpretations?: boolean;
+  /** A different day is a different list, not a batch of additions. */
+  scope?: string;
+};
+
+function leaveRow(row: Row, left: number, top: number, interpretations: boolean) {
+  row.animation?.cancel();
+  copyAt(row.el, { ...row, left: left + row.left, top: top + row.top }, interpretations
+    ? [{ opacity: 1 }, { opacity: 0 }]
+    : [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -6px' }],
+  interpretations ? 120 : 150, '--m-exit');
+}
 
 function offset(row: Row | undefined) {
   if (!row?.animation || row.animation.playState !== 'running') return [0, 0];
@@ -151,48 +182,73 @@ function offset(row: Row | undefined) {
 }
 
 /** Positions live in the list's scroll coordinates, not in the previous viewport. */
-export function useFlip(ref: RefObject<HTMLElement | null>, deps?: DependencyList) {
+export function useFlip(ref: RefObject<HTMLElement | null>, deps?: DependencyList, options: FlipOptions = {}) {
   const last = useRef<List | null>(null);
+  const interpretations = !!options.interpretations;
+  const scope = options.scope;
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) { last.current = null; return; }
-    const before = last.current?.el === el ? last.current.rows : undefined;
+    const previous = last.current;
+    if (!el) {
+      last.current = null;
+      // The last interpretation can remove the conditional <ul> itself.
+      // This effect does not run on unmount of the owning page.
+      if (interpretations && previous && previous.scope === scope && !still() && previous.rows.size <= 40) {
+        for (const row of previous.rows.values()) {
+          leaveRow(row, previous.left - window.scrollX, previous.top - window.scrollY, true);
+        }
+      }
+      return;
+    }
+    const before = previous?.el === el && previous.scope === scope ? previous.rows : undefined;
+    if (!before && previous) {
+      for (const row of previous.rows.values()) row.animation?.cancel();
+    }
     const rows = new Map<string, Row>();
     const bounds = el.getBoundingClientRect();
     const left = bounds.left - el.scrollLeft; const top = bounds.top - el.scrollTop;
     const moves: { row: Row; x: number; y: number }[] = [];
     const added: Row[] = []; const removed: Row[] = [];
+    const oldOrder = interpretations && before ? [...before.keys()] : [];
+    let orderChanged = false;
     for (const child of el.children) {
       if (!(child instanceof HTMLElement) || child.dataset.flip === undefined || child.hasAttribute('data-ghost')) continue;
       const key = child.dataset.flip; const old = before?.get(key);
+      if (interpretations && oldOrder[rows.size] !== key) orderChanged = true;
       const r = child.getBoundingClientRect();
       const [tx, ty] = old?.el === child ? offset(old) : [0, 0];
       const row: Row = { el: child, left: r.left - left - tx, top: r.top - top - ty, width: r.width, height: r.height };
+      if (interpretations) row.understood = !!old?.understood || child.hasAttribute('data-understood');
       rows.set(key, row);
+      if (interpretations && row.understood && !old?.understood) added.push(row);
       if (!before) continue;
-      if (!old) { added.push(row); continue; }
+      if (!old) {
+        if (!interpretations) added.push(row);
+        continue;
+      }
       const x = old.left - row.left; const y = old.top - row.top;
       if (Math.abs(x) > 0.5 || Math.abs(y) > 0.5) moves.push({ row, x: x + tx, y: y + ty });
       else if (old.el === child) row.animation = old.animation;
     }
-    last.current = { el, rows };
-    if (!before) return;
-    for (const [key, row] of before) if (!rows.has(key)) removed.push(row);
+    last.current = { el, rows, left: left + window.scrollX, top: top + window.scrollY, scope };
+    if (!before && !interpretations) return;
+    if (before) for (const [key, row] of before) if (!rows.has(key)) removed.push(row);
+    // Wrapping, changing a label or choosing another reading is an edit,
+    // not a list reorder. Keep all of that feedback synchronous.
+    if (interpretations && !orderChanged && !removed.length) moves.length = 0;
     if (still() || moves.length + added.length + removed.length > 40) {
-      for (const row of before.values()) row.animation?.cancel();
+      for (const row of before?.values() ?? []) row.animation?.cancel();
       return;
     }
-    for (const row of removed) {
-      row.animation?.cancel();
-      copyAt(row.el, { ...row, left: left + row.left, top: top + row.top }, [
-        { opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -6px' },
-      ], 150);
-    }
+    for (const row of removed) leaveRow(row, left, top, interpretations);
     for (const { row, x, y } of moves) {
+      if (added.includes(row)) continue;
       row.animation = enter(row.el, [{ translate: `${x}px ${y}px` }, { translate: '0 0' }], 220, '--m-in-out');
     }
     for (const row of added) {
-      row.animation = enter(row.el, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], 180);
+      row.animation = interpretations
+        ? enter(row.el, [{ opacity: 0 }, { opacity: 1 }], 150)
+        : enter(row.el, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], 180);
     }
   }, deps);
   useLayoutEffect(() => () => {

@@ -5,13 +5,13 @@ import { BRAND, MAKER, YEAR } from './brand';
 import { Gate } from './features/settings/Gate';
 import { Capture } from './features/today/Capture';
 import { clock, daysToGo, nowMin, phase, short, today } from './lib/date';
-import { go, href, pageReady, useRoute } from './lib/route';
+import { go, goNow, href, pageReady, useRoute } from './lib/route';
 import { useSettings, useStore } from './store/store';
 import { useSync, useUpdate } from './store/sync';
 import { SyncBadge } from './store/SyncBadge';
 import { usePaint } from './theme/apply';
 import { Sheet, ToastHost } from './ui/kit';
-import { exitRef, settleCards, useThumb } from './ui/motion';
+import { exitRef, settleCards, swap, useThumb } from './ui/motion';
 import './styles/shell.css';
 
 const Today = lazy(() => import('./features/today/Today'));
@@ -54,6 +54,7 @@ function PageShown({ at }: { at: string }) {
   return null;
 }
 
+
 export default function App() {
   usePaint(); const { gate, booted } = useSync();
   const s = useSettings(); const waiting = !booted && !s.onboarded; // an empty device hears from the server first: it may need a password, or have a planner to fetch
@@ -67,11 +68,21 @@ export default function App() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement; if (e.metaKey || e.ctrlKey || e.altKey ? !(e.key === 'k' && (e.metaKey || e.ctrlKey)) : /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable || document.querySelector('dialog[open]')) return;
-      if (e.key === 'n' || e.key === 'k') { e.preventDefault(); setCapture(true); } else if (e.key === 't') go('today'); else if (e.key === 'y') go('calendar', 'year'); else if (e.key === 'm') go('calendar', 'month'); else if (e.key === 'w') go('calendar', 'week');
+      if (e.key === 'n' || e.key === 'k') { e.preventDefault(); setCapture(true); } else if (e.key === 't') go('today');
+      else if (e.key === 'y' || e.key === 'm' || e.key === 'w') {
+        const view = e.key === 'y' ? 'year' : e.key === 'm' ? 'month' : 'week';
+        const calendar = document.querySelector('#main .cal-page');
+        if (!calendar) go('calendar', view);
+        else swap(() => goNow('calendar', view), {
+          kind: 'fade',
+          instant: document.documentElement.hasAttribute('data-vt') || calendar.classList.contains(`v-${view}`),
+        });
+      }
     };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, []);
-  if (!ready || waiting) return null; if (gate) return <><Gate /><ToastHost /></>;
+  if (!ready || waiting || (!gate && !s.onboarded && at !== 'welcome')) return null; // the last one: setup is on its way, so do not flash Today first
+  if (gate) return <><Gate /><ToastHost /></>;
   const Page = pages[at]; const nav = NAV.filter((n) => (n.id === 'assistant' ? ai || at === 'assistant' : n.fixed || !s.off.includes(n.id))); const rest = [...nav.slice(PILL), { id: 'settings', name: 'Look and settings', icon: GearSixIcon, group: 4 }]; const under = rest.find((n) => n.id === at);
   const link = (n: { id: string; name: string; icon: Icon }, i = 0) => <a key={n.id} className={`n${i}`} href={href(n.id)} aria-current={at === n.id ? 'page' : undefined}><n.icon size={19} weight={at === n.id ? 'fill' : 'bold'} aria-hidden /><span>{n.name}</span></a>;
   if (at === 'welcome') return <><Suspense fallback={null}><Catch at={at}><Page /><PageShown at={at} /></Catch></Suspense><ToastHost /></>;

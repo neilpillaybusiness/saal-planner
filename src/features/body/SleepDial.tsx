@@ -2,6 +2,7 @@ import { MoonIcon } from '@phosphor-icons/react/dist/csr/Moon';
 import { SunIcon } from '@phosphor-icons/react/dist/csr/Sun';
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { clock } from '@/lib/date';
+import { fillRef } from '@/ui/motion';
 import { AXIS_SPAN, fromAxis, onAxis, shiftNight, slept, snap, span, wrap, type Night } from './sleep';
 
 type Mode = 'bed' | 'wake' | 'all';
@@ -52,11 +53,15 @@ export function SleepDial({ value, onChange, h24, draft, target, children }: { v
   const off = onAxis(value.bed) !== wrap(value.bed - 1080) || a + slept(value.bed, value.wake) > AXIS_SPAN;
   return (
     <div className="body-dial-wrap">
-      <div className={`body-dial ${draft ? 'draft' : ''}`} ref={box}>
+      <div className={`body-dial ${draft ? 'draft' : ''}`} data-dragging={held ? '' : undefined} ref={box}>
         <svg viewBox="0 0 200 200" aria-hidden>
           <path d={arc(0, AXIS_SPAN)} className="body-dial-track" />
           {[1, 2, 3, 4, 5].map((i) => { const [x, y] = at(i * 180, R - 15); return <circle key={i} cx={x} cy={y} r="1.3" className="body-dial-hour" />; })}
-          <path d={arc(a, Math.max(a + 1, b))} className="body-dial-arc" {...bind('all')} />
+          <g className="body-dial-arc">
+            <path ref={fillRef} className="body-sleep-fill" d={arc(0, AXIS_SPAN)} pathLength={1}
+              strokeDasharray={`${Math.max(1, b - a) / AXIS_SPAN} 2`} strokeDashoffset={-a / AXIS_SPAN} />
+            <path className="body-sleep-hit" d={arc(a, Math.max(a + 1, b))} {...bind('all')} />
+          </g>
           <line x1={at(goal, R - 11)[0]} y1={at(goal, R - 11)[1]} x2={at(goal, R + 11)[0]} y2={at(goal, R + 11)[1]} className="body-dial-goal" />
           <text x="42" y="188">{clock(fromAxis(0), h24)}</text><text x="158" y="188">{h24 ? clock(fromAxis(AXIS_SPAN), h24) : 'noon'}</text>
         </svg>

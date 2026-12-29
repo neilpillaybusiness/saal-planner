@@ -3,12 +3,47 @@ import { Credit, Mark } from '@/App';
 import { BRAND } from '@/brand';
 import { unlock, useSync } from '@/store/sync';
 import { Field } from '@/ui/kit';
+import { enter, still } from '@/ui/motion';
 import './settings.css';
+
+/** Called only by a successful password submission, never by startup or
+ * an ordinary sync. The store can commit before or after unlock resolves. */
+function revealPlanner() {
+  if (still() || document.hidden) return;
+  const root = document.getElementById('root');
+  if (!root) return;
+  const reveal = () => {
+    const planner = root.querySelector<HTMLElement>('.shell, main.su');
+    if (!planner) return false;
+    if (still()) return true;
+    // Transforming the shell itself would temporarily re-anchor fixed bars.
+    const surfaces = planner.classList.contains('shell')
+      ? [...planner.querySelectorAll<HTMLElement>(':scope > .shell-top, :scope > #main, :scope > .credit, :scope > .tabbar, :scope > .shell-note, :scope > .shell-warn')]
+      : [planner];
+    for (const surface of surfaces) {
+      enter(surface, [
+        { opacity: 0, translate: '0 12px' },
+        { opacity: 1, translate: '0 0' },
+      ], 520);
+    }
+    return true;
+  };
+  if (reveal()) return;
+  const observer = new MutationObserver(() => {
+    if (still() || document.hidden || reveal()) observer.disconnect();
+  });
+  observer.observe(root, { childList: true, subtree: true });
+}
 
 /** The front door of a private planner. Nothing behind it is drawn until the password is right. */
 export function Gate() {
   const { problem, host = 'own' } = useSync(); const [pass, setPass] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  const go = async () => { setBusy(true); setErr(''); try { await unlock(pass); } catch (e) { setErr((e as Error).message); setBusy(false); } };
+  const go = async () => {
+    setBusy(true); setErr('');
+    try { await unlock(pass); }
+    catch (e) { setErr((e as Error).message); setBusy(false); return; }
+    revealPlanner();
+  };
   return <main className="gate"><Mark />{problem ? <Missing what={problem} host={host} /> : <form className="stack" onSubmit={(e) => { e.preventDefault(); void go(); }}><h1>{BRAND.name}</h1>
     <Field label="Password"><input className="input" type="password" name="password" autoComplete="current-password" autoFocus required value={pass} onChange={(e) => setPass(e.target.value)} /></Field>
     {err && <p role="alert" className="st-bad">{err}</p>}<button className="btn main big" disabled={busy}>{busy ? 'Opening' : 'Open my planner'}</button><p className="quiet small">Forgotten it? Change PLANNER_PASSWORD where this planner is hosted, then deploy again. Your planner is kept.</p></form>}<Credit /></main>;

@@ -14,6 +14,8 @@ The owner's reference is a dark planner with rounded cards, tall condensed headi
 
 **Never.** Coloured side stripes, monospace, gradients as decoration, glow, spaced caps labels, icon badges above headings, poetic names for colours or fonts, emoji, em dashes or exclamation marks, guilt, streak threats, motivational filler.
 
+**Movement.** It explains a change or answers a touch, in 120 to 260 ms, and never makes anybody wait. `src/ui/motion.ts` and `src/styles/motion*.css` hold nearly all of it: `swap` for changing a page or view, `useFlip` for lists, `useThumb` for the marker in tabs, `enter` and `exitCopy` for the rest. Only two moments are slower and rare: opening with the password, and finishing the day. Numbers, dates, grids, charts and anything being typed stay still. Everything stops when Movement is None or the device asks for less motion, so check `still()` before animating from code. `node tests/e2e-motion.mjs` runs with motion on.
+
 **Layout and access.** `.page` is a size container; use `@container page`. Holds at 360px, full at 1440px, 44px touch targets, keyboard route for every drag. `node tests/a11y.mjs` stays clean.
 
 # Code rules
