@@ -15,7 +15,7 @@
   </tr>
 </table>
 
-<sub>Voice in the first video: elevenlabs.io</sub>
+<sub>The voice in the first video was made with [ElevenLabs](https://elevenlabs.io) (elevenlabs.io).</sub>
 
 <img src="docs/images/type-your-day.webp" alt="Typing a day in one sentence and seeing it sorted into calendar, money, sleep, water and to-dos">
 
@@ -109,8 +109,8 @@ These are real screens, showing the sample year that comes with the planner.
 - **Set up for you** from a few questions. You see everything first and can untick any of it.
 - **Seven short questionnaires** for goals, fitness, food, sleep, money, business and content.
 - **Light and dark**, ten colours or your own, five lettering styles, and movement you can turn off.
-- **Backups** in one file, and Undo nearly everywhere.
-- **AI only if you want it**, with your own Claude, Gemini or ChatGPT key. It suggests, and you press Add.
+- **Backups** in one file, by hand or every 15 days, and Undo nearly everywhere.
+- **AI only if you want it**, with your own key for Claude, Gemini, ChatGPT, or another company. It picks a good model and keeps it current. It suggests, and you press Add.
 
 ## Install
 
@@ -164,7 +164,7 @@ This is done with rules on your own device, with no AI. If you connected one, a 
 
 ## The assistant, if you want one
 
-Setup asks whether you want an AI to help. Say not now and you get the whole planner without it. Or paste your own API key from [Claude](https://platform.claude.com/settings/keys), [Gemini](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys). A key is separate from a subscription, and the company bills you for what you use. There is a daily limit you can change, 60 requests to start with.
+Setup asks whether you want an AI to help. Say not now and you get the whole planner without it. Or paste your own API key from [Claude](https://platform.claude.com/settings/keys), [Gemini](https://aistudio.google.com/apikey) or [OpenAI](https://platform.openai.com/api-keys). Under **Other** there is OpenRouter, Groq, Grok, Mistral, DeepSeek, and a box for the address of any AI that is “OpenAI compatible”. A key is separate from a subscription, and the company bills you for what you use. There is a daily limit you can change, 60 requests to start with.
 
 It can suggest goals during setup, plan a month or the whole year, turn a rough idea into a goal with dated steps, and find time in your week. It works in one order: questions, preview, your choice.
 
@@ -172,13 +172,14 @@ It can suggest goals during setup, plan a month or the whole year, turn a rough 
 - **Goals, habits, repeating events and long lists need your answers first.** The planner refuses a preview that skipped the questions.
 - **Every item is checked by ordinary code before you see it:** 2027 only, nothing in the past, no duplicates, and a warning for clashes, sleep, working hours or more hours than you said you have. It has no way to delete anything.
 - **It does not do calories, weight, fasting, medicine or investments.**
-- **The key stays in that one browser.** It is not in backups and not sent to your server. Your browser talks straight to the company you chose.
+- **It chooses the model for you:** a current one in the middle of the range, neither the cheapest nor the dearest. It tests that the model answers before using it, looks for a better one once a day, and you can always choose your own. Prices come from the public list at openrouter.ai, which is told nothing about you.
+- **The key stays in that one browser.** It is not in backups. Your browser talks straight to the company you chose. Where that company does not allow it, and for an address you add yourself, your own server passes the request on and keeps nothing.
 - **It sees** your calendar, to-dos, goals, habits, month lines and what you said about your time. You can turn the first four off. **It never sees** your name, money, body logs, journal, notes or cycle. Events from calendars you subscribe to only show as “Busy”.
 
 ## Your data
 
-- It lives in your browser and in your own database: Neon if you used Vercel or Render, or `data/saal.db` on your own computer. Download a backup from the planner now and then.
-- Nothing is sent anywhere except your own server. That server asks GitHub for the newest version number every 15 days, and sends nothing about you. The cycle log is not even sent there.
+- It lives in your browser and in your own database: Neon if you used Vercel or Render, or `data/saal.db` on your own computer. Under Look and settings, Account and data, you can download a backup at any time, or choose one every 15 days: automatic, or a reminder.
+- Nothing is sent anywhere except your own server. The one exception is the assistant, if you connect one. Your server also asks GitHub for the newest version number a few times a day, and sends nothing about you. The cycle log is not even sent there.
 - When the same thing changes on two devices, the newest change wins.
 
 Settings for your own computer, if you want them: `PORT`, `HOST`, `DATA_DIR`, `TRUST_PROXY`, `PLANNER_PASSWORD`, `SIGNUP` (`first`, `open`, `closed`), `SIGNUP_CODE`. A second person in your home can have their own account with `node server/server.mjs adduser theirname`.

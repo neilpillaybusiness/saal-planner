@@ -3,6 +3,7 @@ import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState
 import { useAi } from './ai/config';
 import { BRAND, MAKER, YEAR } from './brand';
 import { Gate } from './features/settings/Gate';
+import { Notices } from './features/settings/Notices';
 import { Capture } from './features/today/Capture';
 import { clock, daysToGo, nowMin, phase, short, today } from './lib/date';
 import { go, goNow, href, pageReady, useRoute } from './lib/route';
@@ -94,6 +95,7 @@ export default function App() {
         <nav ref={pill} className="pill" aria-label="Main">{nav.slice(0, PILL).map(link)}<div className="pill-more" ref={menu}><button type="button" aria-expanded={more} aria-current={under ? 'page' : undefined} onClick={() => setMore(!more)}>{under ? <under.icon size={19} weight="fill" aria-hidden /> : <DotsThreeIcon size={19} weight="bold" aria-hidden />}<span>{under?.name ?? 'More'}</span></button>{more && <div ref={menuExit} className="pill-menu">{nav.slice(PILL - 3, PILL).map((n, i) => link(n, 90 + i))}{rest.map((n) => link(n))}</div>}</div></nav>
         <div className="top-end"><Clock h24={s.h24} /><button type="button" className="btn main nav-add" onClick={() => setCapture(true)} title="Add or find (N)"><PlusIcon weight="bold" size={18} aria-hidden />Add</button></div>
       </header>
+      <Notices />
       {broken && <p className="shell-warn" role="alert">{broken}</p>}
       {phase() === 'before' && LOGGING.includes(at) && <p className="shell-note">{LOCKED.includes(at) ? 'This opens on 1 January. Until then you can look around, and nothing is recorded on the wrong day.' : 'The year has not started. Set things up now; ticking off and logging open on 1 January.'}</p>}
       <main id="main" tabIndex={-1}><Catch at={route.join('/')}><Suspense fallback={<div className="page" aria-busy="true" />}>{phase() === 'before' && LOCKED.includes(at) ? <fieldset disabled className="shell-lock"><Page /></fieldset> : <Page />}<PageShown at={at} /></Suspense></Catch></main>

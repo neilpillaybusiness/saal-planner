@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { YEAR } from '@/brand';
 import { countUse, getAi, KEYLIKE, usedToday, type AiConfig } from './config';
 import { check, cleanQuestions, cleanText, needsQuestions, titleOf, unrelated, type Item, type Question } from './guard';
-import { AiError, turn, type Call, type Input, type Result } from './providers';
+import { AiError, freshen, turn, type Call, type Input, type Result } from './providers';
 import { ask, look, offer, propose, SYSTEM, TOOLS } from './tools';
 import { addItems, briefing, lookAt, passed, present, world } from './world';
 
@@ -30,7 +30,7 @@ let news: string[] = []; let added: Item[] = [];
 
 const say = (m: Record<string, unknown> & { who: Message['who'] }) => { const id = ++n; useChat.setState((s) => ({ messages: [...s.messages, { ...m, id } as Message] })); return id; };
 const change = (id: number, p: object) => useChat.setState((s) => ({ messages: s.messages.map((m) => (m.id === id ? ({ ...m, ...p } as Message) : m)) }));
-const identity = (c: AiConfig) => `${c.provider}/${c.model}/${JSON.stringify(c.share)}`;
+const identity = (c: AiConfig) => `${c.provider}/${c.base ?? ''}/${c.model}/${JSON.stringify(c.share)}`;
 /** A conversation belongs to one model and one set of permissions. If either changed, nothing said before is sent again. True when it started over. */
 function startedOver(c: AiConfig): boolean {
   if (!model || model === identity(c)) return false; history = []; open = null; owed = []; failed = null; news = []; added = []; clarified = false; basis = null; model = ''; closePreviews(); useChat.setState({ error: undefined });
@@ -41,12 +41,16 @@ export const stop = () => abort?.abort();
 
 async function run(input: Input) {
   const c = getAi(); if (!c || useChat.getState().busy) return;
-  if (!model) model = identity(c); const ctl = new AbortController(); abort = ctl; useChat.setState({ busy: true, doing: 'Thinking', error: undefined }); let bounces = 0;
+  if (!model) model = identity(c); const ctl = new AbortController(); abort = ctl; useChat.setState({ busy: true, doing: 'Thinking', error: undefined }); let bounces = 0; let swapped = false;
   try {
     for (let trip = 0; trip < MAX_TRIPS; trip++) {
       failed = input; const cfg = getAi(); if (!cfg || startedOver(cfg)) return; if (usedToday(cfg).n >= cfg.cap) { useChat.setState({ error: { kind: 'cap', text: `That is ${cfg.cap} requests today, the limit you set. Raise it in settings, or carry on tomorrow.` } }); return; }
       const text = history.length ? input.text : `<planner_data>\n${JSON.stringify(briefing(cfg.share))}\n</planner_data>\n\n${input.text ?? ''}`;
-      const r = await turn(cfg, { system: SYSTEM, tools: TOOLS, history, input: { ...input, text }, signal: ctl.signal }); if (ctl.signal.aborted) return; const after = getAi(); if (after && startedOver(after)) return;
+      let r: Awaited<ReturnType<typeof turn>>; try { r = await turn(cfg, { system: SYSTEM, tools: TOOLS, history, input: { ...input, text }, signal: ctl.signal }); }
+      catch (e) { // the model was withdrawn since yesterday: find the one that replaced it, once, and carry on
+        if (!(e instanceof AiError && e.kind === 'model') || cfg.auto === false || swapped || ctl.signal.aborted) throw e; swapped = true; useChat.setState({ doing: 'Finding a newer model' }); await freshen(true); const next = getAi(); if (!next || next.model === cfg.model) throw e;
+        if (history.length) { startedOver(next); return; } model = identity(next); continue;
+      } if (ctl.signal.aborted) return; const after = getAi(); if (after && startedOver(after)) return;
       history = r.history; failed = null; countUse(r.tokens); let words = cleanText(r.text); const speak = () => { if (words) say({ who: 'ai', text: words }); words = ''; }; // held back until the draft that came with it is accepted
       if (!r.calls.length) { if (!words) say({ who: 'note', text: 'There was no answer to that. Try putting it another way.' }); speak(); return; }
       const results: Result[] = []; let stopHere = false; const answer = (call: Call, output: string, error = false) => results.push({ id: call.id, name: call.name, output, error });
@@ -86,7 +90,8 @@ function deliver(text: string, results: Result[]) {
 export async function send(raw: string) {
   const text = raw.trim().slice(0, 4000); const c = getAi(); if (!text || !c || useChat.getState().busy) return;
   if (text.match(KEYLIKE)) { say({ who: 'note', text: 'That looks like an API key, so it was not sent. Keys belong in settings.' }); return; }
-  startedOver(c);
+  if (!history.length && !useChat.getState().messages.length) { useChat.setState({ busy: true, doing: 'Getting ready' }); try { await freshen(); } finally { useChat.setState({ busy: false, doing: undefined }); } model = ''; }
+  startedOver(getAi() ?? c);
   const shown = useChat.getState().messages.some((m) => m.who === 'preview' && m.state === 'open');
   if (shown && YES.test(text)) { say({ who: 'you', text }); say({ who: 'note', text: 'Typing does not add anything. Tick what you want in the preview, then press the Add button under it.' }); return; }
   say({ who: 'you', text });
@@ -117,7 +122,7 @@ export interface About { area: string; words?: string; areas: string[]; scores: 
 export async function goalIdeas(a: About): Promise<{ title: string; steps: string[]; habit: string; hours: number; why: string }[]> {
   const c = getAi(); if (!c) return []; if (usedToday(c).n >= c.cap) throw new AiError('You have reached the daily limit you set.', 'limit');
   const clean = (s: string) => s.replace(KEYLIKE, '').slice(0, 200); const about = { area: a.area, in_their_words: a.words ? clean(a.words) : undefined, areas_that_matter: a.areas, scores_out_of_10: a.scores, free_hours_a_week_for_everything: a.hours, best_time: a.best, other_goals: c.share.goals ? a.goals.map(clean) : undefined }; // only these, whatever else setup knows
-  const r = await turn(c, { system: SYSTEM, tools: [offer], history: [], input: { results: [], text: `The person is setting up their planner. Their answers so far: ${JSON.stringify(about)}. Call "offer" once with three goals for this one area: one modest, one solid, one different in kind. No questions this time.` } }); countUse(r.tokens);
+  await freshen(); const r = await turn(getAi() ?? c, { system: SYSTEM, tools: [offer], history: [], input: { results: [], text: `The person is setting up their planner. Their answers so far: ${JSON.stringify(about)}. Call "offer" once with three goals for this one area: one modest, one solid, one different in kind. No questions this time.` } }); countUse(r.tokens);
   const { unsafe } = await import('./guard'); const raw = r.calls.find((x) => x.name === offer.name)?.input.ideas; const str = (v: unknown, m: number) => cleanText(v, m).replace(/\n/g, ' ').replace(/\.$/, '');
   return (Array.isArray(raw) ? raw : []).slice(0, 3).flatMap((x: Record<string, unknown>) => { const title = str(x?.title, 80); const steps = (Array.isArray(x?.steps) ? x.steps : []).map((s) => str(s, 90)).filter(Boolean).slice(0, 6); const habit = str(x?.habit, 60); const hours = typeof x?.hours === 'number' && x.hours > 0 ? Math.min(20, x.hours) : 1; return title && steps.length > 1 && !unsafe([title, habit, ...steps].join(' ')) ? [{ title, steps, habit, hours, why: str(x.why, 110) }] : []; });
 }

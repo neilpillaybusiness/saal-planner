@@ -109,7 +109,7 @@ export async function fetchFeed(url: string): Promise<string> { if (!useSync.get
 // ---- new versions ----
 export interface Update { version: string; latest: string | null; at: number | null; newer: boolean; host: 'vercel' | 'render' | 'own'; repo: string | null }
 export const useUpdate = create<{ info: Update | null }>(() => ({ info: null }));
-/** The server looks at GitHub at most every 15 days and remembers the answer; `now` makes it look again. */
+/** The server looks at GitHub a few times a day at most and remembers the answer; `now` makes it look again. */
 export async function checkUpdate(now = false): Promise<Update | null> { try { const info = await api<Update>(now ? 'update?now=1' : 'update'); useUpdate.setState({ info }); return info; } catch (e) { if (now) throw e; return null; } }
 
 export async function startSync() {
@@ -119,7 +119,7 @@ export async function startSync() {
   try { const i = await api<{ saal: number; signup: Sync['signup']; user: string | null; locked?: boolean; problem?: Sync['problem']; host?: Sync['host'] }>('info'); if (i.saal !== 1) throw new Error(); const u = memo().user; const ours = !!i.user && i.user === u; const locked = !!i.locked; save({ locked }); useSync.setState({ server: true, signup: i.signup, user: ours ? i.user : null, state: u && !ours ? 'signedout' : 'idle', locked, problem: i.problem, host: i.host, gate: locked && !ours }); }
   catch (e) { const m = memo(); const down = (m.user || m.locked) && e instanceof ApiError; const gate = shut(m); useSync.setState({ server: !!down, user: down && !gate ? m.user : null, state: down ? 'offline' : 'idle', locked: !!m.locked, gate }); }
   if (!useSync.getState().server) return useSync.setState({ booted: true }); await syncNow(); useSync.setState({ booted: true }); void checkUpdate();
-  window.addEventListener('online', () => soon(100)); document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(100); }); // Look for news every minute while somebody is here. A page left open and untouched stops asking, so a free database can sleep.
+  window.addEventListener('online', () => soon(100)); let looked = Date.now(); document.addEventListener('visibilitychange', () => { if (document.hidden) return; soon(100); if (Date.now() - looked > 3_600_000) { looked = Date.now(); void checkUpdate(); } }); // Look for news every minute while somebody is here. A page left open and untouched stops asking, so a free database can sleep.
   let touched = Date.now(); const here = () => { const idle = Date.now() - touched > 180_000; touched = Date.now(); if (idle) soon(50); };
   for (const e of ['pointerdown', 'keydown', 'pointermove'] as const) window.addEventListener(e, here, { passive: true });
   setInterval(() => { if (!document.hidden && Date.now() - touched < 180_000) soon(0); }, 60_000);

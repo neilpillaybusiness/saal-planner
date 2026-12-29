@@ -73,6 +73,7 @@ export interface Settings extends Base {
   weekStart: 0 | 1 | 6; h24: boolean; units: 'metric' | 'imperial'; currency: string; motion: 'full' | 'calm';
   off: string[]; targets: Targets; cycle?: { on: boolean; length: number; period: number };
   /** holiday list shown in the calendar: IN, US, GB, CA, AU or '' for none */ holidays?: string; /** books to finish this year */ books?: number; /** usual income in a month, from setup or settings */ income?: number; /** one line per month, '01' to '12' */ months?: Record<string, string>;
+  /** how backups happen, and when the last one was made on any device */ backup?: { how: 'auto' | 'remind' | 'off'; last?: number };
   today: string[]; focusArea?: Area; calView?: string;
 }
 

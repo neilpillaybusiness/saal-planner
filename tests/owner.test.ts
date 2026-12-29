@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module
-import { createCore, newer } from '../server/core.mjs';
+import { createCore, network, newer } from '../server/core.mjs';
 // @ts-expect-error plain JS module
 import { postgresStore } from '../server/postgres.mjs';
 // @ts-expect-error plain JS module
@@ -16,7 +16,7 @@ import { openDb, sqliteStore } from '../server/sqlite.mjs';
 type Reply = { status: number; headers: Record<string, string>; json: any };
 type Handle = (r: object) => Promise<Reply>;
 const call = (h: Handle, path: string, body?: unknown, cookie = '', more = {}) => { const [p, s = ''] = path.split('?'); return h({ method: body === undefined ? 'GET' : 'POST', path: `/api/${p}`, query: new URLSearchParams(s), headers: { 'content-type': 'application/json', cookie }, hosts: ['me.example'], https: true, ip: '1.1.1.1', body: body === undefined ? null : [Buffer.from(JSON.stringify(body))], ...more }); };
-const jar = (r: Reply) => r.headers['Set-Cookie'].split(';')[0]; const doc = (id: string, u: number, x = {}) => ({ c: 'notes', d: { id, u, ...x } });
+const jar = (r: Reply) => [r.headers['Set-Cookie']].flat().map((x) => x.split(';')[0]).join('; '); const doc = (id: string, u: number, x = {}) => ({ c: 'notes', d: { id, u, ...x } });
 const url = process.env.TEST_DATABASE_URL; let pool: pg.Pool | undefined; let lite: DatabaseSync | undefined;
 beforeAll(() => { if (url) pool = new pg.Pool({ connectionString: url, max: 4 }); }); afterAll(async () => { await pool?.end(); lite?.close(); });
 
@@ -29,7 +29,7 @@ for (const [kind, on] of [['sqlite', true], ['postgres', !!url]] as const) descr
     for (const p of ['sync', 'feed', 'password', 'delete-account']) expect((await call(h, p, {})).status).toBe(401);
     expect((await call(h, 'update')).status).toBe(401); expect((await call(h, 'signup', { name: 'eve', pass: 'long enough' })).status).toBe(403);
     expect((await call(h, 'login', { pass: 'mango season 28' })).status).toBe(401); expect((await call(h, 'login', { pass: '' })).status).toBe(401); expect((await call(h, 'login', {})).status).toBe(401);
-    const r = await call(h, 'login', { pass: PASS }); expect(r.status).toBe(200); expect(r.headers['Set-Cookie']).toMatch(/HttpOnly; SameSite=Strict; Max-Age=\d+; Secure/); expect((await call(h, 'info', undefined, jar(r))).json.user).toBe('owner');
+    const r = await call(h, 'login', { pass: PASS }); expect(r.status).toBe(200); expect([r.headers['Set-Cookie']].flat()).toHaveLength(2); for (const x of [r.headers['Set-Cookie']].flat()) expect(x).toMatch(/HttpOnly; SameSite=Strict; Max-Age=\d+; Secure/); expect((await call(h, 'info', undefined, jar(r))).json.user).toBe('owner');
   });
   it('keeps two devices in step, newest wins', async () => {
     const h = open(); const a = jar(await call(h, 'login', { pass: PASS })); const b = jar(await call(h, 'login', { pass: PASS }));
@@ -49,10 +49,10 @@ for (const [kind, on] of [['sqlite', true], ['postgres', !!url]] as const) descr
     const h = open(); const c = jar(await call(h, 'login', { pass: PASS })); let cur = (await call(h, 'sync', { cursor: 0 }, c)).json.cursor; const start = cur; for (let i = 0; i < 4; i++) await call(h, 'sync', { cursor: 1e9, docs: Array.from({ length: 5 }, (_, k) => doc(`l${i}-${k}`, 1000, { t: 'y'.repeat(400_000) })) }, c);
     cur = start; let n = 0; let trips = 0; for (;;) { const r = (await call(h, 'sync', { cursor: cur }, c)).json; expect(JSON.stringify(r).length).toBeLessThan(4_400_000); n += r.docs.length; cur = r.cursor; trips++; if (!r.more) break; } expect(n).toBe(20); expect(trips).toBeGreaterThan(2);
   });
-  it('asks GitHub once in 15 days, or when told to', async () => {
+  it('asks GitHub once in six hours, or when told to', async () => {
     const h = open({ host: 'vercel', repo: 'mira/planner' }); const c = jar(await call(h, 'login', { pass: PASS })); asked = 0; const r = (await call(h, 'update', undefined, c)).json; expect(r).toMatchObject({ version: '1.0.0', latest: '1.10.0', newer: true, host: 'vercel', repo: 'mira/planner' });
     await call(h, 'update', undefined, c); await call(open(), 'update', undefined, c); expect(asked).toBe(1); await call(h, 'update?now=1', undefined, c); expect(asked).toBe(2);
-    await store.setMeta('update', JSON.stringify({ at: Date.now() - 16 * 86_400_000, latest: '1.0.0' })); expect((await call(h, 'update', undefined, c)).json.newer).toBe(true); expect(asked).toBe(3);
+    await store.setMeta('update', JSON.stringify({ at: Date.now() - 7 * 3_600_000, latest: '1.0.0' })); expect((await call(h, 'update', undefined, c)).json.newer).toBe(true); expect(asked).toBe(3);
     await store.setMeta('update', JSON.stringify({ at: 0, latest: '1.0.0' })); const down = open({ latest: async () => { throw new Error('down'); } }); expect((await call(down, 'update', undefined, c)).json.newer).toBe(false); expect((await call(down, 'update?now=1', undefined, c)).status).toBe(502);
   });
   it('a new password in the settings signs every device out, and keeps the planner', async () => {
@@ -67,8 +67,22 @@ for (const [kind, on] of [['sqlite', true], ['postgres', !!url]] as const) descr
     const h = open(); expect((await call(h, 'login', { pass: PASS }, '', { headers: { 'content-type': 'application/json', origin: 'https://evil.example' } })).status).toBe(403);
     const codes = []; for (let i = 0; i < 10; i++) codes.push((await call(kind === 'postgres' ? open() : h, 'login', { pass: 'nope' }, '', { ip: '9.9.9.9' })).status); expect(codes[0]).toBe(401); expect(codes.at(-1)).toBe(429);
   }, 20_000);
+  it('strangers guessing cannot lock out a device that has signed in before', async () => {
+    const h = open(); const ip = { ip: '7.7.7.7' }; const mark = jar(await call(h, 'login', { pass: PASS }, '', ip)).split('; ').find((x) => x.startsWith('saal-device='))!; const codes = new Set<number>();
+    for (let i = 0; i < 230; i++) codes.add((await call(h, 'login', { pass: `guess ${i}` }, '', { ip: `20.0.${i >> 2}.1` })).status); expect([...codes].sort()).toEqual([401, 429]);
+    expect((await call(h, 'login', { pass: PASS }, '', { ip: '8.8.4.4' })).status).toBe(429); expect((await call(h, 'login', { pass: PASS }, mark, ip)).status).toBe(200); // same flood, but this device is known
+    const [id, sig] = mark.split('=')[1].split('.'); expect((await call(h, 'login', { pass: PASS }, `saal-device=${'A'.repeat(22)}.${sig}`, ip)).status).toBe(429); expect((await call(h, 'login', { pass: PASS }, `saal-device=${id}.${'A'.repeat(43)}`, ip)).status).toBe(429); // a made-up mark is worth nothing
+    const own = []; for (let i = 0; i < 12; i++) own.push((await call(h, 'login', { pass: 'nope' }, mark, ip)).status); expect(own[0]).toBe(401); expect(own.at(-1)).toBe(429); // and a stolen one still gets only ten guesses
+  }, 30_000);
+  it('gives a device that was signed in before this version its mark', async () => { const h = open(); await store.forgive?.('x'); const s = await store.user('owner'); const { createHash } = await import('node:crypto'); await store.addSession(createHash('sha256').update('t'.repeat(43)).digest('hex'), s.id, Date.now() + 60_000); const r = await call(h, 'info', undefined, `saal=${'t'.repeat(43)}`); expect(r.json.user).toBe('owner'); expect(jar(r)).toMatch(/^saal-device=/); expect((await call(h, 'info', undefined, `saal=${'t'.repeat(43)}; ${jar(r)}`)).headers['Set-Cookie']).toBeUndefined(); });
+  it('passes AI requests on only for the owner, and only to public https addresses', async () => {
+    const h = open(); expect((await call(h, 'ai', { url: 'https://api.openai.com/v1/models', method: 'GET' })).status).toBe(401); const s = await store.user('owner'); const { createHash } = await import('node:crypto'); await store.addSession(createHash('sha256').update('r'.repeat(43)).digest('hex'), s.id, Date.now() + 60_000); const c = `saal=${'r'.repeat(43)}`;
+    for (const url of ['http://api.openai.com/v1', 'https://127.0.0.1/v1', 'https://169.254.169.254/latest', 'https://[::1]/', 'https://localhost/v1', 'https://user:pw@example.com/', 'https://example.com:8443/', 'file:///etc/passwd', 'nonsense', undefined]) expect((await call(h, 'ai', { url, method: 'GET' }, c)).status, String(url)).toBe(400);
+    expect((await call(h, 'ai', { url: 'https://example.com/', method: 'DELETE' }, c)).status).toBe(400);
+  });
 });
 describe('before it is set up', () => {
   it('says what is missing and answers nothing else', async () => { for (const problem of ['database', 'password']) { const h = createCore({ store: null, problem }) as Handle; expect((await call(h, 'info')).json.problem).toBe(problem); expect((await call(h, 'login', { pass: '' })).status).toBe(503); } expect((await call(createCore({ store: null, owner: 'short' }), 'info')).json.problem).toBe('password'); });
+  it('counts one home as one visitor', () => { expect(network('::ffff:1.2.3.4')).toBe('1.2.3.4'); expect(network('2001:db8:1:2203::5')).toBe(network('2001:db8:1:22ff:aaaa::9')); expect(network('2001:db8:1:2203::5')).not.toBe(network('2001:db8:1:3303::5')); expect(network('2001:db8::1')).toBe(network('2001:0db8:0:0:9::2')); expect(network('?')).toBe('?'); });
   it('compares versions as numbers', () => { expect(newer('1.10.0', '1.9.3')).toBe(true); expect(newer('1.0.0', '1.0.0')).toBe(false); expect(newer('1.0.0', '2.0.0')).toBe(false); });
 });

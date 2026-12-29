@@ -1,6 +1,6 @@
 // What the planner's server does, whatever it runs on: accounts, the password, syncing, calendars and the update check.
 // server.mjs runs it on your own computer with a SQLite file; ../api/index.mjs runs it on Vercel with Postgres.
-import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import http from 'node:http';
 import https from 'node:https';
@@ -9,12 +9,12 @@ import { promisify } from 'node:util';
 
 const scrypt = promisify(scryptCb);
 const COLS = new Set(['settings', 'events', 'cats', 'tasks', 'habits', 'checks', 'logs', 'meals', 'mealTemplates', 'workouts', 'goals', 'wheels', 'maps', 'notes', 'books', 'pods', 'tx', 'bills', 'budgets', 'pots', 'debts', 'content', 'deals', 'bizweeks', 'reviews', 'plans', 'feeds']);
-const MB = 1024 * 1024; const DAY = 86_400_000; const SESSION_DAYS = 90; const CHECK_DAYS = 15;
+const MB = 1024 * 1024; const DAY = 86_400_000; const SESSION_DAYS = 90; const DEVICE_DAYS = 400; const CHECK_HOURS = 6;
 /** One answer stays under 4 MB, because Vercel refuses anything above 4.5. */
-export const LIMIT = { body: 8 * MB, doc: 512 * 1024, docs: 100_000, bytes: 100 * MB, page: 2000, reply: 3 * MB, feed: 4 * MB };
+export const LIMIT = { body: 8 * MB, doc: 512 * 1024, docs: 100_000, bytes: 100 * MB, page: 2000, reply: 3 * MB, feed: 4 * MB, ai: 3 * MB };
 export const REPO = 'neilpillaybusiness/saal-planner'; const OWNER = 'owner';
 export const HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://api.openai.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai https://api.groq.com https://api.mistral.ai https://api.deepseek.com https://api.x.ai; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 export class Oops extends Error { constructor(status, message) { super(message); this.status = status; } }
@@ -35,16 +35,20 @@ for (const [a, n] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127
 const GLOBAL6 = new BlockList(); GLOBAL6.addSubnet('2000::', 3, 'ipv6');
 for (const [a, n] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['3fff::', 20]]) BLOCKED.addSubnet(a, n, 'ipv6');
 export const isPublic = (ip) => (isIP(ip) === 4 ? !BLOCKED.check(ip, 'ipv4') : isIP(ip) === 6 ? GLOBAL6.check(ip, 'ipv6') && !BLOCKED.check(ip, 'ipv6') : false);
-async function fetchFeed(raw, hops = 3) {
-  let url; try { url = new URL(String(raw).replace(/^webcals?:/i, 'https:')); } catch { throw new Oops(400, 'That is not a web address.'); }
-  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || (url.port && !['80', '443'].includes(url.port))) throw new Oops(400, 'Use the https address your calendar gives you.');
+/** Checks that an address is on the public internet, and returns the exact machine to connect to, so DNS cannot change its answer in between. */
+async function publicAddress(url) {
   const host = url.hostname.replace(/^\[|\]$/g, '');
   const ips = isIP(host) ? [{ address: host, family: isIP(host) }] : await lookup(host, { all: true }).catch(() => { throw new Oops(400, 'That address could not be found.'); });
   if (!ips.length || !ips.every((i) => isPublic(i.address))) throw new Oops(400, 'That address is not on the public internet.');
-  const pin = ips[0]; // connect to exactly the address that was checked, so DNS cannot change its answer in between
+  const pin = ips[0]; return (_h, o, cb) => (o.all ? cb(null, [pin]) : cb(null, pin.address, pin.family));
+}
+async function fetchFeed(raw, hops = 3) {
+  let url; try { url = new URL(String(raw).replace(/^webcals?:/i, 'https:')); } catch { throw new Oops(400, 'That is not a web address.'); }
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || (url.port && !['80', '443'].includes(url.port))) throw new Oops(400, 'Use the https address your calendar gives you.');
+  const pinned = await publicAddress(url);
   return new Promise((ok, no) => {
     const fail = (m) => no(new Oops(502, m));
-    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup: (_h, o, cb) => (o.all ? cb(null, [pin]) : cb(null, pin.address, pin.family)), headers: { 'User-Agent': 'calendar-subscriber', Accept: 'text/calendar' }, signal: AbortSignal.timeout(12_000) }, (res) => {
+    const req = (url.protocol === 'https:' ? https : http).get(url, { lookup: pinned, headers: { 'User-Agent': 'calendar-subscriber', Accept: 'text/calendar' }, signal: AbortSignal.timeout(12_000) }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.destroy(); if (!hops) return fail('That address redirects too many times.'); let next; try { next = new URL(res.headers.location, url).href; } catch { return fail('That address redirects somewhere broken.'); } return fetchFeed(next, hops - 1).then(ok, no); }
       if (res.statusCode !== 200) { res.destroy(); return fail(`The calendar answered with ${res.statusCode}.`); }
       let size = 0; const parts = []; res.on('data', (c) => { size += c.length; if (size > LIMIT.feed) { res.destroy(); fail('That calendar is too large.'); } else parts.push(c); });
@@ -53,6 +57,29 @@ async function fetchFeed(raw, hops = 3) {
   });
 }
 
+// ---- the assistant, when a browser may not talk to the AI company itself -------
+const AI_HEADERS = new Set(['authorization', 'x-api-key', 'x-goog-api-key', 'anthropic-version', 'content-type']);
+/** Passes one request on and the answer back. The key travels through and is not kept or logged. */
+async function relay({ url: raw, method, headers, body }) {
+  let url; try { url = new URL(String(raw)); } catch { throw new Oops(400, 'That is not a web address.'); }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port || !['GET', 'POST'].includes(method)) throw new Oops(400, 'Use an https address for the AI.');
+  const send = {}; for (const [k, v] of Object.entries(headers && typeof headers === 'object' ? headers : {})) if (AI_HEADERS.has(k.toLowerCase()) && typeof v === 'string' && !/[^\x20-\x7e]/.test(v)) send[k.toLowerCase()] = v;
+  const pinned = await publicAddress(url); const text = method === 'POST' ? String(body ?? '') : ''; if (text) send['content-length'] = Buffer.byteLength(text);
+  return new Promise((ok, no) => {
+    const fail = (m) => no(new Oops(502, m));
+    const req = https.request(url, { method, lookup: pinned, headers: { ...send, accept: 'application/json' }, signal: AbortSignal.timeout(230_000) }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400) { res.destroy(); return fail('That address sends requests somewhere else.'); } // following it would hand the key to another company
+      let size = 0; const parts = []; res.on('data', (c) => { size += c.length; if (size > LIMIT.ai) { res.destroy(); fail('That answer was too large.'); } else parts.push(c); });
+      res.on('end', () => ok({ status: res.statusCode, body: Buffer.concat(parts).toString('utf8') })); res.on('error', () => fail('The AI stopped answering.'));
+    }); req.on('error', () => fail('The AI did not answer.')); req.end(text || undefined);
+  });
+}
+/** Whose connection this is. One home gets a whole block of the newer kind of address, so those count as one. */
+export function network(ip) {
+  const s = String(ip).split('%')[0]; const four = /^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/i.exec(s); if (four) return four[1]; if (isIP(s) !== 6) return s;
+  const [a, b] = s.split('::'); const left = a ? a.split(':') : []; const right = b ? b.split(':') : []; const all = s.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return `${all.slice(0, 3).map((x) => parseInt(x, 16).toString(16)).join(':')}:${(parseInt(all[3], 16) >> 8).toString(16)}`;
+}
 
 /** 1.10.0 is newer than 1.9.3. */
 export const newer = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -90,7 +117,11 @@ export function createCore({ store, signup = 'first', code = '', owner = '', pro
   const tokenOf = (r) => /(?:^|;\s*)saal=([\w-]{43})(?:;|$)/.exec(r.headers.cookie ?? '')?.[1];
   const who = async (r) => { const t = tokenOf(r); if (t) await ready(); const u = t && (await store.session(sha(t), Date.now())); if (!u || (owner && u.name !== OWNER)) throw new Oops(401, 'Please sign in again.'); return u; };
   const cookie = (r, value, age) => `saal=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${r.https ? '; Secure' : ''}`;
-  const signIn = async (r, u) => { const t = randomBytes(32).toString('base64url'); await store.addSession(sha(t), u.id, Date.now() + SESSION_DAYS * DAY); r.out['Set-Cookie'] = cookie(r, t, SESSION_DAYS * 86400); return { user: u.name }; };
+  // A device that has signed in before carries a mark that only this server can make, and that a new password cancels. Strangers guessing cannot lock it out.
+  const mac = (u, id) => createHmac('sha256', u.pass).update(id).digest('base64url');
+  const deviceOf = (r, u) => { const m = /(?:^|;\s*)saal-device=([\w-]{22})\.([\w-]{43})(?:;|$)/.exec(r.headers.cookie ?? ''); return u && m && same(m[2], mac(u, m[1])) ? m[1] : null; };
+  const remember = (r, u) => { const id = deviceOf(r, u) ?? randomBytes(16).toString('base64url'); return `saal-device=${id}.${mac(u, id)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${DEVICE_DAYS * 86400}${r.https ? '; Secure' : ''}`; };
+  const signIn = async (r, u) => { const t = randomBytes(32).toString('base64url'); await store.addSession(sha(t), u.id, Date.now() + SESSION_DAYS * DAY); r.out['Set-Cookie'] = [cookie(r, t, SESSION_DAYS * 86400), remember(r, u)]; return { user: u.name }; };
   const canSignUp = async () => (owner ? 'closed' : code ? 'code' : signup === 'open' || (signup === 'first' && (await store.count()) === 0) ? 'open' : 'closed');
   const readJson = async (r, max = 4096) => {
     if (!/^application\/json\b/.test(r.headers['content-type'] ?? '')) throw new Oops(415, 'Send JSON.');
@@ -100,19 +131,21 @@ export function createCore({ store, signup = 'first', code = '', owner = '', pro
   const right = async (u, pass) => { const p = String(pass ?? '').slice(0, 200); return owner ? same(p, owner) : checkPass(p, u?.pass ?? DUMMY); };
   let retry = 0;
   const api = {
-    'GET /api/info': async (r) => { if (problem) return { saal: 1, signup: 'closed', user: null, locked: true, problem, host }; let user = null; try { user = (await who(r)).name; } catch (e) { if (!(e instanceof Oops)) throw e; } return { saal: 1, signup: await canSignUp(), user, locked: !!owner }; },
+    'GET /api/info': async (r) => { if (problem) return { saal: 1, signup: 'closed', user: null, locked: true, problem, host }; let user = null; try { const u = await who(r); user = u.name; if (!deviceOf(r, u)) r.out['Set-Cookie'] = [remember(r, u)]; } catch (e) { if (!(e instanceof Oops)) throw e; } return { saal: 1, signup: await canSignUp(), user, locked: !!owner }; },
     'POST /api/signup': async (r) => {
-      const b = await readJson(r); await guess(`up:${r.ip}`, 10, 60); const mode = await canSignUp(); if (mode === 'closed') throw new Oops(403, 'New accounts are closed here. Ask whoever runs this planner.');
+      const b = await readJson(r); await guess(`up:${network(r.ip)}`, 10, 60); const mode = await canSignUp(); if (mode === 'closed') throw new Oops(403, 'New accounts are closed here. Ask whoever runs this planner.');
       if (mode === 'code' && !(typeof b.code === 'string' && same(b.code, code))) throw new Oops(403, 'That invite code is not right.');
       const name = checkName(b.name); const pass = await hashPass(checkNew(b.pass)); if ((await canSignUp()) === 'closed') throw new Oops(403, 'New accounts are closed here.'); if (await store.user(name)) throw new Oops(409, 'That name is taken.');
       await store.addUser(name, pass); return signIn(r, await store.user(name));
     },
     'POST /api/login': async (r) => {
-      const b = await readJson(r); const name = owner ? OWNER : String(b.name ?? '').slice(0, 64); await guess(`ip:${r.ip}`, 30, 15); await guess(`in:${r.ip}:${name.toLowerCase()}`, 8, 15); await guess(`name:${name.toLowerCase()}`, 60, 15);
-      await ready(); const u = await store.user(name); const ok = await right(u, b.pass); if (!u || !ok) throw new Oops(401, owner ? 'That password is not right.' : 'That name and password do not match.'); await forgive(`in:${r.ip}:${name.toLowerCase()}`); return signIn(r, u);
+      const b = await readJson(r); const name = owner ? OWNER : String(b.name ?? '').slice(0, 64); const key = name.toLowerCase(); const from = network(r.ip); await ready(); const u = await store.user(name); const device = deviceOf(r, u);
+      if (device) await guess(`dev:${device}`, 10, 15); else { await guess(`ip:${from}`, 30, 15); await guess(`in:${from}:${key}`, 8, 15); await guess(`name:${key}`, 200, 15); }
+      const ok = await right(u, b.pass); if (!u || !ok) throw new Oops(401, owner ? 'That password is not right.' : 'That name and password do not match.');
+      await forgive(device ? `dev:${device}` : `in:${from}:${key}`); return signIn(r, u);
     },
     'POST /api/logout': async (r) => { const t = tokenOf(r); if (t) await store.dropSession(sha(t)); r.out['Set-Cookie'] = cookie(r, '', 0); return { ok: 1 }; },
-    'POST /api/password': async (r) => { const u = await who(r); if (owner) throw new Oops(403, 'Change PLANNER_PASSWORD where this planner is hosted instead.'); const b = await readJson(r); await guess(`pw:${u.id}`, 8, 15); if (!(await right(u, b.old))) throw new Oops(403, 'Your current password is not right.'); await store.setPass(u.id, await hashPass(checkNew(b.pass))); await store.dropSessions(u.id); return signIn(r, u); },
+    'POST /api/password': async (r) => { const u = await who(r); if (owner) throw new Oops(403, 'Change PLANNER_PASSWORD where this planner is hosted instead.'); const b = await readJson(r); await guess(`pw:${u.id}`, 8, 15); if (!(await right(u, b.old))) throw new Oops(403, 'Your current password is not right.'); await store.setPass(u.id, await hashPass(checkNew(b.pass))); await store.dropSessions(u.id); return signIn(r, await store.user(u.name)); },
     'POST /api/delete-account': async (r) => { const u = await who(r); const b = await readJson(r); await guess(`pw:${u.id}`, 8, 15); if (!(await right(u, b.pass))) throw new Oops(403, 'That password is not right.'); await store.dropUser(u.id); owning = null; r.out['Set-Cookie'] = cookie(r, '', 0); return { ok: 1 }; },
     'POST /api/sync': async (r) => {
       const u = await who(r); limit(`sy:${u.id}`, 600, 5); const b = await readJson(r, LIMIT.body);
@@ -123,10 +156,11 @@ export function createCore({ store, signup = 'first', code = '', owner = '', pro
       return { fix, bad, cursor: rows.length ? rows.at(-1).seq : cursor, more, docs: rows.map((x) => ({ c: x.col, d: JSON.parse(x.body) })) };
     },
     'POST /api/feed': async (r) => { const u = await who(r); const b = await readJson(r); limit(`fd:${u.id}`, 60, 10); return { text: await fetchFeed(b.url) }; },
-    /** Looks at GitHub at most once every 15 days, and remembers the answer. Nothing about the owner is sent. */
+    'POST /api/ai': async (r) => { const u = await who(r); limit(`ai:${u.id}`, 200, 10); return relay(await readJson(r, LIMIT.body)); },
+    /** Looks at GitHub a few times a day at most, and remembers the answer. Nothing about the owner is sent. */
     'GET /api/update': async (r) => {
       if (owner) await who(r); let seen = JSON.parse((await store.meta('update')) ?? 'null'); const now = Date.now(); const asked = r.query.has('now'); if (asked) limit(`ud:${r.ip}`, 6, 60);
-      if (asked || !seen || now - seen.at > CHECK_DAYS * DAY) if (asked || now > retry) try { seen = { at: now, latest: await latest() }; await store.setMeta('update', JSON.stringify(seen)); } catch { retry = now + 3_600_000; if (asked) throw new Oops(502, 'GitHub did not answer. Try again later.'); }
+      if (asked || !seen || now - seen.at > CHECK_HOURS * 3_600_000) if (asked || now > retry) try { seen = { at: now, latest: await latest() }; await store.setMeta('update', JSON.stringify(seen)); } catch { retry = now + 3_600_000; if (asked) throw new Oops(502, 'GitHub did not answer. Try again later.'); }
       return { version, latest: seen?.latest ?? null, at: seen?.at ?? null, newer: !!seen && newer(seen.latest, version), host, repo };
     },
   };

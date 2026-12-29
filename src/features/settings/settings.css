@@ -10,3 +10,6 @@
 
 .gate { min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: var(--g5); padding: var(--g5) 20px; } .gate .mark { width: 72px; height: 72px; } .gate form, .gate > div { width: min(100%, 380px); } .gate h1 { font-size: calc(3rem * var(--head-adj, 1)); text-align: center; } .gate .btn.big { width: 100%; justify-content: center; } .gate form .small { text-align: center; } .gate .credit { padding: 12px 0; }
 .gate ol, .st-steps { display: grid; gap: 8px; padding-left: 1.3em; list-style: decimal; } .st-steps { max-width: 62ch; margin-bottom: var(--g4); }
+
+.st-notice { display: flex; align-items: center; gap: 10px 14px; border-color: var(--accent); } .st-notice > svg { color: var(--accent); flex: none; } .st-notice p { flex: 1; min-width: 0; } .st-notice .row { flex: none; gap: 6px; } @media (max-width: 719px) { .st-notice { flex-wrap: wrap; } .st-notice p { flex-basis: calc(100% - 40px); } }
+.st-backup { margin-top: var(--g5); padding-top: var(--g5); border-top: 1px solid var(--rule); gap: 10px; } .st-backup .seg { justify-self: start; }

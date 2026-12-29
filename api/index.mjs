@@ -14,6 +14,7 @@ const handle = createCore({ store, owner, signup: 'closed', problem: !url ? 'dat
 async function answer(request) {
   const at = new URL(request.url); const headers = Object.fromEntries(request.headers);
   const a = await handle({ method: request.method, path: at.pathname, query: at.searchParams, headers, hosts: [headers['x-forwarded-host'], headers.host, at.host], https: true, ip: headers['x-real-ip'] ?? '?', body: request.body });
-  return new Response(JSON.stringify(a.json), { status: a.status, headers: a.headers });
+  const out = new Headers(); for (const [k, v] of Object.entries(a.headers)) for (const x of [v].flat()) out.append(k, x); // each cookie needs a line of its own
+  return new Response(JSON.stringify(a.json), { status: a.status, headers: out });
 }
 export const GET = answer; export const POST = answer;

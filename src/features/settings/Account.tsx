@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { clearSample, hasSample, loadSample } from '@/data/sample';
 import { clock, today } from '@/lib/date';
 import { act, exportAll, flush, getSettings, importAll, say, setSettings, useSettings } from '@/store/store';
+import { download } from '@/lib/download';
+import { Backups, backUp } from './Backups';
 import { changePassword, deleteAccount, eraseDevice, localOwner, login, logout, pending, signup, syncNow, useSync } from '@/store/sync';
 import { Block, Field, Sheet } from '@/ui/kit';
 
@@ -31,13 +33,12 @@ export function Account() {
     {ask === 'delete' && <Sheet title={locked ? 'Erase the online copy' : 'Delete account'} onClose={close} onSubmit={() => void run(() => deleteAccount(old), 'Erased from the server')} foot={<><span /><button className="btn danger">{locked ? 'Erase it' : 'Delete my account'}</button></>}><p>This removes everything stored on the server. The copy on this device stays.</p><Field label="Your password"><input className="input" type="password" autoComplete="current-password" required value={old} onChange={(e) => setOld(e.target.value)} /></Field>{err && <p role="alert" className="st-bad">{err}</p>}</Sheet>}</Block>;
 }
 
-export const download = (name: string, text: string, type = 'application/json') => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 export function YourData() {
   const [wiping, setWiping] = useState(false); const [failed, setFailed] = useState(''); const [sample, setSample] = useState(hasSample()); const { user } = useSync(); const s = useSettings();
   const read = async (f?: File) => { if (!f) return; try { const n = importAll(await f.text()); say(`Brought in ${n.toLocaleString()} records`); } catch (e) { say(msg(e)); } };
   return <Block title="Your data"><p className="st-text">Everything is stored in this browser. Clearing the browser’s site data would erase it, so keep a backup now and then. The file is plain JSON that you can open and read.</p>
-    <div className="row wrap"><button type="button" className="btn" onClick={() => download(`planner-${today()}.json`, exportAll())}>Download a backup</button><label className="btn">Restore a backup<input type="file" accept="application/json,.json" className="sr" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = ''; }} /></label>
+    <div className="row wrap"><button type="button" className="btn" onClick={() => backUp()}>Download a backup</button><label className="btn">Restore a backup<input type="file" accept="application/json,.json" className="sr" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = ''; }} /></label>
       {sample ? <button type="button" className="btn" onClick={() => { act('Sample year removed', clearSample); setSample(false); }}>Remove the sample year</button> : <button type="button" className="btn" onClick={() => { const name = s.name; const targets = s.targets; act('Sample year added', () => { loadSample(); if (name) setSettings({ name, targets }); }); setSample(true); }}>Add a sample year</button>}
-      <button type="button" className="btn bare" onClick={() => setWiping(true)}>Erase everything</button></div>
+      <button type="button" className="btn bare" onClick={() => setWiping(true)}>Erase everything</button></div><Backups />
     {wiping && <Sheet title="Erase everything" onClose={() => setWiping(false)} foot={<><button type="button" className="btn" onClick={() => download(`planner-${today()}.json`, exportAll())}>Download a backup first</button><button type="button" className="btn danger" onClick={() => { void flush().then(eraseDevice).then(() => { localStorage.removeItem('saal-sample'); location.hash = ''; location.reload(); }).catch((e: unknown) => setFailed(`Nothing was erased. ${msg(e)}`)); }}>Erase it all</button></>}>{failed && <p role="alert" className="st-bad">{failed}</p>}<p>This empties the planner on this device, including the cycle log. It cannot be undone.</p>{user && <p>Your synced copy is not touched, and will come back while you are signed in. To remove that too, delete your account.</p>}</Sheet>}</Block>;
 }

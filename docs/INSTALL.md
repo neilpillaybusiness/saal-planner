@@ -156,9 +156,14 @@ Also do this if you forgot it. Your planner is kept, and every device is signed 
 
 ## Update
 
-The planner looks for a new version every 15 days and shows **Update ready** at the bottom of the page. Nothing is installed until you say so, and your data stays where it is.
+The planner looks for a new version a few times a day. When there is one, **A new version is ready** appears at the top of the page. To look yourself, open Look and settings, then Account and data, and press **Look now**. Nothing is installed until you say so, and your data stays where it is.
 
-- **Vercel:** press **Update ready** and follow the two links there. The first time, you add a small updater file to your copy by pressing **Commit changes**. After that, it is one press.
+- **Vercel, the first time:**
+  1. Press **Update**. It opens the Updates box.
+  2. Press **add the updater to your copy**. GitHub opens with a file already filled in.
+  3. Press **Commit changes**, then **Commit changes** again. Do not change anything.
+  4. Wait two or three minutes and reload your planner. The Updates box shows the new version number.
+- **Vercel, every time after that:** press **Update**, then **your updater**, then **Run workflow**, and the green **Run workflow** button.
 - **Render:** open your service and press **Manual Deploy**, then **Deploy latest commit**.
 - **Your own computer:** download it again, copy your old `data` folder into the new folder, and start it.
 - **Docker:** `git pull`, then `docker compose up -d --build` with your password as before.
@@ -167,7 +172,7 @@ An update replaces the planner's own files. If you changed the code yourself, ke
 
 ## Back up
 
-In the planner, open Look and settings, then Account and data, and press **Download a backup**. **Restore a backup** brings it back, even into a copy hosted somewhere else, so you can move at any time.
+In the planner, open Look and settings, then Account and data, and press **Download a backup**. There you can also choose **a backup every 15 days**: automatic, or a reminder. **Restore a backup** brings it back, even into a copy hosted somewhere else, so you can move at any time.
 
 ## Something went wrong
 

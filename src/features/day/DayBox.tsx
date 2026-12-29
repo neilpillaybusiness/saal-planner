@@ -1,7 +1,7 @@
 import { ArrowUpIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFlip } from '@/ui/motion';
-import { providerOf, useAi } from '@/ai/config';
+import { aiName, providerOf, useAi } from '@/ai/config';
 import { AiError } from '@/ai/providers';
 import { phase, relative, today, type ISO } from '@/lib/date';
 import { href } from '@/lib/route';
@@ -71,7 +71,7 @@ export function DayBox({ date, autoFocus, onDone }: { date?: ISO; autoFocus?: bo
       <button className={`btn ${text.trim() ? 'main' : ''}`} disabled={!!text.trim() && !ready.length}>{ready.length > 1 ? `Add ${ready.length}` : 'Add'}<ArrowUpIcon size={16} weight="bold" aria-hidden /></button></div>
     <div id={`${id}-r`}>{error && <p className="day-bad" role="alert">{error}</p>}
       {shown.length > 0 ? <><ul className="day-out" ref={output} aria-label="What this will do">{shown.map(({ l, c, x }, i) => <Row key={identities[i].id} motionId={identities[i].id} l={l} x={x} c={c} set={(p) => choose(l.key, p)} />)}</ul>
-        <div className="day-foot">{before !== undefined && <button type="button" className="link" onClick={() => { setText(before); setBefore(undefined); setPicks({}); }}>Back to my words</button>}{rest.length > 1 && <button type="button" className="btn" onClick={() => setPicks((p) => ({ ...p, ...Object.fromEntries(rest.map(({ l }) => [l.key, { ...p[l.key], alt: l.alts.findIndex((a) => a.label === 'Journal') }])) }))}>Keep the rest in my journal</button>}{config && before === undefined && (lost || text.length > 90) && <><button type="button" className="btn" disabled={busy} onClick={() => void ask()}>{busy ? 'Reading it' : `Let ${providerOf(config.provider).name} read it`}</button><span className="quiet small">Sends what you typed to {providerOf(config.provider).maker}, and nothing else.</span></>}</div></>
+        <div className="day-foot">{before !== undefined && <button type="button" className="link" onClick={() => { setText(before); setBefore(undefined); setPicks({}); }}>Back to my words</button>}{rest.length > 1 && <button type="button" className="btn" onClick={() => setPicks((p) => ({ ...p, ...Object.fromEntries(rest.map(({ l }) => [l.key, { ...p[l.key], alt: l.alts.findIndex((a) => a.label === 'Journal') }])) }))}>Keep the rest in my journal</button>}{config && before === undefined && (lost || text.length > 90) && <><button type="button" className="btn" disabled={busy} onClick={() => void ask()}>{busy ? 'Reading it' : `Let ${aiName(config)} read it`}</button><span className="quiet small">Sends what you typed to {config.provider === 'other' ? aiName(config) : providerOf(config.provider).maker}, and nothing else.</span></>}</div></>
         : saved.length > 0 ? <p className="day-saved" role="status">{saved.length === 1 ? 'Saved' : `Saved ${saved.length}`}: {saved.map((l, i) => <span key={i}>{i > 0 && ', '}<a href={href(...place(l.make))}>{l.title}</a></span>)}</p>
         : !text.trim() && <p className="day-eg quiet small">{phase() === 'before' ? 'Plans, goals and dates, in your own words. Try ' : 'Plans, changes and what you did. Try '}{eg.map((e) => <button type="button" className="link" key={e} onClick={() => { type(e); box.current?.focus(); }}>{e}</button>)}</p>}</div></form>;
 }
