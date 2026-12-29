@@ -4,14 +4,102 @@
 
 > 📱💻 **Works on your phone, tablet and laptop, and syncs when you log in to the same account.**
 
-[**Install**](#install) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
+[**Install**](#install) · [Screens](#a-look-inside) · [Features](#features) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
 
-![A day in the planner, showing the sample year](docs/preview.png)
+<img src="docs/images/type-your-day.webp" alt="Typing a day in one sentence and seeing it sorted into calendar, money, sleep, water and to-dos">
 
-- **Yours alone.** You run your own copy, behind your own password. No ads, no tracking.
-- **Works offline.** Changes are saved on the device and sync when you are back online.
-- **Set up for you.** Answer a few questions and it builds your year: goals with steps, habits, daily targets, budgets.
-- **No AI needed.** You can add your own key if you want an assistant.
+<p align="center"><i>Type it once. It shows what it understood before anything is saved.</i></p>
+
+<img src="docs/images/phone.webp" alt="The planner on a phone: today, a day in the calendar, habits, money and water">
+
+<p align="center"><i>The same planner on your phone.</i></p>
+
+## A look inside
+
+These are real screens, showing the sample year that comes with the planner.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/month.webp" alt="The month view with plans across each week"><br><b>Calendar</b><br>Year, month, week, day and list. Repeating plans, holidays, and other calendars.</td>
+    <td width="50%" valign="top"><img src="docs/images/year.webp" alt="The whole of 2027 on one page"><br><b>The whole year</b><br>All 365 days on one page, coloured by plans, mood, sleep and more.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/goals.webp" alt="Goal cards with steps and progress"><br><b>Goals</b><br>Steps, dates and an honest note on whether you are on pace.</td>
+    <td width="50%" valign="top"><img src="docs/images/habits.webp" alt="A month of habit ticks"><br><b>Habits</b><br>A full tick, a tiny version for hard days, or a skip.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/money.webp" alt="What is safe to spend per day"><br><b>Money</b><br>What is safe to spend each day, budgets, bills, savings and debts.</td>
+    <td width="50%" valign="top"><img src="docs/images/sleep.webp" alt="The sleep dial and the last 14 nights"><br><b>Sleep and body</b><br>Sleep, water, meals, workouts, weights and steps.</td>
+  </tr>
+</table>
+
+<details>
+<summary><b>See more screens</b></summary>
+<br>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/week.webp" alt="A week with time blocks"><br><b>Week</b><br>Drag plans to move them.</td>
+    <td width="50%" valign="top"><img src="docs/images/food-and-water.webp" alt="Water glass and meals"><br><b>Food and water</b><br>A glass you can drag, and light meal notes. Calories are optional.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/movement.webp" alt="Workout log"><br><b>Movement</b><br>Workouts, sets and your best lifts.</td>
+    <td width="50%" valign="top"><img src="docs/images/patterns.webp" alt="What moves together"><br><b>Patterns</b><br>What goes with a good day, from your own numbers.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/mind-maps.webp" alt="Two mind maps"><br><b>Mind maps</b><br>Turn a branch into a to-do or a goal.</td>
+    <td width="50%" valign="top"><img src="docs/images/journal.webp" alt="A journal page"><br><b>Journal</b><br>Morning and evening questions, mood and energy.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/library.webp" alt="Book shelves"><br><b>Library</b><br>Books, podcasts and what to read next.</td>
+    <td width="50%" valign="top"><img src="docs/images/work.webp" alt="A content calendar"><br><b>Work</b><br>Content, clients and business numbers.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/plan-finder.webp" alt="Seven short questionnaires"><br><b>Plan finder</b><br>Short questions that work out a plan, with the sums shown.</td>
+    <td width="50%" valign="top"><img src="docs/images/looks.webp" alt="Colours and lettering"><br><b>Looks</b><br>Ten colours or your own, and five lettering styles.</td>
+  </tr>
+</table>
+
+</details>
+
+<img src="docs/images/light.webp" alt="The Today page in light mode with a blue accent">
+
+<p align="center"><i>Light or dark, in any colour you like.</i></p>
+
+## Features
+
+**Every day**
+- **Type your day** in one sentence. It understands typos and common Hinglish, and asks when it is not sure.
+- **To-dos** you can sort in one tap by what matters most, with a someday list.
+- **Plan my day** fits your to-dos around your plans. **Make today lighter** moves what can wait to a quieter day.
+- **Today page** you can arrange, with only the cards you use.
+
+**The year**
+- **Calendar:** year, month, week, 3 days, day and list, with drag and drop, repeating events and holidays.
+- **Other calendars:** import a file, or follow a calendar by its link.
+- **Goals** with steps and pace, ready-made goals to start from, a wheel of life and a weekly review.
+- **Habits** with a tiny version for hard days, and skips that do not count against you.
+- **Mind maps** that turn into to-dos and goals.
+
+**You**
+- **Sleep, water, meals, caffeine, steps, weight, workouts and sets.** Calories are optional.
+- **Period tracking**, off until you turn it on, and kept on that one device only.
+- **Journal, mood and energy, meditation and focus timers.**
+- **Patterns** that show what goes with your good days.
+
+**Money and work**
+- **Safe to spend today**, budgets, bills, savings pots and a plan for debts. Import and export as CSV.
+- **Content calendar, clients and business numbers.**
+- **Books and podcasts**, with ideas for what to read next.
+
+**Yours**
+- **Private:** your own copy, behind your own password. No ads, no tracking.
+- **Phone, tablet and laptop** in sync. Works offline and catches up later.
+- **Set up for you** from a few questions. You see everything first and can untick any of it.
+- **Seven short questionnaires** for goals, fitness, food, sleep, money, business and content.
+- **Light and dark**, ten colours or your own, five lettering styles, and movement you can turn off.
+- **Backups** in one file, and Undo nearly everywhere.
+- **AI only if you want it**, with your own Claude, Gemini or ChatGPT key. It suggests, and you press Add.
 
 ## Install
 
