@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { MAKER } from '@/brand';
 import { COLS, LOCAL_ONLY, type Base, type Col, type Settings } from './schema';
 import { flush, halt, onLocalChange, receive, useStore, wipe } from './store';
 
@@ -109,6 +110,8 @@ export async function fetchFeed(url: string): Promise<string> { if (!useSync.get
 // ---- new versions ----
 export interface Update { version: string; latest: string | null; at: number | null; newer: boolean; host: 'vercel' | 'render' | 'own'; repo: string | null }
 export const useUpdate = create<{ info: Update | null }>(() => ({ info: null }));
+/** True for the maker's own planner on Vercel, connected to the public project itself: every change goes online without anybody pressing anything. */
+export const updatesItself = (i: Pick<Update, 'host' | 'repo'>) => i.host === 'vercel' && !!i.repo && `https://github.com/${i.repo}`.toLowerCase() === MAKER.code.toLowerCase();
 /** The server looks at GitHub a few times a day at most and remembers the answer; `now` makes it look again. */
 export async function checkUpdate(now = false): Promise<Update | null> { try { const info = await api<Update>(now ? 'update?now=1' : 'update'); useUpdate.setState({ info }); return info; } catch (e) { if (now) throw e; return null; } }
 

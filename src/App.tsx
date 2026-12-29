@@ -8,7 +8,7 @@ import { Capture } from './features/today/Capture';
 import { clock, daysToGo, nowMin, phase, short, today } from './lib/date';
 import { go, goNow, href, pageReady, useRoute } from './lib/route';
 import { useSettings, useStore } from './store/store';
-import { useSync, useUpdate } from './store/sync';
+import { updatesItself, useSync, useUpdate } from './store/sync';
 import { SyncBadge } from './store/SyncBadge';
 import { usePaint } from './theme/apply';
 import { Sheet, ToastHost } from './ui/kit';
@@ -115,7 +115,7 @@ export default function App() {
 /** One quiet line under every page. */
 export function Credit() {
   const { info } = useUpdate();
-  return <footer className="credit"><span>Made by <a href={MAKER.url} target="_blank" rel="noopener noreferrer">{MAKER.name}</a></span><a href={MAKER.code} target="_blank" rel="noopener noreferrer">GitHub</a>{info?.newer && <a href={href('settings', 'account')}>Update ready</a>}</footer>;
+  return <footer className="credit"><span>Made by <a href={MAKER.url} target="_blank" rel="noopener noreferrer">{MAKER.name}</a></span><a href={MAKER.code} target="_blank" rel="noopener noreferrer">GitHub</a>{info?.newer && !updatesItself(info) && <a href={href('settings', 'account')}>Update ready</a>}</footer>;
 }
 /** Twelve months around a lit day. */
 export const Mark = () => <svg className="mark" viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="11" fill="var(--fill)" /><circle cx="20" cy="20" r="11" fill="none" stroke="var(--on-fill)" strokeWidth="3.4" strokeDasharray="3.6 2.16" transform="rotate(-99 20 20)" /><circle cx="20" cy="20" r="4.2" fill="var(--on-fill)" /></svg>;

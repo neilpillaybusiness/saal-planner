@@ -182,6 +182,7 @@ In the planner, open Look and settings, then Account and data, and press **Downl
 | **That password is not right** | Capital letters and spaces count. Still stuck? [Change it](#change-the-password). |
 | **Too many tries** | Wait for the time it says, then try again. |
 | **Something went wrong on the server** | Usually the database. On Vercel, open Storage and check that Neon is connected. On Render, check that `DATABASE_URL` is the whole connection string. |
+| You deleted your copy on GitHub | The planner stays online with your data, but cannot update. Make a new copy at [github.com/new/import](https://github.com/new/import): paste `https://github.com/neilpillaybusiness/saal-planner`, choose **Private**, and press **Begin import**. Then, in your Vercel project, open **Settings**, **Git**, and connect the new copy. Do not delete the Vercel project, because your database belongs to it. |
 | It takes a minute to open (Render) | It was asleep. That is how the free plan works. |
 | The start file opens and closes at once | Node is missing or old. Install the LTS version again. |
 | Changes are not on my other device | Open the planner on both, and check the last sync time in Look and settings, Account and data. |
