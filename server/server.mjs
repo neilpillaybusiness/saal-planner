@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Saal server: serves the planner and, for people who sign in, keeps their devices in step.
-// No dependencies. Needs Node 22.13 or newer. Data lives in one SQLite file.
+// Needs Node 22.13 or newer. Data lives in one SQLite file, or in Postgres when DATABASE_URL is set.
 //
 //   node server/server.mjs                 start (http://localhost:8080)
 //   node server/server.mjs adduser mira    create an account (asks for a password)
@@ -9,6 +9,7 @@
 //
 // Settings (environment variables), all optional:
 //   PORT=8080  HOST=0.0.0.0  DATA_DIR=./data
+//   DATABASE_URL=postgres://...    keep the planner in Postgres instead of a file, for hosts that forget their files
 //   SIGNUP=first | open | closed   who can create an account from the sign-in screen (first = only the first person)
 //   SIGNUP_CODE=...                when set, anybody with this code can create an account
 //   PLANNER_PASSWORD=...           when set, the planner is one person's, and nothing opens without this password
@@ -26,9 +27,10 @@ export { isPublic, openDb };
 const HERE = dirname(fileURLToPath(import.meta.url)); const VERSION = JSON.parse(readFileSync(join(HERE, '..', 'package.json'), 'utf8')).version;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
 
-export function createApp({ dataDir, dist, signup = 'first', code = '', owner = '', trustProxy = false, ...more } = {}) {
-  const db = openDb(dataDir); const root = resolve(dist); const store = sqliteStore(db); const handle = createCore({ store, signup, code, owner, version: VERSION, ...more });
-  const sweep = setInterval(store.prune, 60_000); sweep.unref();
+/** Give it a dataDir for a SQLite file, or a ready-made store. */
+export function createApp({ dataDir, store: other, dist, signup = 'first', code = '', owner = '', trustProxy = false, ...more } = {}) {
+  const db = other ? null : openDb(dataDir); const root = resolve(dist); const store = other ?? sqliteStore(db); const handle = createCore({ store, signup, code, owner, version: VERSION, ...more });
+  const sweep = setInterval(() => store.prune?.(), 60_000); sweep.unref();
   const ipOf = (req) => (trustProxy && String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim()) || req.socket.remoteAddress || '?';
   const isHttps = (req) => !!req.socket.encrypted || (trustProxy && req.headers['x-forwarded-proto'] === 'https');
   const serveFile = (req, res, path) => {
@@ -52,7 +54,7 @@ export function createApp({ dataDir, dist, signup = 'first', code = '', owner = 
       if (res.headersSent) return res.destroy(); res.writeHead(known ? e.status : 500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', Connection: 'close' }); res.end(JSON.stringify({ error: known ? e.message : 'Something went wrong on the server.' }));
     }
   });
-  server.headersTimeout = 15_000; server.requestTimeout = 60_000; server.on('close', () => { clearInterval(sweep); db.close(); });
+  server.headersTimeout = 15_000; server.requestTimeout = 60_000; server.on('close', () => { clearInterval(sweep); db?.close(); });
   return { server, db };
 }
 
@@ -60,6 +62,7 @@ export function createApp({ dataDir, dist, signup = 'first', code = '', owner = 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const env = process.env; const dataDir = resolve(env.DATA_DIR ?? join(HERE, '..', 'data')); const [cmd, name] = process.argv.slice(2);
   if (cmd) {
+    if (env.DATABASE_URL) { console.error('These commands are for the SQLite file. With DATABASE_URL, change PLANNER_PASSWORD instead.'); process.exit(1); }
     const db = openDb(dataDir);
     const ask = async () => { if (!process.stdin.isTTY) { let s = ''; for await (const c of process.stdin) s += c; return s.replace(/\r?\n$/, ''); } const rl = createInterface({ input: process.stdin, output: process.stdout }); const a = await rl.question('Password (at least 8 characters, shown as you type): '); rl.close(); return a; };
     try {
@@ -72,8 +75,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const dist = join(HERE, '..', 'dist'); if (!existsSync(join(dist, 'index.html'))) { console.error('The planner is not built yet. Run: npm install && npm run build'); process.exit(1); }
     const signup = env.SIGNUP ?? 'first'; if (!['first', 'open', 'closed'].includes(signup)) { console.error('SIGNUP must be first, open or closed.'); process.exit(1); }
     const owner = env.PLANNER_PASSWORD ?? ''; if (owner && owner.length < 8) { console.error('PLANNER_PASSWORD needs at least 8 characters.'); process.exit(1); }
-    const { server } = createApp({ dataDir, dist, signup, owner, code: env.SIGNUP_CODE ?? '', trustProxy: env.TRUST_PROXY === '1' }); const port = Number(env.PORT ?? 8080);
-    server.listen(port, env.HOST ?? '0.0.0.0', () => console.log(`Saal is running at http://localhost:${port}  (data in ${dataDir})`));
+    let store; if (env.DATABASE_URL) { const { default: pg } = await import('pg'); const { postgresStore } = await import('./postgres.mjs'); const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10_000 }); pool.on('error', (e) => console.error('database', e.message)); store = postgresStore(pool); }
+    // On a host with its own database the address is public from the first minute, so the password is not optional.
+    const problem = env.DATABASE_URL && owner.length < 8 ? 'password' : env.RENDER && !env.DATABASE_URL ? 'database' : null;
+    const { server } = createApp({ dataDir, store, problem, host: env.RENDER ? 'render' : 'own', dist, signup, owner, code: env.SIGNUP_CODE ?? '', trustProxy: env.TRUST_PROXY === '1' }); const port = Number(env.PORT ?? 8080);
+    server.listen(port, env.HOST ?? '0.0.0.0', () => console.log(`Saal is running at http://localhost:${port}  (data in ${store ? 'Postgres' : dataDir})`));
     for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { server.close(() => process.exit(0)); server.closeAllConnections(); });
   }
 }

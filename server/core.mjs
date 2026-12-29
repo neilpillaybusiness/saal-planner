@@ -100,7 +100,7 @@ export function createCore({ store, signup = 'first', code = '', owner = '', pro
   const right = async (u, pass) => { const p = String(pass ?? '').slice(0, 200); return owner ? same(p, owner) : checkPass(p, u?.pass ?? DUMMY); };
   let retry = 0;
   const api = {
-    'GET /api/info': async (r) => { if (problem) return { saal: 1, signup: 'closed', user: null, locked: true, problem }; let user = null; try { user = (await who(r)).name; } catch (e) { if (!(e instanceof Oops)) throw e; } return { saal: 1, signup: await canSignUp(), user, locked: !!owner }; },
+    'GET /api/info': async (r) => { if (problem) return { saal: 1, signup: 'closed', user: null, locked: true, problem, host }; let user = null; try { user = (await who(r)).name; } catch (e) { if (!(e instanceof Oops)) throw e; } return { saal: 1, signup: await canSignUp(), user, locked: !!owner }; },
     'POST /api/signup': async (r) => {
       const b = await readJson(r); await guess(`up:${r.ip}`, 10, 60); const mode = await canSignUp(); if (mode === 'closed') throw new Oops(403, 'New accounts are closed here. Ask whoever runs this planner.');
       if (mode === 'code' && !(typeof b.code === 'string' && same(b.code, code))) throw new Oops(403, 'That invite code is not right.');

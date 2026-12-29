@@ -4,7 +4,10 @@ services:
     ports: ["8080:8080"]
     volumes: ["saal-data:/data"]
     environment:
-      SIGNUP: first # only the first person can make an account
+      # One password for the whole planner, at least 8 characters:  PLANNER_PASSWORD='...' docker compose up -d
+      # Without it, anybody who can reach the address can open a planner, and the first person can make an account.
+      PLANNER_PASSWORD: ${PLANNER_PASSWORD:-}
+      SIGNUP: first
       # Set to 1 when a proxy (Caddy, nginx, Cloudflare Tunnel) sits in front:
       # TRUST_PROXY: "1"
     restart: unless-stopped

@@ -1,51 +1,48 @@
 # Saal
 
-A free planner for 2027, and only 2027, that you run yourself. It works in the browser on a phone or a computer, works offline, and has no ads or tracking. AI is optional and off unless you add your own key.
+**A free, private planner for 2027.** Type your day in a sentence and it goes to the right place: calendar, to-dos, habits, goals, money, sleep, food, journal.
 
-Before 1 January you can set it up and plan; logging opens with the year. It starts by asking you a few questions: your name, what the year is about, your goals, your day, what you want to track. A script then sets up the whole planner from your answers: goals with steps, habits, time in your calendar, daily targets with their sums, budgets, a mind map, and only the pages you need. You see the full list first and can untick anything.
+[**Install**](#install) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
 
-![A day in the planner, with a sample year](docs/preview.png)
+![A day in the planner, showing the sample year](docs/preview.png)
 
-## Put it online, free
+- **Yours alone.** You run your own copy, behind your own password. No ads, no tracking.
+- **On every device.** Phone, tablet and laptop stay in step, and it works without a connection.
+- **Set up for you.** Answer a few questions and it builds your year: goals with steps, habits, daily targets, budgets.
+- **No AI needed.** You can add your own key if you want an assistant.
 
-Your own private copy, on every device you use, behind your password. You need a free [GitHub](https://github.com/signup) and a free [Vercel](https://vercel.com/signup) account.
+## Install
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fneilpillaybusiness%2Fsaal-planner&project-name=my-planner&repository-name=my-planner&env=PLANNER_PASSWORD&envDescription=The%20password%20that%20opens%20your%20planner.%20At%20least%208%20characters.&envLink=https%3A%2F%2Fgithub.com%2Fneilpillaybusiness%2Fsaal-planner%23put-it-online-free&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+No coding needed. Pick one way:
 
-1. Press the button and sign in to Vercel with GitHub.
-2. Add the Neon database when it asks, on the free plan. This is where your planner is kept.
-3. Type a password in `PLANNER_PASSWORD`, at least 8 characters, and press Deploy.
+| | Way | Cost | Good to know |
+|---|---|---|---|
+| **A** | **[Vercel](docs/INSTALL.md#a-vercel-recommended)** | Free | **The easiest.** Start here. |
+| **B** | [Render and Neon](docs/INSTALL.md#b-render-and-neon) | Free | Takes about a minute to wake up |
+| **C** | [Your own computer](docs/INSTALL.md#c-your-own-computer) | Free | Works while the computer is on |
+| **D** | [Docker, or any other host](docs/INSTALL.md#d-docker-or-any-other-host) | Depends | For people who already run a server |
+
+### The easiest way, in four steps
+
+1. Make a free [GitHub account](https://github.com/signup), if you do not have one.
+2. Press this button and choose **Continue with GitHub**.
+
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fneilpillaybusiness%2Fsaal-planner&project-name=my-planner&repository-name=my-planner&env=PLANNER_PASSWORD&envDescription=The%20password%20that%20opens%20your%20planner.%20At%20least%208%20characters.&envLink=https%3A%2F%2Fgithub.com%2Fneilpillaybusiness%2Fsaal-planner%23install&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+
+3. On the page that opens, **add Neon** on the Free plan, type a **password** of at least 8 characters, and press **Deploy**.
 4. Open the address Vercel gives you and type your password. Do the same on your phone.
 
-To have it as an app, open it on your phone and choose Add to Home Screen (Share on an iPhone, the menu on Android).
+**[The full guide](docs/INSTALL.md)** goes through every way step by step, and covers your phone, changing the password, updates, backups and what to do when something goes wrong.
 
-Nobody can open it without the password. It is your copy, in your accounts: the people who made this planner cannot see it. If you skipped the database or the password, the planner tells you what to do.
+## How to use it
 
-**Change or forgot the password:** in Vercel, open your project, then Settings, Environment Variables, change `PLANNER_PASSWORD`, and redeploy. Your planner is kept, and every device is signed out.
+1. **Look around first.** The first page has a sample year to try. Remove it any time.
+2. **Answer the questions.** You see everything it wants to add, and can untick any of it.
+3. **Each day, type what is happening** in the box at the top of Today, and press Add.
 
-**Updates:** the planner looks here for a new version every 15 days and shows "Update ready" at the bottom of the page. Installing takes one press, and never happens by itself. An update replaces the planner's files, so changes you made to the code yourself are overwritten; your data is not touched.
+Before 1 January you can set up and plan. Logging opens with the year.
 
-Vercel's free plan is for personal use.
-
-## Or run it on your own computer
-
-1. Install [Node](https://nodejs.org) (22.13 or newer).
-2. [Download the planner](https://github.com/neilpillaybusiness/saal-planner/archive/refs/heads/main.zip) and unzip it.
-3. Double-click `start.command` on a Mac, or `start.bat` on Windows.
-
-It opens at http://localhost:8080. On Linux, run `./start.command`. With Docker, run `docker compose up -d`.
-
-To use it on your phone too, keep it running and open Look and settings, then Account and data, and make an account. Only the first person can, so it is yours. Then sign in on the phone with the same name and password.
-
-- **At home, on the same Wi-Fi:** use your computer's address, such as `http://192.168.1.20:8080`.
-- **From anywhere, and to add it to your home screen:** the address needs to start with `https`. [Tailscale](https://tailscale.com) is the easy way: install it on both devices and run `tailscale serve 8080`. If you have a domain, `caddy reverse-proxy --from planner.example.com --to :8080` does the same. Set `TRUST_PROXY=1` with either.
-- **To lock the whole planner behind one password,** as on Vercel, start it with `PLANNER_PASSWORD` set.
-
-Forgotten your password? On the computer, run `node server/server.mjs passwd yourname`. To update, download it again and copy your `data` folder across.
-
-You can also run `npm ci && npm run build` and put the `dist` folder on any static host. Everything then stays in the one browser you use, with no password or syncing, and a backup file to move it.
-
-## Type your day
+### Type your day
 
 The box at the top of Today, and behind the Add button, takes everything in one go:
 
@@ -77,7 +74,7 @@ It can suggest goals during setup, plan a month or the whole year, turn a rough 
 
 ## Your data
 
-- It lives in your browser and in your own database: Neon if you used the button, or `data/saal.db` on your own computer. Download a backup from the planner now and then.
+- It lives in your browser and in your own database: Neon if you used Vercel or Render, or `data/saal.db` on your own computer. Download a backup from the planner now and then.
 - Nothing is sent anywhere except your own server. That server asks GitHub for the newest version number every 15 days, and sends nothing about you. The cycle log is not even sent there.
 - When the same thing changes on two devices, the newest change wins.
 

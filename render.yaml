@@ -1,0 +1,19 @@
+# Lets the "Deploy to Render" button set everything up. It asks for the two values marked sync: false.
+services:
+  - type: web
+    name: my-planner
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/server.mjs
+    healthCheckPath: /api/info
+    autoDeployTrigger: "off" # you decide when to update: Manual Deploy, then Deploy latest commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: PLANNER_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false

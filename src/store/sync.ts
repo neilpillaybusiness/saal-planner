@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { COLS, LOCAL_ONLY, type Base, type Col, type Settings } from './schema';
 import { flush, halt, onLocalChange, receive, useStore, wipe } from './store';
 
-interface Sync { /** null = still finding out, false = plain static hosting with no accounts */ server: boolean | null; signup: 'open' | 'code' | 'closed'; user: string | null; state: 'idle' | 'busy' | 'offline' | 'signedout' | 'error'; error?: string; last?: number; /** true when this planner belongs to one person and opens only with the password */ locked: boolean; /** what is missing when a new copy is not set up yet */ problem?: 'database' | 'password'; /** showing the password page */ gate: boolean; /** the first answer from the server is in, or there is none to wait for */ booted: boolean }
+interface Sync { /** null = still finding out, false = plain static hosting with no accounts */ server: boolean | null; signup: 'open' | 'code' | 'closed'; user: string | null; state: 'idle' | 'busy' | 'offline' | 'signedout' | 'error'; error?: string; last?: number; /** true when this planner belongs to one person and opens only with the password */ locked: boolean; /** what is missing when a new copy is not set up yet */ problem?: 'database' | 'password'; host?: 'vercel' | 'render' | 'own'; /** showing the password page */ gate: boolean; /** the first answer from the server is in, or there is none to wait for */ booted: boolean }
 
 // ---- what this browser remembers. Always read fresh from storage, because other tabs share it. ----
 const KEY = 'saal-sync'; const DIRTY = 'saal-dirty:';
@@ -107,7 +107,7 @@ export async function eraseDevice() { changeOwner({ cursor: 0 }); forget(); awai
 export async function fetchFeed(url: string): Promise<string> { if (!useSync.getState().user) throw new ApiError('Calendar subscriptions need the self-hosted server and a signed-in account. You can still import an .ics file.', 0); return (await api<{ text: string }>('feed', { url })).text; }
 
 // ---- new versions ----
-export interface Update { version: string; latest: string | null; at: number | null; newer: boolean; host: 'vercel' | 'own'; repo: string | null }
+export interface Update { version: string; latest: string | null; at: number | null; newer: boolean; host: 'vercel' | 'render' | 'own'; repo: string | null }
 export const useUpdate = create<{ info: Update | null }>(() => ({ info: null }));
 /** The server looks at GitHub at most every 15 days and remembers the answer; `now` makes it look again. */
 export async function checkUpdate(now = false): Promise<Update | null> { try { const info = await api<Update>(now ? 'update?now=1' : 'update'); useUpdate.setState({ info }); return info; } catch (e) { if (now) throw e; return null; } }
@@ -116,8 +116,11 @@ export async function startSync() {
   onLocalChange((c, d) => { if (LOCAL_ONLY.has(c) || stale() || !memo().user) return; mark(c, d); soon(); });
   // Another tab signed in, signed out or erased things: this one is out of date, so start again.
   window.addEventListener('storage', (e) => { if (e.key === KEY && stale()) { halt(); location.reload(); } });
-  try { const i = await api<{ saal: number; signup: Sync['signup']; user: string | null; locked?: boolean; problem?: Sync['problem'] }>('info'); if (i.saal !== 1) throw new Error(); const u = memo().user; const ours = !!i.user && i.user === u; const locked = !!i.locked; save({ locked }); useSync.setState({ server: true, signup: i.signup, user: ours ? i.user : null, state: u && !ours ? 'signedout' : 'idle', locked, problem: i.problem, gate: locked && !ours }); }
+  try { const i = await api<{ saal: number; signup: Sync['signup']; user: string | null; locked?: boolean; problem?: Sync['problem']; host?: Sync['host'] }>('info'); if (i.saal !== 1) throw new Error(); const u = memo().user; const ours = !!i.user && i.user === u; const locked = !!i.locked; save({ locked }); useSync.setState({ server: true, signup: i.signup, user: ours ? i.user : null, state: u && !ours ? 'signedout' : 'idle', locked, problem: i.problem, host: i.host, gate: locked && !ours }); }
   catch (e) { const m = memo(); const down = (m.user || m.locked) && e instanceof ApiError; const gate = shut(m); useSync.setState({ server: !!down, user: down && !gate ? m.user : null, state: down ? 'offline' : 'idle', locked: !!m.locked, gate }); }
   if (!useSync.getState().server) return useSync.setState({ booted: true }); await syncNow(); useSync.setState({ booted: true }); void checkUpdate();
-  window.addEventListener('online', () => soon(100)); document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(100); }); setInterval(() => { if (!document.hidden) soon(0); }, 60_000);
+  window.addEventListener('online', () => soon(100)); document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(100); }); // Look for news every minute while somebody is here. A page left open and untouched stops asking, so a free database can sleep.
+  let touched = Date.now(); const here = () => { const idle = Date.now() - touched > 180_000; touched = Date.now(); if (idle) soon(50); };
+  for (const e of ['pointerdown', 'keydown', 'pointermove'] as const) window.addEventListener(e, here, { passive: true });
+  setInterval(() => { if (!document.hidden && Date.now() - touched < 180_000) soon(0); }, 60_000);
 }
