@@ -156,14 +156,18 @@ Also do this if you forgot it. Your planner is kept, and every device is signed 
 
 ## Update
 
-The planner looks for a new version a few times a day. When there is one, **A new version is ready** appears at the top of the page. To look yourself, open Look and settings, then Account and data, and press **Look now**. Nothing is installed until you say so, and your data stays where it is.
+In the planner, open **Look and settings**, then **Updates**, and press **Check for updates**. If there is a new version, press **Update now**. It installs in two or three minutes while you carry on, and then offers **Reload**. Your data stays where it is.
 
-- **Vercel, the first time:**
-  1. Press **Update**. It opens the Updates box.
-  2. Press **add the updater to your copy**. GitHub opens with a file already filled in.
-  3. Press **Commit changes**, then **Commit changes** again. Do not change anything.
-  4. Wait two or three minutes and reload your planner. The Updates box shows the new version number.
-- **Vercel, every time after that:** press **Update**, then **your updater**, then **Run workflow**, and the green **Run workflow** button.
+The planner also looks by itself a few times a day, and shows **A new version is ready** at the top of the page.
+
+**Update now needs a key, once.** The Updates page has the steps and the links. The key can start an update and nothing else.
+
+- **Vercel:** add the updater to your copy on GitHub, make a key with the link there, and paste it.
+- **Render:** copy the **Deploy Hook** link from your service's Settings, and paste it.
+
+**Without the key:**
+
+- **Vercel:** the first time, press **add the updater to your copy**, then **Commit changes**. After that, open **your updater** and press **Run workflow**.
 - **Render:** open your service and press **Manual Deploy**, then **Deploy latest commit**.
 - **Your own computer:** download it again, copy your old `data` folder into the new folder, and start it.
 - **Docker:** `git pull`, then `docker compose up -d --build` with your password as before.

@@ -109,6 +109,7 @@ These are real screens, showing the sample year that comes with the planner.
 - **Set up for you** from a few questions. You see everything first and can untick any of it.
 - **Seven short questionnaires** for goals, fitness, food, sleep, money, business and content.
 - **Light and dark**, ten colours or your own, five lettering styles, and movement you can turn off.
+- **Updates from inside the planner:** check, press Update now, reload.
 - **Backups** in one file, by hand or every 15 days, and Undo nearly everywhere.
 - **AI only if you want it**, with your own key for Claude, Gemini, ChatGPT, or another company. It picks a good model and keeps it current. It suggests, and you press Add.
 

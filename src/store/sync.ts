@@ -108,12 +108,30 @@ export async function eraseDevice() { changeOwner({ cursor: 0 }); forget(); awai
 export async function fetchFeed(url: string): Promise<string> { if (!useSync.getState().user) throw new ApiError('Calendar subscriptions need the self-hosted server and a signed-in account. You can still import an .ics file.', 0); return (await api<{ text: string }>('feed', { url })).text; }
 
 // ---- new versions ----
-export interface Update { version: string; latest: string | null; at: number | null; newer: boolean; host: 'vercel' | 'render' | 'own'; repo: string | null }
-export const useUpdate = create<{ info: Update | null }>(() => ({ info: null }));
+export interface Update { version: string; latest: string | null; at: number | null; newer: boolean; host: 'vercel' | 'render' | 'own'; repo: string | null; /** true when one press installs it */ press?: boolean }
+/** going: being built and put online. slow: it should have arrived by now. */
+interface Updating { info: Update | null; step: 'idle' | 'going' | 'done' | 'slow'; error?: string }
+export const useUpdate = create<Updating>(() => ({ info: null, step: 'idle' }));
 /** True for the maker's own planner on Vercel, connected to the public project itself: every change goes online without anybody pressing anything. */
 export const updatesItself = (i: Pick<Update, 'host' | 'repo'>) => i.host === 'vercel' && !!i.repo && `https://github.com/${i.repo}`.toLowerCase() === MAKER.code.toLowerCase();
 /** The server looks at GitHub a few times a day at most and remembers the answer; `now` makes it look again. */
 export async function checkUpdate(now = false): Promise<Update | null> { try { const info = await api<Update>(now ? 'update?now=1' : 'update'); useUpdate.setState({ info }); return info; } catch (e) { if (now) throw e; return null; } }
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Installs the newest version and waits until it is the one answering. The planner stays usable all the while. */
+export async function installUpdate(every = 8000) {
+  if (useUpdate.getState().step === 'going') return; useUpdate.setState({ step: 'going', error: undefined });
+  try { await api('update', {}); } catch (e) { return useUpdate.setState({ step: 'idle', error: (e as Error).message }); }
+  for (const end = Date.now() + 10 * 60_000; Date.now() < end; ) { await pause(every); const i = await checkUpdate(); if (i && !i.newer) return useUpdate.setState({ step: 'done' }); }
+  useUpdate.setState({ step: 'slow' });
+}
+/** Saves the key that installs updates, or forgets it. It is stored on the planner's own server and never sent back. */
+export async function setUpdater(key: string) { await api('updater', { key }); await checkUpdate(); }
+/** Opens the new version. The old one is kept for offline use, so it is swapped first. */
+export async function openNew() {
+  try { await flush(); const w = navigator.serviceWorker; const reg = await w?.getRegistration(); if (reg) { const swapped = new Promise((r) => w.addEventListener('controllerchange', r, { once: true })); await Promise.race([reg.update().then(() => (reg.installing || reg.waiting ? swapped : undefined)), pause(8000)]); } } catch { /* a plain reload still works */ }
+  location.reload();
+}
 
 export async function startSync() {
   onLocalChange((c, d) => { if (LOCAL_ONLY.has(c) || stale() || !memo().user) return; mark(c, d); soon(); });

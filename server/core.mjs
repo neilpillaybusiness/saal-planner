@@ -1,6 +1,6 @@
 // What the planner's server does, whatever it runs on: accounts, the password, syncing, calendars and the update check.
 // server.mjs runs it on your own computer with a SQLite file; ../api/index.mjs runs it on Vercel with Postgres.
-import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import http from 'node:http';
 import https from 'node:https';
@@ -85,6 +85,21 @@ export function network(ip) {
 export const newer = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 async function latestVersion() { const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/package.json`, { signal: AbortSignal.timeout(6000) }); const v = r.ok && (await r.json()).version; if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) throw new Error('no version'); return v; }
 
+// ---- installing an update from inside the planner -----------------------------
+/** Links that can do one thing: put the newest version of a project online. */
+const HOOK = { vercel: /^https:\/\/api\.vercel\.com\/v1\/integrations\/deploy\/prj_\w+\/\w+$/, render: /^https:\/\/api\.render\.com\/deploy\/srv-[\w-]+\?key=[\w-]+$/ };
+const GITHUB_KEY = /^github_pat_\w{20,}$/; const WORKFLOW = 'update-planner.yml';
+/** Kept encrypted with the planner's password, so a copy of the database alone is no use to anybody. */
+async function seal(text, pass) { const salt = randomBytes(16); const iv = randomBytes(12); const c = createCipheriv('aes-256-gcm', await scrypt(pass, salt, 32, SOPT), iv); const out = Buffer.concat([c.update(text, 'utf8'), c.final()]); return [salt, iv, c.getAuthTag(), out].map((x) => x.toString('base64url')).join('.'); }
+async function unseal(sealed, pass) { try { const [salt, iv, tag, body] = sealed.split('.').map((x) => Buffer.from(x, 'base64url')); const d = createDecipheriv('aes-256-gcm', await scrypt(pass, salt, 32, SOPT), iv); d.setAuthTag(tag); return Buffer.concat([d.update(body), d.final()]).toString('utf8'); } catch { return null; } } // a new password makes the old key unreadable: ask for it again
+async function github(ask, path, key, body) {
+  let r; try { r = await ask(`https://api.github.com${path}`, { method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(15_000), headers: { authorization: `Bearer ${key}`, accept: 'application/vnd.github+json', 'user-agent': 'saal-planner', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }); } catch { throw new Oops(502, 'GitHub did not answer. Try again in a minute.'); }
+  if (r.status === 401) throw new Oops(400, 'GitHub did not accept that key. It may have expired. Make a new one and paste it here.');
+  if (r.status === 403) throw new Oops(400, 'That key is not allowed to start the updater. Make a new one with the link, and choose your planner’s copy.');
+  if (r.status === 404) throw new Oops(400, 'The updater was not found. Either it is not in your copy yet, which is step 1, or the key was made for another repository.');
+  if (!r.ok) throw new Oops(502, 'GitHub could not start the update. Try again in a minute.');
+}
+
 /** Which of the records somebody sent should be kept. Changes nothing itself, so both databases can share it. */
 function merge(docs, { have, n, bytes, seq }) {
   const fix = []; const bad = []; const saves = new Map(); const cap = Date.now() + 10 * 60_000;
@@ -104,7 +119,7 @@ function merge(docs, { have, n, bytes, seq }) {
  * owner: when set, this is one person's planner behind this password, and nothing opens without it.
  * problem: 'database' or 'password' when the set-up is not finished, so the planner can say what is missing.
  */
-export function createCore({ store, signup = 'first', code = '', owner = '', problem = null, version = '0.0.0', repo = null, host = 'own', latest = latestVersion }) {
+export function createCore({ store, signup = 'first', code = '', owner = '', problem = null, version = '0.0.0', repo = null, host = 'own', latest = latestVersion, hook = '', ask = fetch }) {
   if (!problem && owner && owner.length < 8) problem = 'password';
   const tries = new Map(); const count = (key, ms) => { const t = Date.now(); if (tries.size > 5000) for (const [k, v] of tries) if (v.until < t) tries.delete(k); const v = tries.get(key); if (!v || v.until < t) { const f = { n: 1, until: t + ms }; tries.set(key, f); return f; } v.n++; return v; };
   const over = (v, max) => { if (v.n > max) throw new Oops(429, `Too many tries. Wait ${Math.max(1, Math.ceil((v.until - Date.now()) / 60_000))} minutes and try again.`); };
@@ -130,6 +145,10 @@ export function createCore({ store, signup = 'first', code = '', owner = '', pro
   };
   const right = async (u, pass) => { const p = String(pass ?? '').slice(0, 200); return owner ? same(p, owner) : checkPass(p, u?.pass ?? DUMMY); };
   let retry = 0;
+  const kindOf = (key) => (HOOK.vercel.test(key) ? 'vercel' : HOOK.render.test(key) ? 'render' : GITHUB_KEY.test(key) ? 'github' : null);
+  /** The key that installs updates: from the hosting settings, or the one pasted into the planner. */
+  const updater = async () => { if (!owner) return null; const kept = await store.meta('updater'); const key = kindOf(hook) ? hook : kept ? await unseal(kept, owner) : null; const kind = key && kindOf(key); return kind ? { key, kind } : null; };
+  const copy = () => { if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Oops(400, 'This planner does not know its copy on GitHub.'); return `/repos/${repo}/actions/workflows/${WORKFLOW}`; };
   const api = {
     'GET /api/info': async (r) => { if (problem) return { saal: 1, signup: 'closed', user: null, locked: true, problem, host }; let user = null; try { const u = await who(r); user = u.name; if (!deviceOf(r, u)) r.out['Set-Cookie'] = [remember(r, u)]; } catch (e) { if (!(e instanceof Oops)) throw e; } return { saal: 1, signup: await canSignUp(), user, locked: !!owner }; },
     'POST /api/signup': async (r) => {
@@ -161,7 +180,21 @@ export function createCore({ store, signup = 'first', code = '', owner = '', pro
     'GET /api/update': async (r) => {
       if (owner) await who(r); let seen = JSON.parse((await store.meta('update')) ?? 'null'); const now = Date.now(); const asked = r.query.has('now'); if (asked) limit(`ud:${r.ip}`, 6, 60);
       if (asked || !seen || now - seen.at > CHECK_HOURS * 3_600_000) if (asked || now > retry) try { seen = { at: now, latest: await latest() }; await store.setMeta('update', JSON.stringify(seen)); } catch { retry = now + 3_600_000; if (asked) throw new Oops(502, 'GitHub did not answer. Try again later.'); }
-      return { version, latest: seen?.latest ?? null, at: seen?.at ?? null, newer: !!seen && newer(seen.latest, version), host, repo };
+      return { version, latest: seen?.latest ?? null, at: seen?.at ?? null, newer: !!seen && newer(seen.latest, version), host, repo, press: !!(await updater()) };
+    },
+    /** Installs the newest version: rebuilds from the project, or starts the updater in the owner's copy. */
+    'POST /api/update': async (r) => {
+      await who(r); await readJson(r); const u = await updater(); if (!u) throw new Oops(400, 'Set up one-press updates first.'); limit('install', 6, 30);
+      if (u.kind === 'github') await github(ask, `${copy()}/dispatches`, u.key, { ref: 'main' });
+      else { let ok = false; try { ok = (await ask(u.key, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15_000) })).ok; } catch { /* said below */ } if (!ok) throw new Oops(502, `${u.kind === 'vercel' ? 'Vercel' : 'Render'} did not accept the update link. Make a new one and paste it here.`); }
+      return { ok: 1 };
+    },
+    /** Keeps the key, or forgets it when it is empty. It is never sent back to any browser. */
+    'POST /api/updater': async (r) => {
+      await who(r); if (!owner) throw new Oops(403, 'One-press updates need a planner with a password.'); const key = String((await readJson(r)).key ?? '').trim(); limit('updater', 20, 30); if (!key) { await store.setMeta('updater', ''); return { ok: 1 }; }
+      const kind = kindOf(key); if (!kind) throw new Oops(400, 'That does not look right. Copy the whole thing and paste it again.');
+      if (kind === 'github') await github(ask, copy(), key); else if (kind !== host) throw new Oops(400, `That link is for ${kind === 'vercel' ? 'Vercel' : 'Render'}, and this planner is not there.`); else if (kind === 'vercel' && repo?.toLowerCase() !== REPO.toLowerCase()) throw new Oops(400, 'That link would only build your copy again as it is. Use a GitHub key, as in the steps.');
+      await store.setMeta('updater', await seal(key, owner)); return { ok: 1 };
     },
   };
   /** r: { method, path, query, headers, hosts, https, ip, body } → { status, headers, json } */

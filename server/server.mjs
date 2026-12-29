@@ -13,6 +13,7 @@
 //   SIGNUP=first | open | closed   who can create an account from the sign-in screen (first = only the first person)
 //   SIGNUP_CODE=...                when set, anybody with this code can create an account
 //   PLANNER_PASSWORD=...           when set, the planner is one person's, and nothing opens without this password
+//   UPDATE_HOOK=https://...        a deploy hook, so that Update now works in the planner
 //   TRUST_PROXY=1                  set when behind Caddy, nginx, Cloudflare and so on
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import http from 'node:http';
@@ -78,7 +79,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     let store; if (env.DATABASE_URL) { const { default: pg } = await import('pg'); const { postgresStore } = await import('./postgres.mjs'); const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10_000 }); pool.on('error', (e) => console.error('database', e.message)); store = postgresStore(pool); }
     // On a host with its own database the address is public from the first minute, so the password is not optional.
     const problem = env.DATABASE_URL && owner.length < 8 ? 'password' : env.RENDER && !env.DATABASE_URL ? 'database' : null;
-    const { server } = createApp({ dataDir, store, problem, host: env.RENDER ? 'render' : 'own', dist, signup, owner, code: env.SIGNUP_CODE ?? '', trustProxy: env.TRUST_PROXY === '1' }); const port = Number(env.PORT ?? 8080);
+    const { server } = createApp({ dataDir, store, problem, host: env.RENDER ? 'render' : 'own', hook: env.UPDATE_HOOK ?? '', dist, signup, owner, code: env.SIGNUP_CODE ?? '', trustProxy: env.TRUST_PROXY === '1' }); const port = Number(env.PORT ?? 8080);
     server.listen(port, env.HOST ?? '0.0.0.0', () => console.log(`Saal is running at http://localhost:${port}  (data in ${store ? 'Postgres' : dataDir})`));
     for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { server.close(() => process.exit(0)); server.closeAllConnections(); });
   }

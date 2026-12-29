@@ -13,3 +13,6 @@
 
 .st-notice { display: flex; align-items: center; gap: 10px 14px; border-color: var(--accent); } .st-notice > svg { color: var(--accent); flex: none; } .st-notice p { flex: 1; min-width: 0; } .st-notice .row { flex: none; gap: 6px; } @media (max-width: 719px) { .st-notice { flex-wrap: wrap; } .st-notice p { flex-basis: calc(100% - 40px); } }
 .st-backup { margin-top: var(--g5); padding-top: var(--g5); border-top: 1px solid var(--rule); gap: 10px; } .st-backup .seg { justify-self: start; }
+.st-after { margin-top: var(--g4); } .st-going { display: block; height: 4px; border-radius: 4px; background: var(--inner); overflow: hidden; margin-top: 14px; } .st-going i { display: block; width: 34%; height: 100%; border-radius: inherit; background: var(--fill); animation: st-going 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; } @keyframes st-going { to { transform: translateX(194%); } } @media (prefers-reduced-motion: reduce) { .st-going i { animation: none; } } [data-motion='calm'] .st-going i { animation: none; }
+/* Five tabs do not fit across a phone. They take a second line, so none is hidden off the edge. */
+@media (max-width: 719px) { .st > .page-head .seg { flex-wrap: wrap; border-radius: var(--r2); } .st > .page-head, .st > .page-head > * { min-width: 0; max-width: 100%; } }
