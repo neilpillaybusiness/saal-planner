@@ -5,3 +5,7 @@ data
 .omni
 shots
 .playwright-mcp
+.env
+.env.*
+demo
+tools/demo

@@ -13,7 +13,7 @@ export const logWorkout = (w: { date: ISO; name: string; mins: number; kind: Wor
 export function WorkoutList({ date }: { date: ISO }) {
   const list = useAll('workouts').filter((w) => w.date === date);
   if (!list.length) return null;
-  return <ul className="lines">{list.map((w) => <li key={w.id}><span className="grow body-own">{w.name}<span className="quiet tiny fig body-block">{[`${w.mins} min`, w.effort && `effort ${w.effort} of 5`, w.note].filter(Boolean).join(', ')}</span></span><button type="button" className="btn icon bare" aria-label={`Delete ${w.name}`} title="Delete" onClick={() => act(`Deleted ${w.name}`, () => del('workouts', w.id))}><TrashIcon size={18} /></button></li>)}</ul>;
+  return <ul className="lines">{list.map((w) => <li key={w.id}><span className="grow body-own">{w.name}<span className="quiet tiny fig body-block">{[`${w.mins} min`, w.sets && `${w.sets.length} ${w.sets.length === 1 ? 'set' : 'sets'}`, w.effort && `effort ${w.effort} of 5`, w.note].filter(Boolean).join(', ')}</span></span><button type="button" className="btn icon bare" aria-label={`Delete ${w.name}`} title="Delete" onClick={() => act(`Deleted ${w.name}`, () => del('workouts', w.id))}><TrashIcon size={18} /></button></li>)}</ul>;
 }
 
 const JUMPS = [-1000, -250, 250, 1000];

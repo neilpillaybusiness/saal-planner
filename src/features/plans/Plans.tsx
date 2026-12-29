@@ -16,7 +16,7 @@ export default function Plans() {
 }
 
 function Index() {
-  return <div className="page"><PageHead title="Plan finder" sub="Answer a few plain questions and get a plan worked out with sums and rules you can see. No AI, and nothing you type is sent to anyone else." />
+  return <div className="page"><PageHead title="Plan finder" sub="Answer a few plain questions and get a plan worked out with sums and rules you can see. No AI is involved, and nothing you type is sent to anyone else." />
     <ul className="pf-list">{PLANS.map((p) => <Row key={p.domain} p={p} />)}</ul></div>;
 }
 function Row({ p }: { p: PlanDef }) {

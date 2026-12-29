@@ -1,0 +1,24 @@
+{"say":"squat 80kg 3x5, bench 60 x 5 felt heavy today","expect":[{"kind":"set","exercise":"squat","kg":80,"reps":5,"sets":3},{"kind":"set","exercise":"bench","kg":60,"reps":5}]}
+{"say":"had chicken rice at 1","expect":[{"kind":"meal","name":"chicken rice","slot":"lunch"}]}
+{"say":"mood 3","expect":[{"kind":"mood","score":3}]}
+{"say":"2L water done","expect":[{"kind":"water","ml":2000}]}
+{"say":"gym tomorrow too instead of just the usual, 7pm same time","expect":[{"kind":"event","title":"Gym","date":"2027-03-20","start":"19:00","end":"20:00"}]}
+{"say":"cancelled dentist actually, rescheduling later","expect":[{"kind":"cancel","title":"Dentist"}]}
+{"say":"period started last night","expect":[{"kind":"period"}]}
+{"say":"idea: gym mythbusting reel","expect":[{"kind":"idea","title":"gym mythbusting reel"}]}
+{"say":"moved team meeting to 11am same day","expect":[{"kind":"move","title":"Team meeting","date":"2027-03-18","start":"11:00"}]}
+{"say":"call the bank done, also sent the proposal early","expect":[{"kind":"done","title":"Call the bank"},{"kind":"done","title":"Send proposal to Asha"}]}
+{"say":"stretch + read ten pages ticked","expect":[{"kind":"tick","title":"Stretch"},{"kind":"tick","title":"Read ten pages"}]}
+{"say":"saved 3000 to goa trip, spent 450 on pre workout","expect":[{"kind":"save","pot":"Goa trip","amount":3000},{"kind":"spent","amount":450,"note":"pre workout"}]}
+{"say":"couldn't sleep, in bed 1am up 9, like 8h","expect":[{"kind":"sleep","bed":"01:00","wake":"09:00","hours":8}]}
+{"say":"yoga vid idea and a day-in-my-life vlog","expect":[{"kind":"idea","title":"yoga vid"},{"kind":"idea","title":"day-in-my-life vlog"}]}
+{"say":"new lead, Riya from the studio wants an edit collab","expect":[{"kind":"client","name":"Riya"}]}
+{"say":"reading Dune 40 mins, 12 pages, focus 25","expect":[{"kind":"read","mins":40,"pages":12},{"kind":"focus","mins":25}]}
+{"say":"habits now: read ten pages mon-fri only, stretch every day, and add no phone in bed","expect":[{"kind":"rename","title":"Read ten pages","to":"Read ten pages"},{"kind":"habit","title":"no phone in bed"}]}
+{"say":"Fri 19th lunch with Priya moved to 2:30 and to Sat instead","expect":[{"kind":"move","title":"Lunch with Priya","date":"2027-03-20","start":"14:30"}]}
+{"say":"leg day log: squat 80kg 3x5, some curls, 10 mins stretching after, water 1.5L","expect":[{"kind":"set","exercise":"squat","kg":80,"reps":5,"sets":3},{"kind":"workout","name":"leg day","mins":60},{"kind":"water","ml":1500}]}
+{"say":"long day. filmed a grwm, 6000 steps, coffee x2, mood 4, spent 280 on uber, ticked stretch","expect":[{"kind":"workout","name":"filmed a grwm"},{"kind":"steps","n":6000},{"kind":"caffeine","cups":2},{"kind":"mood","score":4},{"kind":"spent","amount":280,"note":"uber"},{"kind":"tick","title":"Stretch"}]}
+{"say":"yesterday was rough, slept 5h, mood 2, ate leftover pasta twice","expect":[{"kind":"sleep","hours":5},{"kind":"mood","score":2},{"kind":"meal","name":"leftover pasta","slot":"lunch"},{"kind":"meal","name":"leftover pasta","slot":"dinner"}]}
+{"say":"buy curtains Saturday, rent bill is 21000 now not 20000 from next month","expect":[{"kind":"todo","title":"Buy curtains","date":"2027-03-20"},{"kind":"bill","name":"Rent","amount":21000,"day":5}]}
+{"say":"weekend plan: gym sat morning, meal prep sunday, rent reminder, and want to start Atomic Habits after Dune","expect":[{"kind":"event","title":"Gym","date":"2027-03-20","start":"19:00","end":"20:00"},{"kind":"todo","title":"meal prep","date":"2027-03-21"},{"kind":"book","title":"Atomic Habits","status":"want"}]}
+{"say":"goal: hit 100kg squat by May, podcast ep on habits was good, and 15 min meditation before bed tonight. also grateful for Priya covering my shift","expect":[{"kind":"goal","title":"hit 100kg squat","due":"2027-05-31"},{"kind":"podcast","title":"habits ep"},{"kind":"sit","mins":15},{"kind":"grateful","text":"Priya covering my shift"}]}

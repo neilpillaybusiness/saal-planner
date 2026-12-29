@@ -1,0 +1,24 @@
+{"say":"auto to clg 70 rs","expect":[{"kind":"spent","amount":70,"note":"auto to clg"}]}
+{"say":"submit dbms assignment by fri","expect":[{"kind":"todo","title":"submit dbms assignment","date":"2027-03-19"}]}
+{"say":"os viva tmrw 2pm to 330pm","expect":[{"kind":"event","title":"os viva","date":"2027-03-18","start":"14:00","end":"15:30"}]}
+{"say":"push dentist to 25 mar 5pm","expect":[{"kind":"move","title":"Dentist","date":"2027-03-25","start":"17:00"}]}
+{"say":"ugh got my period today","expect":[{"kind":"period"}]}
+{"say":"locked in for 50 mins on cn","expect":[{"kind":"focus","mins":50}]}
+{"say":"finish dsa sheet before 10 apr","expect":[{"kind":"goal","title":"finish dsa sheet","due":"2027-04-10"}]}
+{"say":"hostel wifi 699 on 12th every month","expect":[{"kind":"bill","name":"hostel wifi","amount":699,"day":12}]}
+{"say":"rename buy curtains to buy blackout curtains","expect":[{"kind":"rename","title":"Buy curtains","to":"buy blackout curtains"}]}
+{"say":"slept at 230am woke 830am 2 cups black coffee","expect":[{"kind":"sleep","bed":"02:30","wake":"08:30"},{"kind":"caffeine","cups":2}]}
+{"say":"hostel mess aloo paratha for bf then 40rs auto to station","expect":[{"kind":"meal","name":"hostel mess aloo paratha","slot":"breakfast"},{"kind":"spent","amount":40,"note":"auto to station"}]}
+{"say":"lat pulldown 20kg 12 reps 3 sets, treadmill 15 mins, drank 1500ml water","expect":[{"kind":"set","exercise":"lat pulldown","kg":20,"reps":12,"sets":3},{"kind":"workout","name":"treadmill","mins":15},{"kind":"water","ml":1500}]}
+{"say":"called the bank done and cancel gym tonight","expect":[{"kind":"done","title":"Call the bank"},{"kind":"cancel","title":"Gym"}]}
+{"say":"read 18 pages of dune\ntick stretch\nmood 4","expect":[{"kind":"read","pages":18},{"kind":"tick","title":"Stretch"},{"kind":"mood","score":4}]}
+{"say":"got 1200 for tutoring junior put 500 in goa trip","expect":[{"kind":"earned","amount":1200,"note":"tutoring junior"},{"kind":"save","pot":"Goa trip","amount":500}]}
+{"say":"solve 2 leetcode daily\ncoding club meet sat 4pm","expect":[{"kind":"habit","title":"solve 2 leetcode","days":"day"},{"kind":"event","title":"coding club meet","date":"2027-03-20","start":"16:00"}]}
+{"say":"xerox 85rs canteen samosa snack prof said module 5 is optional","expect":[{"kind":"spent","amount":85,"note":"xerox"},{"kind":"meal","name":"canteen samosa","slot":"snack"},{"kind":"note","text":"prof said module 5 is optional"}]}
+{"say":"finished dune listening to syntax fm","expect":[{"kind":"book","title":"Dune","status":"done"},{"kind":"podcast","title":"syntax fm"}]}
+{"say":"shift lunch with priya to sat 130pm also print lab manual and 7400 steps","expect":[{"kind":"move","title":"Lunch with Priya","date":"2027-03-20","start":"13:30"},{"kind":"todo","title":"print lab manual"},{"kind":"steps","n":7400}]}
+{"say":"53.5 kg today meditated 10 mins","expect":[{"kind":"weight","kg":53.5},{"kind":"sit","mins":10}]}
+{"say":"6 hrs sleep, poha breakfast, auto 55 rs, studied 80 mins for toc, download pyqs tmrw","expect":[{"kind":"sleep","hours":6},{"kind":"meal","name":"poha","slot":"breakfast"},{"kind":"spent","amount":55,"note":"auto"},{"kind":"focus","mins":80},{"kind":"todo","title":"download pyqs","date":"2027-03-18"}]}
+{"say":"dumbell curl 5kg 10 reps 3 sets then cycling 20 mins 1 cup chai and 2000ml water","expect":[{"kind":"set","exercise":"dumbell curl","kg":5,"reps":10,"sets":3},{"kind":"workout","name":"cycling","mins":20},{"kind":"caffeine","cups":1},{"kind":"water","ml":2000}]}
+{"say":"bought curtains\nmaggi dinner\nspent 30 on cold coffee\nread ten pages done\nread 25 mins\ngrateful ria shared her cn notes","expect":[{"kind":"done","title":"Buy curtains"},{"kind":"meal","name":"maggi","slot":"dinner"},{"kind":"spent","amount":30,"note":"cold coffee"},{"kind":"tick","title":"Read ten pages"},{"kind":"read","mins":25},{"kind":"grateful","text":"ria shared her cn notes"}]}
+{"say":"team meeting moved to 11am tmrw, idea hostel 2am exam prep vlog, mindmap for dbms normalization, april has midsems and techfest, mood 3","expect":[{"kind":"move","title":"Team meeting","date":"2027-03-18","start":"11:00"},{"kind":"idea","title":"hostel 2am exam prep vlog"},{"kind":"map","title":"dbms normalization"},{"kind":"month","month":"april","text":"midsems and techfest"},{"kind":"mood","score":3}]}

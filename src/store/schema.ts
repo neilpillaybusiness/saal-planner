@@ -35,7 +35,9 @@ export type Log<K extends LogKind = LogKind> = Base & { date: ISO; kind: K; v: L
 
 export interface Meal extends Base { date: ISO; slot: 'breakfast' | 'lunch' | 'dinner' | 'snack'; name: string; kcal?: number; p?: number; at?: number }
 export interface MealTemplate extends Base { name: string; slot: Meal['slot']; kcal?: number; p?: number }
-export interface Workout extends Base { date: ISO; name: string; mins: number; kind: 'strength' | 'cardio' | 'mobility' | 'sport' | 'walk' | 'yoga'; effort?: 1 | 2 | 3 | 4 | 5; note?: string }
+/** One set. No weight means body weight. */
+export interface WSet { ex: string; kg?: number; reps: number }
+export interface Workout extends Base { /** what was lifted, when it was written down */ sets?: WSet[];  date: ISO; name: string; mins: number; kind: 'strength' | 'cardio' | 'mobility' | 'sport' | 'walk' | 'yoga'; effort?: 1 | 2 | 3 | 4 | 5; note?: string }
 export interface Step { id: string; text: string; done?: 1; due?: ISO }
 export interface Goal extends Base { title: string; area: Area; why?: string; year: number; /** when it was set, for the pace line */ since?: ISO; due?: ISO; steps: Step[]; /** optional number to move */ metric?: { unit: string; from: number; to: number; now: number }; done?: 1; order: number }
 /** Life wheel reading, id = date */

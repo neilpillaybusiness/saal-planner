@@ -1,3 +1,4 @@
+import { forgetAi } from '@/ai/config';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { YEAR } from '@/brand';
@@ -170,5 +171,5 @@ export function importAll(text: string): number {
   for (const c of COLS) for (const [id, doc] of Object.entries(d.data![c] ?? {})) if (doc && typeof doc === 'object' && doc.id === id && typeof doc.u === 'number') { receive(c, doc); listeners.forEach((l) => l(c, doc)); n++; }
   return n;
 }
-export async function wipe() { queue.clear(); clearTimeout(timer); timer = undefined; await writing; queue.clear(); await idb.clearAll(); useStore.setState({ data: empty() }); await start(); }
+export async function wipe() { queue.clear(); clearTimeout(timer); timer = undefined; await writing; queue.clear(); await idb.clearAll(); useStore.setState({ data: empty() }); forgetAi(); await start(); }
 export { flush };

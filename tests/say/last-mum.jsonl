@@ -1,0 +1,24 @@
+{"say":"spent 640 on sudocrem and wipes at apollo","expect":[{"kind":"spent","amount":640,"note":"sudocrem and wipes at apollo"}]}
+{"say":"cancel gym tonight","expect":[{"kind":"cancel","title":"Gym"}]}
+{"say":"move dentist to thursday 25th at 11am","expect":[{"kind":"move","title":"Dentist","date":"2027-03-25","start":"11:00"}]}
+{"say":"need to order more nursing pads","expect":[{"kind":"todo","title":"order more nursing pads"}]}
+{"say":"started listening to the longest shortest time podcast","expect":[{"kind":"podcast","title":"the longest shortest time"}]}
+{"say":"every day tummy time","expect":[{"kind":"habit","title":"tummy time","days":"day"}]}
+{"say":"got 5 hours sleep last night","expect":[{"kind":"sleep","hours":5}]}
+{"say":"period started today ugh","expect":[{"kind":"period"}]}
+{"say":"rename buy curtains to buy blackout blinds","expect":[{"kind":"rename","title":"Buy curtains","to":"buy blackout blinds"}]}
+{"say":"called the bank finally and drank 500ml water","expect":[{"kind":"done","title":"Call the bank"},{"kind":"water","ml":500}]}
+{"say":"pediatrician tomorrow at 11:30am also paid 450 for baby vitamin d drops","expect":[{"kind":"event","title":"pediatrician","date":"2027-03-18","start":"11:30"},{"kind":"spent","amount":450,"note":"baby vitamin d drops"}]}
+{"say":"did a 25 min pram walk\n3800 steps\nmood 4","expect":[{"kind":"workout","name":"pram walk","mins":25},{"kind":"steps","n":3800},{"kind":"mood","score":4}]}
+{"say":"read ten pages done 15 mins of dune","expect":[{"kind":"tick","title":"Read ten pages"},{"kind":"read","mins":15}]}
+{"say":"had oats with banana for breakfast two cups of coffee grateful for my neighbour bringing over soup","expect":[{"kind":"meal","name":"oats with banana","slot":"breakfast"},{"kind":"caffeine","cups":2},{"kind":"grateful","text":"my neighbour bringing over soup"}]}
+{"say":"move lunch with priya to saturday 1pm and pick up parcel from reception today","expect":[{"kind":"move","title":"Lunch with Priya","date":"2027-03-20","start":"13:00"},{"kind":"todo","title":"pick up parcel from reception","date":"2027-03-17"}]}
+{"say":"weight 64.5 kg meditated 10 mins 400ml water","expect":[{"kind":"weight","kg":64.5},{"kind":"sit","mins":10},{"kind":"water","ml":400}]}
+{"say":"finished dune\nput 3000 in goa trip","expect":[{"kind":"book","title":"Dune","status":"done"},{"kind":"save","pot":"Goa trip","amount":3000}]}
+{"say":"creche deposit 5000 due on the 1st\nnote baby hated the avocado puree\nwash sleep sack tomorrow","expect":[{"kind":"bill","name":"creche deposit","amount":5000,"day":1},{"kind":"note","text":"baby hated the avocado puree"},{"kind":"todo","title":"wash sleep sack","date":"2027-03-18"}]}
+{"say":"every day pelvic floor exercises at 9am and ticked off stretch","expect":[{"kind":"event","title":"pelvic floor exercises","start":"09:00","repeat":"day"},{"kind":"tick","title":"Stretch"}]}
+{"say":"goal start weaning by april 15 want to read cribsheet had dal khichdi for lunch","expect":[{"kind":"goal","title":"start weaning","due":"2027-04-15"},{"kind":"book","title":"cribsheet","status":"want"},{"kind":"meal","name":"dal khichdi","slot":"lunch"}]}
+{"say":"went to bed at 1030pm woke up at 530am had 1 cup chai drank 750ml water mood is 3","expect":[{"kind":"sleep","bed":"22:30","wake":"05:30"},{"kind":"caffeine","cups":1},{"kind":"water","ml":750},{"kind":"mood","score":3}]}
+{"say":"bought curtains finally 2400 on blackout curtains did 15 min postnatal yoga had paneer wrap for lunch grateful the baby napped for two whole hours","expect":[{"kind":"done","title":"Buy curtains"},{"kind":"spent","amount":2400,"note":"blackout curtains"},{"kind":"workout","name":"postnatal yoga","mins":15},{"kind":"meal","name":"paneer wrap","slot":"lunch"},{"kind":"grateful","text":"the baby napped for two whole hours"}]}
+{"say":"physio appointment monday at 4pm, sterilise pump parts tonight, 600ml water, 5200 steps, cancel team meeting tomorrow, note left diaper bag in the car","expect":[{"kind":"event","title":"physio appointment","date":"2027-03-22","start":"16:00"},{"kind":"todo","title":"sterilise pump parts","date":"2027-03-17"},{"kind":"water","ml":600},{"kind":"steps","n":5200},{"kind":"cancel","title":"Team meeting"},{"kind":"note","text":"left diaper bag in the car"}]}
+{"say":"did stretch\nread 20 pages\nspent 380 on diaper rash cream\nbook baby passport appointment friday\nin april start swimming classes","expect":[{"kind":"tick","title":"Stretch"},{"kind":"read","pages":20},{"kind":"spent","amount":380,"note":"diaper rash cream"},{"kind":"todo","title":"book baby passport appointment","date":"2027-03-19"},{"kind":"month","month":"2027-04","text":"start swimming classes"}]}

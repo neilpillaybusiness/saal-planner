@@ -1,0 +1,3 @@
+/** Which money category a few words belong to. */
+const CATS: [RegExp, string][] = [[/swiggy|zomato|restaurant|cafe|coffee|chai|lunch out|dinner out|pizza|bar\b/i, 'Eating out'], [/grocer|milk|veg(?:etables?)?|sabzi|dahi|fruit|kirana|blinkit|zepto|dmart|bread|egg/i, 'Food'], [/autos?|uber|ola|cab|petrol|fuel|bus|metro|train|parking|toll/i, 'Transport'], [/doctor|medicine|pharmacy|gym|dentist/i, 'Health'], [/movie|game|concert|netflix|spotify/i, 'Fun'], [/flight|hotel|trip/i, 'Travel'], [/rent\b/i, 'Rent'], [/amazon|clothes|shoes|myntra|shirt/i, 'Shopping'], [/book|course/i, 'Learning'], [/electric|wifi|internet|gas\b|maid|repair/i, 'Home']];
+export const guessCat = (note: string) => CATS.find(([r]) => r.test(note))?.[1] ?? 'Other';

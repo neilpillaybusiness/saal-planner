@@ -8,6 +8,7 @@ import { Builder } from './Builder';
 import { MoveLibrary } from './MoveLibrary';
 import { KINDS, kindName, logWorkout, Steps, WorkoutList } from './MoveParts';
 import { Columns } from './Columns';
+import { SetsBlock } from './SetsBlock';
 import { Weight } from './Weight';
 
 function LogForm({ date }: { date: ISO }) {
@@ -54,6 +55,7 @@ export function MoveTab({ date }: { date: ISO }) {
       <div className="cols two body-cols">
         <div>
           <Block title="Log movement"><div className="stack">{!logged && <p className="quiet small">Nothing logged for this day yet.</p>}<WorkoutList date={date} /><LogForm date={date} /></div></Block>
+          <SetsBlock date={date} />
           <Block title="Steps"><div className="stack"><Steps date={date} />{any ? <><Columns days={days} selected={date} target={s.targets.steps} value={(d) => steps.get(d)?.n ?? 0} label={`Steps over 14 days, target ${s.targets.steps}.`} /><p className="quiet small">Last 14 days. The dashed line is {s.targets.steps.toLocaleString()} steps.</p></> : <Blank>Type the number from your phone or watch into the big figure. Two weeks of columns build up here.</Blank>}</div></Block>
         </div>
         <div><Week date={date} /><Weight date={date} /></div>

@@ -1,0 +1,24 @@
+{"say":"call the bank ho gaya","expect":[{"kind":"done","title":"Call the bank"}]}
+{"say":"dentist shift to thu 25 mar 5pm","expect":[{"kind":"move","title":"Dentist","date":"2027-03-25","start":"17:00"}]}
+{"say":"aaj gym cancel, too tired","expect":[{"kind":"cancel","title":"Gym"}]}
+{"say":"subah 2 cups chai","expect":[{"kind":"caffeine","cups":2}]}
+{"say":"period started aaj","expect":[{"kind":"period"}]}
+{"say":"school van fee 2500 paid","expect":[{"kind":"spent","amount":2500,"note":"school van fee"}]}
+{"say":"dune finished","expect":[{"kind":"book","title":"Dune","status":"done"}]}
+{"say":"electricity bill 3200 on 12th","expect":[{"kind":"bill","name":"Electricity","amount":3200,"day":12}]}
+{"say":"kal shaam 5pm ptm, buy milk","expect":[{"kind":"event","title":"PTM","date":"2027-03-18","start":"17:00"},{"kind":"todo","title":"buy milk"}]}
+{"say":"stretch done. 15 mins read dune","expect":[{"kind":"tick","title":"Stretch"},{"kind":"read","mins":15}]}
+{"say":"lunch with priya rename to priya & neha, move sat 1:30pm","expect":[{"kind":"rename","title":"Lunch with Priya","to":"Priya & Neha"},{"kind":"move","title":"Lunch with Priya","date":"2027-03-20","start":"13:30"}]}
+{"say":"paani 1500ml, weight 64.5kg, mood 2","expect":[{"kind":"water","ml":1500},{"kind":"weight","kg":64.5},{"kind":"mood","score":2}]}
+{"say":"kal raat 11:30pm bed 6am wake\nsubha 10 min meditate","expect":[{"kind":"sleep","bed":"23:30","wake":"06:00"},{"kind":"sit","mins":10}]}
+{"say":"lunch dal chawal, 4500 steps, 400rs auto","expect":[{"kind":"meal","name":"dal chawal","slot":"lunch"},{"kind":"steps","n":4500},{"kind":"spent","amount":400,"note":"auto"}]}
+{"say":"every day vitamins\nread ten pages ho gaya","expect":[{"kind":"habit","title":"Vitamins","days":"day"},{"kind":"tick","title":"Read ten pages"}]}
+{"say":"goa trip 5000 saved. freelance logo 12000 earned. grateful for maa helping today","expect":[{"kind":"save","pot":"Goa trip","amount":5000},{"kind":"earned","amount":12000,"note":"freelance logo"},{"kind":"grateful","text":"maa helping today"}]}
+{"say":"team meeting move to fri 11am, buy curtains done","expect":[{"kind":"move","title":"Team meeting","date":"2027-03-19","start":"11:00"},{"kind":"done","title":"Buy curtains"}]}
+{"say":"new client rohit sharma. 45 mins focus work. note check kid shoe size","expect":[{"kind":"client","name":"Rohit Sharma"},{"kind":"focus","mins":45},{"kind":"note","text":"check kid shoe size"}]}
+{"say":"aaj subah 25 min yoga, 500ml paani\nshaam 6pm pediatrician 6:45pm tak\nsend proposal to asha ho gaya","expect":[{"kind":"workout","name":"yoga","mins":25},{"kind":"water","ml":500},{"kind":"event","title":"Pediatrician","date":"2027-03-17","start":"18:00","end":"18:45"},{"kind":"done","title":"Send proposal to Asha"}]}
+{"say":"breakfast poha, 1 cup coffee\npodcast parenting unscripted\nwant to read atomic habits\ngoal emergency fund 1L by 2027-06-30","expect":[{"kind":"meal","name":"poha","slot":"breakfast"},{"kind":"caffeine","cups":1},{"kind":"podcast","title":"Parenting Unscripted"},{"kind":"book","title":"Atomic Habits","status":"want"},{"kind":"goal","title":"Emergency fund 1L","due":"2027-06-30"}]}
+{"say":"mon wed fri 6:30am walk\nkal 300rs sabzi, 120rs dahi\nidea reel on 15 min tiffin prep\nmood 4","expect":[{"kind":"event","title":"Walk","start":"06:30","repeat":"mon,wed,fri"},{"kind":"spent","amount":300,"note":"sabzi"},{"kind":"spent","amount":120,"note":"dahi"},{"kind":"idea","title":"reel on 15 min tiffin prep"},{"kind":"mood","score":4}]}
+{"say":"squats 40kg 10 reps 3 sets, plank 10 min\n7000 steps\ndinner khichdi\nsat 20 mar pay maid\nreading subtle art now","expect":[{"kind":"set","exercise":"squats","kg":40,"reps":10,"sets":3},{"kind":"workout","name":"plank","mins":10},{"kind":"steps","n":7000},{"kind":"meal","name":"khichdi","slot":"dinner"},{"kind":"todo","title":"Pay maid","date":"2027-03-20"},{"kind":"book","title":"Subtle Art","status":"reading"}]}
+{"say":"march focus: survive exams & sleep more\nmap summer camp options\nkal 10pm lights out 5:45am uthi\n18 pages read","expect":[{"kind":"month","month":"2027-03","text":"survive exams & sleep more"},{"kind":"map","title":"summer camp options"},{"kind":"sleep","bed":"22:00","wake":"05:45"},{"kind":"read","pages":18}]}
+{"say":"subah 1L paani, 1 cup chai, stretch ho gaya\n10 mins sit\ndentist cancel\n250rs chemist\nkal 4pm swimming class","expect":[{"kind":"water","ml":1000},{"kind":"caffeine","cups":1},{"kind":"tick","title":"Stretch"},{"kind":"sit","mins":10},{"kind":"cancel","title":"Dentist"},{"kind":"spent","amount":250,"note":"chemist"},{"kind":"event","title":"Swimming class","date":"2027-03-18","start":"16:00"}]}

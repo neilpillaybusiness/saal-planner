@@ -16,3 +16,4 @@
 }
 .shell-note { max-width: calc(1560px - var(--g5) * 2); margin: 4px auto 0; padding: 12px 20px; background: var(--inner); border: 1px solid var(--edge); border-radius: var(--r); font-size: var(--f1); font-weight: 550; } @media (max-width: 1560px) { .shell-note { margin-inline: var(--g5); } } @media (max-width: 719px) { .shell-note { margin-inline: 12px; } }
 .shell-lock { border: 0; margin: 0; padding: 0; min-width: 0; }
+.credit { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: 4px 16px; padding: 28px var(--g5) 26px; font-size: 0.75rem; color: var(--quiet); } .credit a { color: inherit; text-decoration: none; display: inline-block; padding: 5px 0; } .credit a:hover, .credit a:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } @media (max-width: 899px) { .credit { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } }

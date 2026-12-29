@@ -21,3 +21,19 @@ The owner's reference is a dark planner with rounded cards, tall condensed headi
 - Data only through `@/store/store`: `useAll useOne useLog useLogs useSettings`; `put patch del setLog setSettings`; wrap deletes and bulk changes in `act('Deleted Gym', () => …)` for an Undo toast. Never `confirm()`/`alert()`.
 - Do not edit shared files (`store/`, `theme/`, `ui/`, `styles/`, `lib/date.ts`, `App.tsx`) without asking; say what is missing.
 - CSS: one file per feature, class names prefixed. Reuse base.css classes first. Pure logic in `*.logic.ts` with tests in `tests/`.
+
+## Type your day
+
+- `src/features/day/understand.ts` only reads. `write.ts` only writes, from the Add button, as one undoable step. Keep them apart.
+- Not sure is a good answer. A line left out costs a tap; an invented to-do or a wrong delete costs trust. Never turn "skipped", "is happening" or a remark into an action.
+- A guess says so in the accent and offers the other reading beside it.
+- The reader is scored on 408 sentences written by other models as twelve people (`tests/say`). The floors in `score.test.ts` only go up. New people score lower than those (the first blind tries were 68, 75 and 72 percent), so test changes on new people too: `node tests/personas-day.mjs`.
+
+## The assistant
+
+- It is optional. No screen, count or empty state may assume it is there, and no other page advertises it. The menu link appears only once a key is connected.
+- The order never changes: questions, preview, the person presses Add. Only `confirm()` in `src/ai/session.ts` writes, and only a button calls it. Never add a tool that writes or deletes.
+- `src/ai/guard.ts` treats the model as a stranger. A new kind of item needs a check there and a test before it can be proposed.
+- A preview says "Not in your planner yet". A warning uses the accent, because it needs the person. Undo works like everywhere else.
+- It looks like the rest of the planner: a speech bubble icon, plain text, no avatar, no sparkle, no gradient, no typing effect.
+- After changing the prompt, the tools or the guard, run `node tests/personas.mjs`: three people with different tempers use it with real models, and code checks the rules.

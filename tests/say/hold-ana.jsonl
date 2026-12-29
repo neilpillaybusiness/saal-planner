@@ -1,0 +1,24 @@
+{"say":"ohp 35kg 4x8","expect":[{"kind":"set","exercise":"ohp","kg":35,"reps":8,"sets":4}]}
+{"say":"ugh period started","expect":[{"kind":"period"}]}
+{"say":"vid idea: what i eat in a day on a cut no bs","expect":[{"kind":"idea","title":"what i eat in a day on a cut no bs"}]}
+{"say":"push dentist to 5pm","expect":[{"kind":"move","title":"Dentist","start":"17:00"}]}
+{"say":"called the bank finally","expect":[{"kind":"done","title":"Call the bank"}]}
+{"say":"chugged 1L water","expect":[{"kind":"water","ml":1000}]}
+{"say":"skipping team meeting tmrw","expect":[{"kind":"cancel","title":"Team meeting"}]}
+{"say":"put 3k in goa trip","expect":[{"kind":"save","pot":"Goa trip","amount":3000}]}
+{"say":"2 boiled eggs + whey for bfast, 2 coffees already","expect":[{"kind":"meal","name":"2 boiled eggs + whey","slot":"breakfast"},{"kind":"caffeine","cups":2}]}
+{"say":"rdl 75 x 8 3 sets, hip thrust 110kg 3x10, 20 min incline walk","expect":[{"kind":"set","exercise":"rdl","kg":75,"reps":8,"sets":3},{"kind":"set","exercise":"hip thrust","kg":110,"reps":10,"sets":3},{"kind":"workout","name":"incline walk","mins":20}]}
+{"say":"450 on creatine\nbuy tripod adapter sat","expect":[{"kind":"spent","amount":450,"note":"creatine"},{"kind":"todo","title":"buy tripod adapter","date":"2027-03-20"}]}
+{"say":"slept 1:30 to 8am, mood 2, 59.4kg","expect":[{"kind":"sleep","bed":"01:30","wake":"08:00"},{"kind":"mood","score":2},{"kind":"weight","kg":59.4}]}
+{"say":"edit reel 4:30 to 6pm today\nrename lunch with priya to coffee with priya","expect":[{"kind":"event","title":"edit reel","date":"2027-03-17","start":"16:30","end":"18:00"},{"kind":"rename","title":"Lunch with Priya","to":"coffee with priya"}]}
+{"say":"did my stretch, read 25 pages of dune, finished dune!!","expect":[{"kind":"tick","title":"Stretch"},{"kind":"read","pages":25},{"kind":"book","title":"Dune","status":"done"}]}
+{"say":"got 15k for the protein bar reel, new lead: Nykaa","expect":[{"kind":"earned","amount":15000,"note":"protein bar reel"},{"kind":"client","name":"Nykaa"}]}
+{"say":"every day 10k steps\nshoot b-roll fri 9am\nmove send proposal to asha to mon","expect":[{"kind":"habit","title":"10k steps","days":"day"},{"kind":"event","title":"shoot b-roll","date":"2027-03-19","start":"09:00"},{"kind":"move","title":"Send proposal to Asha","date":"2027-03-22"}]}
+{"say":"wifi bill 999 on the 12th, goal hit 100kg squat by june 1","expect":[{"kind":"bill","name":"wifi","amount":999,"day":12},{"kind":"goal","title":"hit 100kg squat","due":"2027-06-01"}]}
+{"say":"listened to huberman lab while walking, 11200 steps, 45m deep focus editing","expect":[{"kind":"podcast","title":"huberman lab"},{"kind":"steps","n":11200},{"kind":"focus","mins":45}]}
+{"say":"paneer bhurji 200g lunch, 750ml water, mood 4, lower back feels tight af today","expect":[{"kind":"meal","name":"paneer bhurji 200g","slot":"lunch"},{"kind":"water","ml":750},{"kind":"mood","score":4},{"kind":"note","text":"lower back feels tight af today"}]}
+{"say":"lat pulldown 45kg 3x12, cable row 40 x 10 3 sets, 15m stairmaster. grilled chicken + rice dinner, 1.5L water","expect":[{"kind":"set","exercise":"lat pulldown","kg":45,"reps":12,"sets":3},{"kind":"set","exercise":"cable row","kg":40,"reps":10,"sets":3},{"kind":"workout","name":"stairmaster","mins":15},{"kind":"meal","name":"grilled chicken + rice","slot":"dinner"},{"kind":"water","ml":1500}]}
+{"say":"6.5 hrs sleep, 1 black coffee, ticked read ten pages, spent 280 auto, vid idea: gym outfit haul under 1k, order mic foam","expect":[{"kind":"sleep","hours":6.5},{"kind":"caffeine","cups":1},{"kind":"tick","title":"Read ten pages"},{"kind":"spent","amount":280,"note":"auto"},{"kind":"idea","title":"gym outfit haul under 1k"},{"kind":"todo","title":"order mic foam"}]}
+{"say":"every mon and thu 8am mobility flow\nevery day track macros\nbought curtains\n10 min meditate, grateful my knees didnt hurt on squats","expect":[{"kind":"event","title":"mobility flow","start":"08:00","repeat":"mon,thu"},{"kind":"habit","title":"track macros","days":"day"},{"kind":"done","title":"Buy curtains"},{"kind":"sit","mins":10},{"kind":"grateful","text":"my knees didnt hurt on squats"}]}
+{"say":"want to read atomic habits, map out april content calendar, april: hit 50k followers, email brand manager tmrw","expect":[{"kind":"book","title":"atomic habits","status":"want"},{"kind":"map","title":"april content calendar"},{"kind":"month","month":"2027-04","text":"hit 50k followers"},{"kind":"todo","title":"email brand manager","date":"2027-03-18"}]}
+{"say":"60.1kg, got my period, mood 2, oats + whey bfast, 500ml water, bench 55 x 5 3 sets, cancel gym tonight","expect":[{"kind":"weight","kg":60.1},{"kind":"period"},{"kind":"mood","score":2},{"kind":"meal","name":"oats + whey","slot":"breakfast"},{"kind":"water","ml":500},{"kind":"set","exercise":"bench","kg":55,"reps":5,"sets":3},{"kind":"cancel","title":"Gym"}]}

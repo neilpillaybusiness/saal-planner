@@ -6,11 +6,13 @@ import { CURRENCIES } from '@/lib/money';
 import { isOn } from '@/lib/sections';
 import { setSettings, setTargets, useSettings } from '@/store/store';
 import { Block, Field, Num, PageHead, Seg } from '@/ui/kit';
+import { Connection } from '../assistant/Connect';
 import { Account, YourData } from './Account';
+import { Updates } from './Updates';
 import { Look } from './Looks';
 import './settings.css';
 
-const TABS = [['look', 'Look'], ['planner', 'Planner'], ['account', 'Account and data']] as const;
+const TABS = [['look', 'Look'], ['planner', 'Planner'], ['assistant', 'Assistant'], ['account', 'Account and data']] as const;
 const OZ = 29.5735;
 export default function Settings() {
   const [, tab = 'look'] = useRoute(); const s = useSettings(); const t = s.targets; const metric = s.units === 'metric';
@@ -29,6 +31,7 @@ export default function Settings() {
         <Field label="Steps a day"><Num value={t.steps} min={0} step={500} onChange={(v) => v !== undefined && setTargets({ steps: v })} /></Field><Field label="Workouts a week"><Num value={t.workouts} min={0} max={14} step={1} onChange={(v) => v !== undefined && setTargets({ workouts: v })} /></Field>
         <Field label="Reading, minutes a day"><Num value={t.read} min={0} onChange={(v) => v !== undefined && setTargets({ read: v })} /></Field><Field label="Meditation, minutes"><Num value={t.sit} min={0} onChange={(v) => v !== undefined && setTargets({ sit: v })} /></Field>
         <Field label="Protein, grams" hint="Leave empty to hide it."><Num value={t.protein} min={0} onChange={(protein) => setTargets({ protein })} /></Field><Field label="Calories" hint="Leave empty to hide them."><Num value={t.kcal} min={0} onChange={(kcal) => setTargets({ kcal })} /></Field></div></Block></div>}
-    {tab === 'account' && <><Account /><YourData /><Block title={`About ${BRAND.name}`}><p className="st-text">{BRAND.name} is {BRAND.meaning}. It is free, open source, has no ads, no tracking and no AI. Every suggestion comes from a formula or a rule that shows its working. It is not medical, financial or legal advice.</p><p className="quiet small">Keyboard: N to add or find, T for today, Y year, M month, W week.</p></Block></>}
+    {tab === 'assistant' && <Block title="Planning assistant" aside="Optional"><p className="st-text">With your own key, Claude, Gemini or ChatGPT can help you set goals and plan a month or the year. It asks first, shows a preview, and cannot add, change or delete anything itself. Only you can, by pressing Add.</p><Connection /></Block>}
+    {tab === 'account' && <><Account /><Updates /><YourData /><Block title={`About ${BRAND.name}`}><p className="st-text">{BRAND.name} is {BRAND.meaning}. It is free, open source, has no ads and no tracking. Setup, targets and Plan finder use formulas and rules that show their working, with no AI. The assistant is separate, and off unless you add your own key. It is not medical, financial or legal advice.</p><p className="quiet small">Keyboard: N to add or find, T for today, Y year, M month, W week.</p></Block></>}
   </div>;
 }

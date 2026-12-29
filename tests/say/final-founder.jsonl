@@ -1,0 +1,24 @@
+{"say":"coffee x2 already","expect":[{"kind":"caffeine","cups":2}]}
+{"say":"50m focus — pricing page","expect":[{"kind":"focus","mins":50}]}
+{"say":"new lead Nikhil Rao","expect":[{"kind":"client","name":"Nikhil Rao"}]}
+{"say":"slept 5.5h","expect":[{"kind":"sleep","hours":5.5}]}
+{"say":"content idea: hiring teardown video","expect":[{"kind":"idea","title":"hiring teardown video"}]}
+{"say":"stretch done","expect":[{"kind":"tick","title":"Stretch"}]}
+{"say":"podcast: Lenny's ep 312","expect":[{"kind":"podcast","title":"Lenny's ep 312"}]}
+{"say":"deep work block tomorrow 9am","expect":[{"kind":"event","title":"deep work block","date":"2027-03-18","start":"09:00"}]}
+{"say":"450 dinner yesterday","expect":[{"kind":"spent","amount":450,"note":"dinner"}]}
+{"say":"call bank done / send proposal to Asha → Mon 22","expect":[{"kind":"done","title":"Call the bank"},{"kind":"move","title":"Send proposal to Asha","date":"2027-03-22"}]}
+{"say":"weight 74.2 + 6h sleep + 1 coffee","expect":[{"kind":"weight","kg":74.2},{"kind":"sleep","hours":6},{"kind":"caffeine","cups":1}]}
+{"say":"rename: buy curtains → blackout curtains","expect":[{"kind":"rename","title":"Buy curtains","to":"blackout curtains"}]}
+{"say":"Zenith call Fri 3pm","expect":[{"kind":"event","title":"Zenith call","date":"2027-03-19","start":"15:00"}]}
+{"say":"mood 3/5, 4.2k steps","expect":[{"kind":"mood","score":3},{"kind":"steps","n":4200}]}
+{"say":"rowing 30m + bench 60kg 5x5","expect":[{"kind":"workout","name":"rowing","mins":30},{"kind":"set","exercise":"bench","kg":60,"reps":5,"sets":5}]}
+{"say":"spent 1200 ads / earned 45000 Nimbus","expect":[{"kind":"spent","amount":1200,"note":"ads"},{"kind":"earned","amount":45000,"note":"Nimbus"}]}
+{"say":"1.5L water + sit 10m","expect":[{"kind":"water","ml":1500},{"kind":"sit","mins":10}]}
+{"say":"dentist → Wed 24, 4pm","expect":[{"kind":"move","title":"Dentist","date":"2027-03-24","start":"16:00"}]}
+{"say":"save 8000 Goa trip + 15 pages read","expect":[{"kind":"save","pot":"Goa trip","amount":8000},{"kind":"read","pages":15}]}
+{"say":"pay GST by 20 Mar, renew domain","expect":[{"kind":"todo","title":"pay GST","date":"2027-03-20"},{"kind":"todo","title":"renew domain"}]}
+{"say":"slept 6h, coffee 2, weight 73.8, mood 4/5, dal chawal lunch, 6k steps","expect":[{"kind":"sleep","hours":6},{"kind":"caffeine","cups":2},{"kind":"weight","kg":73.8},{"kind":"mood","score":4},{"kind":"meal","name":"dal chawal","slot":"lunch"},{"kind":"steps","n":6000}]}
+{"say":"buy curtains done / save 5000 Goa trip / internet bill 799 on the 12th / new habit: journal every day","expect":[{"kind":"done","title":"Buy curtains"},{"kind":"save","pot":"Goa trip","amount":5000},{"kind":"bill","name":"internet","amount":799,"day":12},{"kind":"habit","title":"journal","days":"day"}]}
+{"say":"team meeting cancelled / spent 2100 flights / 20m walk / grateful: Nimbus signed","expect":[{"kind":"cancel","title":"Team meeting"},{"kind":"spent","amount":2100,"note":"flights"},{"kind":"workout","name":"walk","mins":20},{"kind":"grateful","text":"Nimbus signed"}]}
+{"say":"goal: 10 paying customers by 30 Apr / book: Zero to One want / note: churn is a pricing problem / month: Feb — 3 trials, 2 churned","expect":[{"kind":"goal","title":"10 paying customers","due":"2027-04-30"},{"kind":"book","title":"Zero to One","status":"want"},{"kind":"note","text":"churn is a pricing problem"},{"kind":"month","month":"2027-02","text":"3 trials, 2 churned"}]}

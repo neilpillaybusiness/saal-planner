@@ -14,6 +14,7 @@ import { isDue } from '../habits/habits.logic';
 import { HabitsWidget } from '../habits/widgets';
 import { MoodWidget, NoteWidget, ReadWidget, ReflectWidget, SitWidget } from '../mind/widgets';
 import { MoneyWidget } from '../money/widgets';
+import { DayBox } from '../day/DayBox';
 import { AheadWidget } from './Ahead';
 import { MonthFocus } from '../calendar/MonthFocus';
 import { lighten, whatsNext } from './brain';
@@ -60,6 +61,7 @@ export default function Today() {
   return (
     <div className="page today">
       {sample && <p className="td-sample"><span className="grow">This is a sample year. Nothing here is yours yet.</span><button type="button" className="btn main" onClick={() => go('welcome')}>Set up mine</button></p>}
+      <DayBox date={date} />
       <div className={`td-grid top${top.length} ${when === 'before' ? 'early' : ''}`}>
         <section className="block lit td-hero" aria-label="Today">
           <div className="td-date"><div><p className="fig quiet">{DAYS[dow(date)]}</p><h1 className="td-big num">{mon3(month(date))} <b>{dom(date)}</b><span className="sr"> {MONTHS[month(date) - 1]} {year(date)}</span></h1></div>

@@ -2,15 +2,16 @@ import { create } from 'zustand';
 import { COLS, LOCAL_ONLY, type Base, type Col, type Settings } from './schema';
 import { flush, halt, onLocalChange, receive, useStore, wipe } from './store';
 
-interface Sync { /** null = still finding out, false = plain static hosting with no accounts */ server: boolean | null; signup: 'open' | 'code' | 'closed'; user: string | null; state: 'idle' | 'busy' | 'offline' | 'signedout' | 'error'; error?: string; last?: number }
-export const useSync = create<Sync>(() => ({ server: null, signup: 'closed', user: null, state: 'idle' }));
+interface Sync { /** null = still finding out, false = plain static hosting with no accounts */ server: boolean | null; signup: 'open' | 'code' | 'closed'; user: string | null; state: 'idle' | 'busy' | 'offline' | 'signedout' | 'error'; error?: string; last?: number; /** true when this planner belongs to one person and opens only with the password */ locked: boolean; /** what is missing when a new copy is not set up yet */ problem?: 'database' | 'password'; /** showing the password page */ gate: boolean; /** the first answer from the server is in, or there is none to wait for */ booted: boolean }
 
 // ---- what this browser remembers. Always read fresh from storage, because other tabs share it. ----
 const KEY = 'saal-sync'; const DIRTY = 'saal-dirty:';
 /** user = whose data is on this device. epoch changes whenever that answer changes, so late replies and stale tabs can tell. */
-interface Memo { user: string | null; cursor: number; epoch: string }
+interface Memo { user: string | null; cursor: number; epoch: string; /** the server has a password */ locked?: boolean; /** signed out here, so ask again even without a connection */ out?: boolean }
 const memo = (): Memo => { try { return { user: null, cursor: 0, epoch: '', ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { user: null, cursor: 0, epoch: '' }; } };
 const save = (m: Partial<Memo>) => localStorage.setItem(KEY, JSON.stringify({ ...memo(), ...m }));
+const shut = (m: Memo) => !!m.locked && (!m.user || !!m.out);
+export const useSync = create<Sync>(() => ({ server: null, signup: 'closed', user: null, state: 'idle', locked: !!memo().locked, gate: shut(memo()), booted: false }));
 /** The epoch this tab belongs to. If storage holds another one, this tab is out of date and must not send or save. */
 let mine = memo().epoch; const stale = () => memo().epoch !== mine;
 const changeOwner = (m: Partial<Memo>) => { mine = Math.random().toString(36).slice(2); save({ ...m, epoch: mine }); };
@@ -27,7 +28,7 @@ export const localOwner = () => memo().user;
 
 export class ApiError extends Error { constructor(message: string, readonly status: number) { super(message); } }
 async function api<T>(path: string, body?: unknown): Promise<T> {
-  let r: Response; try { r = await fetch(`api/${path}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new ApiError('No connection to the server right now.', 0); }
+  let r: Response; try { r = await fetch(`api/${path}`, body === undefined ? { cache: 'no-store', signal: AbortSignal.timeout(12_000) } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new ApiError('No connection to the server right now.', 0); }
   const j = (await r.json().catch(() => null)) as (T & { error?: string }) | null; if (!r.ok || !j) throw new ApiError(j?.error ?? 'The server did not answer properly.', r.status); return j;
 }
 
@@ -45,7 +46,7 @@ async function trip(send: boolean, force?: Set<Col>): Promise<{ more: boolean; b
     const [c, id] = split(k); const d = data[c]?.[id] as Base | undefined; const at = Number(localStorage.getItem(DIRTY + k));
     if (!d && at < Date.now() - 600_000) unmark(k, at);
     if (!d || d.u < at) continue; // another tab changed it and the news has not arrived here yet
-    const out = outgoing(c, d); size += bytes.encode(JSON.stringify(out)).length + 40; if ((size > 5_000_000 && docs.length) || docs.length >= 1000) break; docs.push({ c, d: out }); sent.push([k, d.u]);
+    const out = outgoing(c, d); size += bytes.encode(JSON.stringify(out)).length + 40; if ((size > 3_500_000 && docs.length) || docs.length >= 1000) break; docs.push({ c, d: out }); sent.push([k, d.u]);
   }
   const r = await api<Reply>('sync', { user, cursor, docs }); if (moved()) throw new Stale();
   for (const { c, d } of r.docs) incoming(c, d, force?.has(c));
@@ -64,7 +65,7 @@ export function syncNow(): Promise<void> {
   useSync.setState({ state: 'busy', error: undefined });
   running = oneTab(async () => { let bad = 0; for (let i = 0; i < 200; i++) { const r = await trip(true); bad += r.bad; if (!r.more) break; } return bad; })
     .then((bad) => useSync.setState(bad ? { state: 'error', error: `${bad} ${bad === 1 ? 'record is' : 'records are'} too large to sync and will stay on this device only.` } : { state: 'idle', last: Date.now() }))
-    .catch((e: unknown) => { if (e instanceof Stale) return; const s = e instanceof ApiError ? e.status : -1; if (s === 401 || s === 409) useSync.setState({ state: 'signedout', user: null }); else useSync.setState({ state: s === 0 ? 'offline' : 'error', error: (e as Error).message }); })
+    .catch((e: unknown) => { if (e instanceof Stale) return; const s = e instanceof ApiError ? e.status : -1; if (s === 401 || s === 409) { const { locked } = useSync.getState(); if (locked) save({ out: true }); useSync.setState({ state: 'signedout', user: null, gate: locked }); } else useSync.setState({ state: s === 0 ? 'offline' : 'error', error: (e as Error).message }); })
     .finally(() => { running = null; if (again) { again = false; soon(50); } });
   return running;
 }
@@ -80,35 +81,43 @@ async function enter(path: 'login' | 'signup', name: string, pass: string, mode:
   const { user } = await api<{ user: string }>(path, { name, pass, code });
   if (other) mode = 'replace';
   // Clear first and only then change whose planner this is: if clearing fails, nobody's records end up under another name.
-  if (mode === 'replace') { changeOwner({}); await wipe(); forget(); } changeOwner({ cursor: 0, user });
+  if (mode === 'replace') { changeOwner({}); await wipe(); forget(); } changeOwner({ cursor: 0, user, out: false });
   useSync.setState({ user, state: 'busy' });
   if (mode === 'merge' && owner === null) {
     // Take the account's own look and calendars first, so a brand new device never overwrites them with its defaults.
     try { for (let i = 0; i < 200; i++) if (!(await trip(false, new Set<Col>(['settings', 'cats']))).more) break; } catch (e) { changeOwner({ user: null }); useSync.setState({ user: null, state: 'idle' }); throw e; }
     markAll();
   }
-  await syncNow();
+  await syncNow(); void checkUpdate();
 }
 export const login = (name: string, pass: string, mode: 'merge' | 'replace' = 'merge', clearOwner = false) => enter('login', name, pass, mode, clearOwner);
 export const signup = (name: string, pass: string, code?: string, clearOwner = false) => enter('signup', name, pass, 'merge', clearOwner, code);
 export async function logout(clear: boolean) {
   if (clear) { await syncNow(); if (pending()) throw new ApiError('Some changes have not reached the server yet, so nothing was cleared. Try again when you are online.', 0); }
-  await api('logout', {}); useSync.setState({ user: null, state: 'idle' });
+  await api('logout', {}); const { locked } = useSync.getState(); if (locked) save({ out: true }); useSync.setState({ user: null, state: 'idle', gate: locked });
   if (clear) { changeOwner({ user: null, cursor: 0 }); forget(); await wipe(); }
 }
 export const changePassword = (old: string, pass: string) => api('password', { old, pass });
-export async function deleteAccount(pass: string) { await api('delete-account', { pass }); changeOwner({ user: null, cursor: 0 }); forget(); useSync.setState({ user: null, state: 'idle' }); }
+export async function deleteAccount(pass: string) { await api('delete-account', { pass }); changeOwner({ user: null, cursor: 0 }); forget(); useSync.setState({ user: null, state: 'idle', gate: useSync.getState().locked }); }
+/** The password page: opens the planner only once the account's copy is here, so nothing half-loaded is shown. */
+export async function unlock(pass: string) { await login('owner', pass); useSync.setState({ gate: false }); }
 /** Empties this device. A signed-in device then fetches the account's copy again from the start. */
 export async function eraseDevice() { changeOwner({ cursor: 0 }); forget(); await wipe(); }
 /** Fetches a subscribed calendar through the server, because browsers cannot read other sites directly. */
 export async function fetchFeed(url: string): Promise<string> { if (!useSync.getState().user) throw new ApiError('Calendar subscriptions need the self-hosted server and a signed-in account. You can still import an .ics file.', 0); return (await api<{ text: string }>('feed', { url })).text; }
 
+// ---- new versions ----
+export interface Update { version: string; latest: string | null; at: number | null; newer: boolean; host: 'vercel' | 'own'; repo: string | null }
+export const useUpdate = create<{ info: Update | null }>(() => ({ info: null }));
+/** The server looks at GitHub at most every 15 days and remembers the answer; `now` makes it look again. */
+export async function checkUpdate(now = false): Promise<Update | null> { try { const info = await api<Update>(now ? 'update?now=1' : 'update'); useUpdate.setState({ info }); return info; } catch (e) { if (now) throw e; return null; } }
+
 export async function startSync() {
   onLocalChange((c, d) => { if (LOCAL_ONLY.has(c) || stale() || !memo().user) return; mark(c, d); soon(); });
   // Another tab signed in, signed out or erased things: this one is out of date, so start again.
   window.addEventListener('storage', (e) => { if (e.key === KEY && stale()) { halt(); location.reload(); } });
-  try { const i = await api<{ saal: number; signup: Sync['signup']; user: string | null }>('info'); if (i.saal !== 1) throw new Error(); const u = memo().user; const ours = !!i.user && i.user === u; useSync.setState({ server: true, signup: i.signup, user: ours ? i.user : null, state: u && !ours ? 'signedout' : 'idle' }); }
-  catch (e) { const down = memo().user && e instanceof ApiError; useSync.setState({ server: !!down, user: down ? memo().user : null, state: down ? 'offline' : 'idle' }); }
-  if (!useSync.getState().server) return; await syncNow();
+  try { const i = await api<{ saal: number; signup: Sync['signup']; user: string | null; locked?: boolean; problem?: Sync['problem'] }>('info'); if (i.saal !== 1) throw new Error(); const u = memo().user; const ours = !!i.user && i.user === u; const locked = !!i.locked; save({ locked }); useSync.setState({ server: true, signup: i.signup, user: ours ? i.user : null, state: u && !ours ? 'signedout' : 'idle', locked, problem: i.problem, gate: locked && !ours }); }
+  catch (e) { const m = memo(); const down = (m.user || m.locked) && e instanceof ApiError; const gate = shut(m); useSync.setState({ server: !!down, user: down && !gate ? m.user : null, state: down ? 'offline' : 'idle', locked: !!m.locked, gate }); }
+  if (!useSync.getState().server) return useSync.setState({ booted: true }); await syncNow(); useSync.setState({ booted: true }); void checkUpdate();
   window.addEventListener('online', () => soon(100)); document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(100); }); setInterval(() => { if (!document.hidden) soon(0); }, 60_000);
 }

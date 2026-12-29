@@ -1,0 +1,24 @@
+{"say":"slpt 08:15 to 13:45","expect":[{"kind":"sleep","bed":"08:15","wake":"13:45"}]}
+{"say":"cncl gym tonight too knackered","expect":[{"kind":"cancel","title":"Gym"}]}
+{"say":"push dentist to 25 mar 16:30","expect":[{"kind":"move","title":"Dentist","date":"2027-03-25","start":"16:30"}]}
+{"say":"need to pick up scrub tops from laundry","expect":[{"kind":"todo","title":"Pick up scrub tops from laundry"}]}
+{"say":"finised dune finally","expect":[{"kind":"book","title":"Dune","status":"done"}]}
+{"say":"listned to huberman lab on night shift","expect":[{"kind":"podcast","title":"Huberman Lab"}]}
+{"say":"every day pack lunch for shift","expect":[{"kind":"habit","title":"Pack lunch for shift","days":"day"}]}
+{"say":"rename buy curtains to buy blackout curtains","expect":[{"kind":"rename","title":"Buy curtains","to":"Buy blackout curtains"}]}
+{"say":"3 cups coffe on ward and 14200 steps","expect":[{"kind":"caffeine","cups":3},{"kind":"steps","n":14200}]}
+{"say":"called the bank. put 5000 in goa trip","expect":[{"kind":"done","title":"Call the bank"},{"kind":"save","pot":"Goa trip","amount":5000}]}
+{"say":"only got 4.5 hrs sleep, mood 2, drank 750ml water","expect":[{"kind":"sleep","hours":4.5},{"kind":"mood","score":2},{"kind":"water","ml":750}]}
+{"say":"night shift mon wed fri 20:00 to 07:30\nbuy earplugs tomorrow","expect":[{"kind":"event","title":"Night shift","start":"20:00","end":"07:30","repeat":"mon,wed,fri"},{"kind":"todo","title":"Buy earplugs","date":"2027-03-18"}]}
+{"say":"ticked read ten pages, read 18 pages and want to read project hail mary next","expect":[{"kind":"tick","title":"Read ten pages"},{"kind":"read","pages":18},{"kind":"book","title":"Project Hail Mary","status":"want"}]}
+{"say":"spent 340 on chai and samosa for breakfast","expect":[{"kind":"spent","amount":340,"note":"chai and samosa"},{"kind":"meal","name":"chai and samosa","slot":"breakfast"}]}
+{"say":"did 35 mins kettlebells, 3x10 goblet squats at 20kg, weight 76.4kg","expect":[{"kind":"workout","name":"kettlebells","mins":35},{"kind":"set","exercise":"goblet squats","kg":20,"reps":10,"sets":3},{"kind":"weight","kg":76.4}]}
+{"say":"got 12500 overtime pay also wifi bill 899 on 12th","expect":[{"kind":"earned","amount":12500,"note":"overtime pay"},{"kind":"bill","name":"wifi","amount":899,"day":12}]}
+{"say":"move team meeting to 11:00\ncancel lunch with priya\nhandover prep today 18:30","expect":[{"kind":"move","title":"Team meeting","start":"11:00"},{"kind":"cancel","title":"Lunch with Priya"},{"kind":"event","title":"Handover prep","date":"2027-03-17","start":"18:30"}]}
+{"say":"sat 15 mins breathing, grateful for quiet ward last night","expect":[{"kind":"sit","mins":15},{"kind":"grateful","text":"quiet ward last night"}]}
+{"say":"woke 13:30 after bed at 08:00, 2 coffees already, 11800 steps yestarday and had porridge for lunch","expect":[{"kind":"sleep","bed":"08:00","wake":"13:30"},{"kind":"caffeine","cups":2},{"kind":"steps","n":11800},{"kind":"meal","name":"porridge","slot":"lunch"}]}
+{"say":"mood 3 im shattered. 1200ml water\ndid stretch\nlistened to the rest is history\nnote ask charge nurse about april rota","expect":[{"kind":"mood","score":3},{"kind":"water","ml":1200},{"kind":"tick","title":"Stretch"},{"kind":"podcast","title":"The Rest Is History"},{"kind":"note","text":"ask charge nurse about april rota"}]}
+{"say":"goal save 80000 by 1 oct\nsaved 3000 to goa trip, spent 650 uber home, 40m focus on revalidation","expect":[{"kind":"goal","title":"save 80000","due":"2027-10-01"},{"kind":"save","pot":"Goa trip","amount":3000},{"kind":"spent","amount":650,"note":"uber home"},{"kind":"focus","mins":40}]}
+{"say":"bloods clinic fri 09:00 to 10:30, book train ticket to london on sat, sent proposal to asha, every mon thu meal prep, read 25 mins, 1 coffee","expect":[{"kind":"event","title":"Bloods clinic","date":"2027-03-19","start":"09:00","end":"10:30"},{"kind":"todo","title":"Book train ticket to London","date":"2027-03-20"},{"kind":"done","title":"Send proposal to Asha"},{"kind":"habit","title":"Meal prep","days":"mon,thu"},{"kind":"read","mins":25},{"kind":"caffeine","cups":1}]}
+{"say":"20m run in headingley then 4x8 bench 60kg, 1500ml water, chicken rice dinner, mood 4","expect":[{"kind":"workout","name":"run in headingley","mins":20},{"kind":"set","exercise":"bench","kg":60,"reps":8,"sets":4},{"kind":"water","ml":1500},{"kind":"meal","name":"chicken rice","slot":"dinner"},{"kind":"mood","score":4}]}
+{"say":"march theme fix my sleep\nmap goa trip itinerary\nphysio thu 15:00 to 15:45\nspent 420 pharmacy\n9400 steps","expect":[{"kind":"month","month":"2027-03","text":"fix my sleep"},{"kind":"map","title":"Goa trip itinerary"},{"kind":"event","title":"Physio","date":"2027-03-18","start":"15:00","end":"15:45"},{"kind":"spent","amount":420,"note":"pharmacy"},{"kind":"steps","n":9400}]}

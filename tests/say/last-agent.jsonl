@@ -1,0 +1,24 @@
+{"say":"site visit kothrud 4pm today","expect":[{"kind":"event","title":"site visit kothrud","date":"2027-03-17","start":"16:00"}]}
+{"say":"call sunil regarding baner flat at 11am tomorrow","expect":[{"kind":"event","title":"call sunil regarding baner flat","date":"2027-03-18","start":"11:00"}]}
+{"say":"new lead mr deshpande","expect":[{"kind":"client","name":"mr deshpande"}]}
+{"say":"petrol 500","expect":[{"kind":"spent","amount":500,"note":"petrol"}]}
+{"say":"weight 81.2","expect":[{"kind":"weight","kg":81.2}]}
+{"say":"walked 45 min this morning","expect":[{"kind":"workout","name":"walk","mins":45}]}
+{"say":"read dune 20 min","expect":[{"kind":"read","mins":20}]}
+{"say":"brokerage 45000 from wakad deal","expect":[{"kind":"earned","amount":45000,"note":"brokerage from wakad deal"}]}
+{"say":"grateful for closed hinjewadi deal","expect":[{"kind":"grateful","text":"closed hinjewadi deal"}]}
+{"say":"cancelled lunch with priya, reschedule it fri 26 mar 1pm","expect":[{"kind":"cancel","title":"Lunch with Priya"},{"kind":"move","title":"Lunch with Priya","date":"2027-03-26","start":"13:00"}]}
+{"say":"team meeting moved to 2pm same day","expect":[{"kind":"move","title":"Team meeting","date":"2027-03-18","start":"14:00"}]}
+{"say":"done call the bank","expect":[{"kind":"done","title":"Call the bank"}]}
+{"say":"stretch done","expect":[{"kind":"tick","title":"Stretch"}]}
+{"say":"read ten pages done, dune 25 min 22 pages","expect":[{"kind":"tick","title":"Read ten pages"},{"kind":"read","mins":25,"pages":22}]}
+{"say":"save 3000 goa trip","expect":[{"kind":"save","pot":"Goa trip","amount":3000}]}
+{"say":"bought curtains, 6200","expect":[{"kind":"done","title":"Buy curtains"},{"kind":"spent","amount":6200,"note":"curtains"}]}
+{"say":"coffee 2 cups and chai 1","expect":[{"kind":"caffeine","cups":3}]}
+{"say":"meditated 10 mins then focus 90 mins on proposal","expect":[{"kind":"sit","mins":10},{"kind":"focus","mins":90}]}
+{"say":"lunch 1:30pm with rahul aaba at vaishali","expect":[{"kind":"meal","name":"vaishali","slot":"lunch"},{"kind":"event","title":"lunch with rahul aaba at vaishali","date":"2027-03-17","start":"13:30"}]}
+{"say":"site visit balewadi 9:30am then client call meera joshi 12pm tomorrow and send proposal to asha done","expect":[{"kind":"event","title":"site visit balewadi","date":"2027-03-18","start":"09:30"},{"kind":"event","title":"client call meera joshi","date":"2027-03-18","start":"12:00"},{"kind":"done","title":"Send proposal to Asha"}]}
+{"say":"ystrday slept 11:30 woke 6:15 so about 6 and half hrs, steps 9800, mood 4","expect":[{"kind":"sleep","bed":"23:30","wake":"06:15","hours":6.5},{"kind":"steps","n":9800},{"kind":"mood","score":4}]}
+{"say":"every day walk 30 min after dinner","expect":[{"kind":"habit","title":"walk 30 min after dinner","days":"day"}]}
+{"say":"goal sell 3 flats in baner by april end, new lead kavita sharma, she wants 2bhk undri, call her sat 10am","expect":[{"kind":"goal","title":"sell 3 flats in baner","due":"2027-04-30"},{"kind":"client","name":"kavita sharma"},{"kind":"event","title":"call kavita sharma","date":"2027-03-20","start":"10:00"}]}
+{"say":"long day today: showed 3 flats magarpatta 10 to 1, lunch thali 180, gym tonight as usual, filed rent reminder","expect":[{"kind":"event","title":"showed 3 flats magarpatta","date":"2027-03-17","start":"10:00","end":"13:00"},{"kind":"spent","amount":180,"note":"lunch thali"},{"kind":"event","title":"Gym","date":"2027-03-17","start":"19:00","end":"20:00"},{"kind":"bill","name":"Rent","amount":20000,"day":"05"}]}

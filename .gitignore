@@ -7,3 +7,9 @@ node_modules
 *.log
 .env
 /shots
+.env.*
+.vercel
+# films and their studio: large, and the voices are not licensed for reuse
+/demo
+/tools/demo
+/tests/personas*.mjs

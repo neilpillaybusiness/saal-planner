@@ -1,0 +1,30 @@
+# Brings this copy of the planner up to date. It runs when you add it, and whenever you press Run workflow.
+# It replaces the planner's files with the newest ones. Your data is in your database and is not touched.
+name: Update planner
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/update-planner.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Take the newest version
+        env:
+          WHO: ${{ github.actor }}
+          WHO_ID: ${{ github.actor_id }}
+        run: |
+          git clone --quiet --depth 1 https://github.com/neilpillaybusiness/saal-planner "$RUNNER_TEMP/new"
+          test -f "$RUNNER_TEMP/new/package.json"
+          rm -rf "$RUNNER_TEMP/new/.git" "$RUNNER_TEMP/new/.github"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/new/." .
+          git config user.name "$WHO"
+          git config user.email "$WHO_ID+$WHO@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Already up to date."; exit 0; fi
+          git commit --quiet -m "Update planner to $(node -p "require('./package.json').version")"
+          git push

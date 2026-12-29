@@ -10,6 +10,7 @@ WORKDIR /app
 ENV NODE_ENV=production DATA_DIR=/data PORT=8080
 COPY --from=build /app/dist ./dist
 COPY server ./server
+COPY package.json ./
 RUN mkdir -p /data && chown node:node /data
 USER node
 VOLUME /data

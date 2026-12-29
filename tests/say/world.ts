@@ -1,0 +1,8 @@
+/** The planner the test sentences were written against: Wednesday 17 March 2027, 2:20pm. */
+import type { DayWorld } from '@/features/day/understand';
+const b = { u: 1 }; const D = '2027-03-';
+export const world = (p: Partial<DayWorld> = {}): DayWorld => ({ today: `${D}17`, min: 860, h24: false, units: 'metric', money: (n) => `₹${n.toLocaleString('en-IN')}`, usual: { bed: 1380, wake: 420 }, ticked: new Set(), deals: [],
+  events: [{ ...b, id: 'gym', title: 'Gym', date: '2027-01-01', start: 1140, end: 1200, cat: 'health', repeat: { freq: 'week', every: 1, days: [1, 3, 5] } }, { ...b, id: 'team', title: 'Team meeting', date: `${D}18`, start: 600, end: 660, cat: 'work' }, { ...b, id: 'priya', title: 'Lunch with Priya', date: `${D}19`, start: 780, end: 840, cat: 'friends' }, { ...b, id: 'dent', title: 'Dentist', date: `${D}23`, start: 960, end: 1020, cat: 'health' }],
+  tasks: [{ ...b, id: 'bank', title: 'Call the bank', date: `${D}17`, pri: 2, order: 1 }, { ...b, id: 'prop', title: 'Send proposal to Asha', date: `${D}19`, pri: 1, order: 2 }, { ...b, id: 'curt', title: 'Buy curtains', pri: 3, order: 3 }],
+  habits: [{ ...b, id: 'read', name: 'Read ten pages', days: [], area: 'growth', slot: 6, order: 1, since: '2027-01-01' }, { ...b, id: 'str', name: 'Stretch', days: [], area: 'body', slot: 1, order: 2, since: '2027-01-01' }],
+  books: [{ ...b, id: 'dune', title: 'Dune', status: 'reading' }], pots: [{ ...b, id: 'goa', name: 'Goa trip', target: 60000, saved: 10000, slot: 3 }], bills: [{ ...b, id: 'rent', name: 'Rent', amount: 20000, day: 5, every: 'month', from: '2027-01-01', cat: 'Rent' }], ...p });

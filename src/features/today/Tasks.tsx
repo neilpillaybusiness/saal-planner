@@ -4,7 +4,6 @@ import { phase, fromHHMM, hhmm, FIRST, LAST, add, clock, duration, relative, tod
 import type { Task } from '@/store/schema';
 import { act, del, patch, put, useAll, useSettings } from '@/store/store';
 import { Blank, Block, Field, Num, Seg, Sheet, Sticker } from '@/ui/kit';
-import { QuickAdd } from '../calendar/QuickAdd';
 import { rank } from './brain';
 
 const PRI = { 1: 'Must', 2: 'Should', 3: 'Could' } as const;
@@ -38,7 +37,6 @@ export function TasksWidget({ date }: { date: ISO }) {
   const mine = all.filter((t) => t.date === date || (!t.done && t.date && t.date < date && date === now)); const open = mine.filter((t) => !t.done).sort((a, b) => a.order - b.order); const done = mine.filter((t) => t.done); const someday = all.filter((t) => !t.date && !t.done).sort((a, b) => a.order - b.order);
   const sort = () => { const r = rank(open, date); setWhys(new Map(r.map((x) => [x.task.id, x.why]))); act('List sorted by what matters most', () => r.forEach((x, i) => patch('tasks', x.task.id, { order: i }))); };
   return <Block title="To do" aside={<>{mine.length > 0 && <span>{open.length} open</span>}{open.length > 1 && <> <button type="button" className="link" onClick={sort}>Sort my list</button></>}</>}>
-    <QuickAdd date={date} />
     <ul className="lines">{open.map((t) => <TaskLine key={t.id} t={t} day={date} why={whys?.get(t.id)} />)}{done.map((t) => <TaskLine key={t.id} t={t} day={date} />)}</ul>
     {someday.length > 0 && <><button type="button" className="link" aria-expanded={some} onClick={() => setSome(!some)}>Someday list ({someday.length})</button>{some && <ul className="lines">{someday.map((t) => <li key={t.id}><span className="grow">{t.title}</span><button type="button" className="btn" onClick={() => patch('tasks', t.id, { date })}>Do it {date === now ? 'today' : 'this day'}</button></li>)}</ul>}</>}
     {!mine.length && !someday.length && <Blank>Three is plenty for one day.</Blank>}
