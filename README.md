@@ -2,12 +2,14 @@
 
 **A free, private planner for 2027.** Type your day in a sentence and it goes to the right place: calendar, to-dos, habits, goals, money, sleep, food, journal.
 
+> 📱💻 **Works on your phone, tablet and laptop, and syncs when you log in to the same account.**
+
 [**Install**](#install) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
 
 ![A day in the planner, showing the sample year](docs/preview.png)
 
 - **Yours alone.** You run your own copy, behind your own password. No ads, no tracking.
-- **On every device.** Phone, tablet and laptop stay in step, and it works without a connection.
+- **Works offline.** Changes are saved on the device and sync when you are back online.
 - **Set up for you.** Answer a few questions and it builds your year: goals with steps, habits, daily targets, budgets.
 - **No AI needed.** You can add your own key if you want an assistant.
 
