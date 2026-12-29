@@ -4,7 +4,7 @@
 
 > 📱💻 **Works on your phone, tablet and laptop, and syncs when you log in to the same account.**
 
-[**Install**](#install) · [Screens](#a-look-inside) · [Features](#features) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
+[**Install**](#install) · [**Watch how**](https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.mp4) · [Screens](#a-look-inside) · [Features](#features) · [How to use it](#how-to-use-it) · [Your data](#your-data) · [Full install guide](docs/INSTALL.md)
 
 <img src="docs/images/type-your-day.webp" alt="Typing a day in one sentence and seeing it sorted into calendar, money, sleep, water and to-dos">
 
@@ -102,6 +102,10 @@ These are real screens, showing the sample year that comes with the planner.
 - **AI only if you want it**, with your own Claude, Gemini or ChatGPT key. It suggests, and you press Add.
 
 ## Install
+
+<a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.mp4"><img src="docs/images/install-video.webp" alt="Watch how to install the planner, 69 seconds"></a>
+
+<p align="center"><i><a href="https://github.com/neilpillaybusiness/saal-planner/blob/main/docs/install.mp4">Watch how to install it</a>, from start to phone, in 69 seconds. The words are on the screen, so it works without sound.</i></p>
 
 No coding needed. Pick one way:
 
